@@ -147,143 +147,73 @@
 .stagger-children > *:nth-child(5) { animation-delay: 240ms; }
 .stagger-children > *:nth-child(6) { animation-delay: 300ms; }
 
-/* ============================================================
-   Glassmorphism system — WebSAMS "Frosted Atmosphere" 2026
-   ============================================================ */
-
-/* --- Living aurora backdrop (applied to the app shell) --- */
-.aurora-bg {
+/* Shared application surfaces */
+.app-shell {
     position: relative;
     min-height: 100vh;
-    background-color: #e9edf6;
+    background-color: #f1f5f9;
     isolation: isolate;
 }
-.aurora-bg::before {
-    content: none;
-}
-.aurora-bg::after {
-    content: none;
-}
-@keyframes aurora-drift {
-    0%   { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
-    50%  { transform: translate3d(2.5%, -2%, 0) scale(1.08) rotate(2deg); }
-    100% { transform: translate3d(-2%, 2.5%, 0) scale(1.05) rotate(-2deg); }
-}
 
-/* --- Frosted glass surfaces --- */
-.glass-card,
 .card {
     position: relative;
-    background: linear-gradient(165deg, rgba(255, 255, 255, 0.80), rgba(255, 255, 255, 0.60));
-    backdrop-filter: blur(22px) saturate(180%);
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.65);
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
     border-radius: 20px;
-    box-shadow:
-        0 4px 14px -8px rgba(15, 23, 42, 0.18),
-        0 1px 4px -2px rgba(15, 23, 42, 0.06),
-        inset 0 1px 0 rgba(255, 255, 255, 0.85),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
 }
-.glass-card:hover,
 .card:hover {
-    box-shadow:
-        0 8px 22px -12px rgba(15, 23, 42, 0.22),
-        0 2px 6px -3px rgba(15, 23, 42, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
 }
 .card-interactive:hover {
     transform: translateY(-3px);
 }
 
-/* Frosted glass — dark sidebar */
-.glass-sidebar {
+.app-sidebar {
     background: #162d56;
-    backdrop-filter: blur(26px) saturate(150%);
-    -webkit-backdrop-filter: blur(26px) saturate(150%);
-    border-right: 1px solid rgba(255, 255, 255, 0.07);
-    box-shadow: 10px 0 44px -16px rgba(8, 15, 30, 0.55);
-}
-.glass-sidebar::after {
-    content: '';
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: 1px;
-    background: linear-gradient(180deg, transparent, rgba(212, 160, 23, 0.45), transparent);
-    pointer-events: none;
+    border-right: 1px solid #2a4167;
 }
 
-/* Frosted glass — top bar */
-.glass-topbar {
-    background: rgba(255, 255, 255, 0.52);
-    backdrop-filter: blur(26px) saturate(180%);
-    -webkit-backdrop-filter: blur(26px) saturate(180%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.5);
-    box-shadow: 0 10px 30px -22px rgba(15, 23, 42, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+.app-topbar {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
 }
 
-/* Frosted glass — small icon buttons */
-.glass-btn {
-    background: rgba(255, 255, 255, 0.5);
-    backdrop-filter: blur(12px) saturate(160%);
-    -webkit-backdrop-filter: blur(12px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 8px rgba(15, 23, 42, 0.08);
-    transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+.surface-button {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
-.glass-btn:hover {
-    background: rgba(255, 255, 255, 0.74);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 16px rgba(15, 23, 42, 0.13);
+.surface-button:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
 }
 
-/* --- Stat cards: frosted glass + colored glow blob --- */
+/* Stat cards retain their category accents. */
 .stat-card {
     position: relative;
     overflow: hidden;
 }
-.stat-card > * {
-    position: relative;
-    z-index: 1;
-}
-/* soft colored glow behind the icon */
-.stat-card::before {
-    content: '';
-    position: absolute;
-    top: -45%;
-    right: -18%;
-    width: 62%;
-    height: 160%;
-    border-radius: 50%;
-    background: radial-gradient(circle at center, var(--accent-glow, rgba(59, 130, 246, 0.30)), transparent 68%);
-    pointer-events: none;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    z-index: 0;
-}
-.stat-card:hover::before {
-    transform: scale(1.18) translateY(6px);
-}
-/* glowing gradient hairline along the top */
 .stat-card::after {
     content: '';
     position: absolute;
     inset: 0 0 auto 0;
     height: 3px;
-    background: linear-gradient(90deg, transparent, var(--accent, #3b82f6), transparent);
-    opacity: 0.9;
-    z-index: 2;
+    background: var(--accent, #3b82f6);
+    pointer-events: none;
 }
-.stat-card-blue    { --accent: #3b82f6; --accent-glow: rgba(59, 130, 246, 0.40); }
-.stat-card-emerald { --accent: #10b981; --accent-glow: rgba(16, 185, 129, 0.38); }
-.stat-card-amber   { --accent: #f59e0b; --accent-glow: rgba(245, 158, 11, 0.42); }
-.stat-card-rose    { --accent: #f43f5e; --accent-glow: rgba(244, 63, 94, 0.38); }
-.stat-card-violet  { --accent: #8b5cf6; --accent-glow: rgba(139, 92, 246, 0.40); }
-.stat-card-sky     { --accent: #0ea5e9; --accent-glow: rgba(14, 165, 233, 0.38); }
-.stat-card-slate   { --accent: #64748b; --accent-glow: rgba(100, 116, 139, 0.30); }
+.stat-card-blue    { --accent: #3b82f6; }
+.stat-card-emerald { --accent: #10b981; }
+.stat-card-amber   { --accent: #f59e0b; }
+.stat-card-rose    { --accent: #f43f5e; }
+.stat-card-violet  { --accent: #8b5cf6; }
+.stat-card-sky     { --accent: #0ea5e9; }
+.stat-card-slate   { --accent: #64748b; }
 
 @media (prefers-reduced-motion: reduce) {
-    .aurora-bg::before { animation: none; }
-    .glass-card, .card, .stat-card::before, .card-interactive { transition: none; }
+    .card, .card-interactive { transition: none; }
 }
 
 /* Modern table styles */

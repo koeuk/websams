@@ -2,7 +2,7 @@
   <div
     :class="
       cn(
-        'glass-card text-card-foreground',
+        'card text-card-foreground',
         props.class,
       )
     "

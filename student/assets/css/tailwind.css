@@ -19,35 +19,21 @@
     --brand-gold:      #c8a415;
     --brand-gold-soft: #d8b53a;
     --brand-gold-deep: #a8870f;
-    /* Emerald — the hero accent (Liquid Glass) */
+    /* Emerald — the hero accent */
     --brand-emerald:      #047857;
     --brand-emerald-soft: #10b981;
     --brand-emerald-deep: #065f46;
-    --brand-emerald-glow: rgba(16, 185, 129, 0.45);
 
-    /* ── Cool glass canvas ──────────────────────────── */
+    /* ── Page surfaces ─────────────────────────────── */
     --paper:   #e9f1ed;           /* page background (cool mint) */
     --paper-2: #dfe9e3;           /* inset / subtle fill        */
     --line:    #d8e4dd;           /* hairline border            */
     --line-strong: #c4d4cb;
 
-    /* ── Glass material tokens ──────────────────────── */
-    --glass-fill:   rgba(255, 255, 255, 0.55);
-    --glass-fill-2: rgba(255, 255, 255, 0.66);
-    --glass-edge:   rgba(255, 255, 255, 0.65);
-    --glass-shadow: rgba(6, 78, 59, 0.22);
-
     /* Themeable nav accent (flips to caffeine in dark) */
-    --nav-pill-bg:   rgba(16, 185, 129, 0.15);
-    --nav-pill-ring: rgba(16, 185, 129, 0.42);
-    --nav-pill-glow: rgba(6, 120, 87, 0.30);
+    --nav-pill-bg:   #e1f5ec;
+    --nav-pill-ring: #a6dac4;
     --nav-grad: linear-gradient(135deg, #047857, #10b981);
-
-    /* Atmosphere (dotted grid + corner glow + cursor spotlight) */
-    --atmo-tint-1: transparent;
-    --atmo-tint-2: transparent;
-    --atmo-dot:    rgba(6, 78, 59, 0.06);
-    --atmo-spot:   rgba(16, 185, 129, 0.16);
 
     /* ── shadcn semantic tokens (emerald-recolored) ── */
     --background: 150 28% 95%;
@@ -146,15 +132,12 @@
   /* ── Card ──────────────────────────────────────────── */
   .card {
     @apply relative rounded-[20px] transition-all duration-300;
-    background: var(--glass-fill);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid var(--glass-edge);
+    background: hsl(var(--card));
+    border: 1px solid var(--line);
     box-shadow: none;
   }
   .card-hover:hover {
-    background: var(--glass-fill-2);
-    border-color: rgba(255, 255, 255, 0.85);
+    border-color: var(--line-strong);
     box-shadow: none;
     transform: translateY(-3px);
   }
@@ -256,9 +239,9 @@
   .btn-primary {
     @apply inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white rounded-xl border-none cursor-pointer transition-all;
     background: linear-gradient(135deg, #047857, #10b981);
-    box-shadow: 0 1px 2px rgba(6, 78, 59, 0.3), inset 0 1px 0 rgba(255,255,255,0.20);
+    box-shadow: 0 1px 2px rgba(6, 78, 59, 0.15);
   }
-  .btn-primary:hover { background: linear-gradient(135deg, #065f46, #059669); box-shadow: 0 8px 22px -6px rgba(6, 120, 87, 0.5); transform: translateY(-1px); }
+  .btn-primary:hover { background: linear-gradient(135deg, #065f46, #059669); box-shadow: 0 2px 4px rgba(6, 78, 59, 0.15); transform: translateY(-1px); }
   .btn-primary:disabled { @apply opacity-60 cursor-not-allowed; transform: none; box-shadow: none; }
 
   .btn-secondary {
@@ -285,33 +268,21 @@
    Unlayered so these win over @layer utilities/components.
    ══════════════════════════════════════════════════════════════ */
 .dark {
-  /* canvas + glass material */
+  /* page surfaces */
   --paper:   #111111;
   --paper-2: #191919;
   --line:    #2a2a2a;
   --line-strong: #3a3a38;
-  --glass-fill:   rgba(25, 25, 25, 0.62);
-  --glass-fill-2: rgba(34, 34, 34, 0.76);
-  --glass-edge:   rgba(255, 255, 255, 0.08);
-  --glass-shadow: rgba(0, 0, 0, 0.60);
 
   /* accent vars flipped to caffeine cream → rule/tick auto-convert */
   --brand-emerald:      #ffe0c2;
   --brand-emerald-soft: #ffe9d4;
   --brand-emerald-deep: #d9a877;
-  --brand-emerald-glow: rgba(255, 224, 194, 0.40);
 
   /* nav accent → caffeine */
-  --nav-pill-bg:   rgba(255, 224, 194, 0.14);
-  --nav-pill-ring: rgba(255, 224, 194, 0.42);
-  --nav-pill-glow: rgba(255, 224, 194, 0.18);
+  --nav-pill-bg:   #39322c;
+  --nav-pill-ring: #635244;
   --nav-grad: linear-gradient(135deg, #2b2521, #1b1714);
-
-  /* warm atmosphere on the night canvas */
-  --atmo-tint-1: rgba(255, 224, 194, 0.07);
-  --atmo-tint-2: rgba(217, 168, 119, 0.06);
-  --atmo-dot:    rgba(255, 255, 255, 0.035);
-  --atmo-spot:   rgba(255, 224, 194, 0.10);
 
   /* shadcn semantic tokens (Caffeine) */
   --background: 0 0% 7%;
@@ -356,32 +327,24 @@
 .dark .stat-value     { color: #f6f6f6; }
 .dark .stat-label     { color: #8f8f8f; }
 .dark .section-title  { color: #cccccc; }
-.dark .modern-table thead th     { color: #8f8f8f; background: rgba(255, 255, 255, 0.03); }
+.dark .modern-table thead th     { color: #8f8f8f; background: #202020; }
 .dark .modern-table tbody td     { color: #bcbcbc; }
-.dark .modern-table tbody tr:hover { background: rgba(255, 224, 194, 0.06); }
-
-/* Glass depth in the dark */
-.dark .card {
-  box-shadow: none;
-}
-.dark .card-hover:hover {
-  box-shadow: none;
-}
+.dark .modern-table tbody tr:hover { background: #282624; }
 
 /* Primary button → cream fill with dark ink */
 .dark .btn-primary {
   background: linear-gradient(135deg, #ffe0c2, #ffd0a4);
   color: #1c1206;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
-.dark .btn-primary:hover { background: linear-gradient(135deg, #ffd6b0, #f3c193); box-shadow: 0 8px 22px -6px rgba(255, 224, 194, 0.30); }
+.dark .btn-primary:hover { background: linear-gradient(135deg, #ffd6b0, #f3c193); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25); }
 
 /* Surfaces / inputs */
 .dark .input-modern,
-.dark .select-modern { background: rgba(255, 255, 255, 0.05); color: #eeeeee; border-color: var(--line-strong); }
+.dark .select-modern { background: #252525; color: #eeeeee; border-color: var(--line-strong); }
 .dark .bg-white { background-color: #191919; }
-.dark .btn-secondary { background: rgba(255, 255, 255, 0.05); color: #d6d6d6; }
-.dark .btn-secondary:hover { background: rgba(255, 255, 255, 0.09); }
+.dark .btn-secondary { background: #252525; color: #d6d6d6; }
+.dark .btn-secondary:hover { background: #2e2e2e; }
 
 /* Hardcoded light backgrounds used across pages (table header rows, icon chips, soft alerts) */
 .dark .bg-\[\#faf8f3\] { background-color: rgba(255, 255, 255, 0.04); }

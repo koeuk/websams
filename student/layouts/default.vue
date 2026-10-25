@@ -1,13 +1,10 @@
 <template>
   <div class="relative isolate min-h-screen">
 
-    <!-- Dotted atmosphere + cursor spotlight — spans the very top of the page (behind the header) -->
-    <PageAtmosphere />
-
     <!-- ═══ Desktop · Floating command bar ═══════════════════════ -->
     <header class="hidden lg:block sticky top-0 z-40">
       <div class="relative max-w-[1340px] mx-auto px-8 pt-4 pb-2">
-        <div class="cmd-bar flex items-center h-[62px] px-2 gap-2 rounded-2xl border border-white/60 dark:border-white/10 bg-white/45 dark:bg-[#0e1f18]/55 backdrop-blur-2xl">
+        <div class="cmd-bar flex items-center h-[62px] px-2 gap-2 rounded-2xl border border-line bg-card">
 
           <!-- Brand -->
           <NuxtLink to="/" class="flex items-center gap-2.5 shrink-0">
@@ -50,7 +47,7 @@
             <button
               @click="toggleDark"
               :title="__('Toggle theme')" :aria-label="__('Toggle theme')"
-              class="flex cursor-pointer items-center justify-center h-9 w-9 rounded-lg text-slate-500 hover:bg-white/50 dark:hover:bg-white/10 hover:text-emerald-600 transition-colors"
+              class="flex cursor-pointer items-center justify-center h-9 w-9 rounded-lg text-slate-500 hover:bg-muted hover:text-emerald-600 transition-colors"
             >
               <!-- moon (light mode → click for dark) -->
               <svg class="w-[18px] h-[18px] dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
@@ -61,7 +58,7 @@
             <!-- Language switcher -->
             <Popover>
               <PopoverTrigger as-child>
-                <button class="flex cursor-pointer items-center gap-1.5 h-9 px-2.5 rounded-lg text-[12px] font-semibold text-slate-600 hover:bg-white/50 transition-colors">
+                <button class="flex cursor-pointer items-center gap-1.5 h-9 px-2.5 rounded-lg text-[12px] font-semibold text-slate-600 hover:bg-muted transition-colors">
                   <svg class="w-4 h-4 text-beltei-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>
                   <span class="hidden xl:inline">{{ currentLocaleName }}</span>
                   <svg class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
@@ -85,7 +82,7 @@
             <Popover :open="acctOpen" @update:open="(v) => acctOpen = v">
               <PopoverTrigger as-child>
                 <button
-                  class="flex items-center gap-1.5 h-10 pl-1 pr-1.5 rounded-xl hover:bg-white/50 transition-colors cursor-pointer"
+                  class="flex items-center gap-1.5 h-10 pl-1 pr-1.5 rounded-xl hover:bg-muted transition-colors cursor-pointer"
                   :class="route.path === '/profile' ? 'bg-accent' : ''"
                 >
                   <div class="h-9 w-9 rounded-xl overflow-hidden ring-1 ring-[#c8a415]/30 shrink-0">
@@ -126,7 +123,7 @@
     </header>
 
     <!-- ═══ Mobile · slim top bar ════════════════════════════════ -->
-    <header class="lg:hidden sticky top-0 z-30 bg-white/55 dark:bg-[#0e1f18]/60 backdrop-blur-2xl border-b border-white/50 dark:border-white/10">
+    <header class="lg:hidden sticky top-0 z-30 bg-card border-b border-line">
       <div class="flex items-center justify-between h-14 px-4">
         <NuxtLink to="/" class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg overflow-hidden shadow ring-1 ring-[#c8a415]/30">
@@ -215,8 +212,7 @@
 
     <!-- Mobile bottom tab bar -->
     <nav
-      class="fixed bottom-0 inset-x-0 z-20 lg:hidden border-t border-white/50 dark:border-white/10 bg-white/65 dark:bg-[#0e1f18]/70 backdrop-blur-2xl pb-[env(safe-area-inset-bottom)]"
-      style="box-shadow: 0 -10px 30px -12px rgba(6,78,59,0.25);"
+      class="fixed bottom-0 inset-x-0 z-20 lg:hidden border-t border-line bg-card pb-[env(safe-area-inset-bottom)]"
     >
       <div class="grid grid-cols-4">
         <NuxtLink
@@ -226,7 +222,7 @@
           <span
             class="flex flex-col items-center justify-center gap-1 rounded-2xl px-2.5 py-1.5 transition-all duration-200"
             :class="isActive(item.href)
-              ? 'text-white shadow-[0_8px_20px_-6px_rgba(6,120,87,0.6)]'
+              ? 'text-white shadow-sm'
               : 'text-slate-500 active:text-emerald-700'"
             :style="isActive(item.href) ? 'background: var(--nav-grad);' : ''"
           >
@@ -333,9 +329,7 @@ const handleLogout = async () => {
   height: 2.5rem;            /* matches h-10 nav links */
   border-radius: 0.75rem;    /* rounded-xl */
   background: var(--nav-pill-bg);
-  box-shadow:
-    inset 0 0 0 1px var(--nav-pill-ring),
-    0 4px 14px -4px var(--nav-pill-glow);
+  box-shadow: inset 0 0 0 1px var(--nav-pill-ring);
   transition:
     transform 0.42s cubic-bezier(0.34, 1.18, 0.4, 1),
     width 0.42s cubic-bezier(0.34, 1.18, 0.4, 1),
@@ -347,12 +341,7 @@ const handleLogout = async () => {
 }
 
 .cmd-bar {
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),          /* specular top edge */
-    0 18px 50px -20px rgba(6, 78, 59, 0.35),           /* emerald-tinted glass shadow */
-    0 2px 8px -3px rgba(6, 78, 59, 0.10);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
   animation: barDrop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 

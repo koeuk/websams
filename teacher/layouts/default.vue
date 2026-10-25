@@ -3,8 +3,11 @@
 
     <!-- Mobile overlay -->
     <Transition name="fade">
-      <div
+      <button
         v-if="sidebarOpen"
+        type="button"
+        :aria-label="__('Close sidebar')"
+        tabindex="-1"
         class="fixed inset-0 bg-slate-900/60 z-30 lg:hidden"
         @click="sidebarOpen = false"
       />
@@ -12,71 +15,65 @@
 
     <!-- Sidebar -->
     <aside
-      class="fixed inset-y-0 left-0 w-[260px] app-sidebar flex flex-col z-40 transition-transform duration-300"
+      id="teacher-sidebar"
+      class="fixed inset-y-0 left-0 w-[260px] app-sidebar flex flex-col z-40 transition-transform duration-300 motion-reduce:transition-none"
       :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+      @keydown.esc="sidebarOpen = false"
     >
       <!-- Brand -->
-      <div class="flex items-center gap-3 h-[72px] px-6 border-b border-white/[0.06]">
-        <div class="w-10 h-10 rounded-xl overflow-hidden shadow-lg">
+      <div class="flex shrink-0 items-center gap-3 h-[72px] px-6 border-b border-[#2a4167]">
+        <div class="w-10 h-10 shrink-0 rounded-xl overflow-hidden bg-white">
           <img :src="logoUrl" @error="onLogoError" alt="BELTEI" class="w-full h-full object-cover" />
         </div>
-        <div>
+        <div class="min-w-0 flex-1">
           <h1 class="text-[15px] font-bold text-white tracking-tight">WebSAMS</h1>
-          <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase">{{ __('Teacher Portal') }}</p>
+          <p class="text-[10px] text-[#b8c8e1] font-medium tracking-[0.12em] uppercase mt-0.5 truncate">{{ __('Teacher Portal') }}</p>
         </div>
-        <button class="ml-auto cursor-pointer lg:hidden text-slate-400 hover:text-white" @click="sidebarOpen = false">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg>
+        <button type="button" :aria-label="__('Close sidebar')" class="sidebar-icon-button inline-flex items-center justify-center shrink-0 lg:hidden" @click="sidebarOpen = false">
+          <X class="w-[18px] h-[18px]" aria-hidden="true" />
         </button>
       </div>
 
       <!-- Navigation -->
-      <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+      <nav :aria-label="__('Teacher Portal')" class="sidebar-navigation flex-1 min-h-0 px-3 py-5 space-y-1 overflow-y-auto">
         <NuxtLink
           v-for="item in navigation"
           :key="item.key"
           :to="item.href"
-          class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-200"
-          :class="isActive(item)
-            ? 'bg-white/[0.1] text-white nav-active-glow'
-            : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-200'"
+          class="sidebar-link"
+          :aria-current="isActive(item) ? 'page' : undefined"
           @click="sidebarOpen = false"
         >
-          <div class="w-8 h-8 rounded-lg flex items-center justify-center transition-colors shrink-0"
-               :class="isActive(item) ? 'bg-[#d4a017]/20 text-[#d4a017]' : 'bg-white/[0.04] text-slate-500 group-hover:text-slate-300'">
-            <svg v-if="item.icon === 'dashboard'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-            <svg v-else-if="item.icon === 'classes'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            <svg v-else-if="item.icon === 'mark'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-            <svg v-else-if="item.icon === 'history'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <svg v-else-if="item.icon === 'qr'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/><rect x="3" y="16" width="5" height="5"/><path d="M21 16h-3v2h-2v3h2v-2h3v-3zM21 21v-2M14 14h3v3h-3z"/><path d="M3 14h2v2H3z"/></svg>
-            <svg v-else-if="item.icon === 'excuse'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="M9 12h6M9 16h4"/></svg>
-            <svg v-else-if="item.icon === 'announce'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.82a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
-            <svg v-else-if="item.icon === 'bell'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
-            <svg v-else-if="item.icon === 'profile'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-          </div>
-          {{ item.name }}
+          <span class="sidebar-link__icon" aria-hidden="true">
+            <component :is="item.icon" class="w-[18px] h-[18px]" :stroke-width="1.8" />
+          </span>
+          <span class="min-w-0 flex-1 leading-5">{{ item.name }}</span>
         </NuxtLink>
       </nav>
 
       <!-- User section -->
-      <div class="px-3 pb-4 pt-2 border-t border-white/[0.06]">
-        <div class="flex items-center gap-3 px-3 py-3">
-          <div class="h-9 w-9 rounded-lg overflow-hidden ring-2 ring-white/10 shrink-0">
-            <img v-if="photoUrl" :src="photoUrl" alt="" class="h-full w-full object-cover" />
-            <div v-else class="h-full w-full bg-gradient-to-br from-[#d4a017] to-[#b08f12] flex items-center justify-center text-white text-xs font-bold">
-              {{ user?.name?.charAt(0) }}
+      <div class="shrink-0 p-3 border-t border-[#2a4167]">
+        <div class="flex items-center gap-1 rounded-xl border border-[#2a4167] bg-[#1c355e] p-2">
+          <NuxtLink to="/profile" :aria-label="__('Profile')" class="sidebar-account flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1" @click="sidebarOpen = false">
+            <div class="h-9 w-9 rounded-lg overflow-hidden shrink-0">
+              <img v-if="photoUrl" :src="photoUrl" alt="" class="h-full w-full object-cover" />
+              <div v-else class="h-full w-full bg-[#d4a017] flex items-center justify-center text-[#162d56] text-sm font-bold">
+                {{ user?.name?.charAt(0) || 'T' }}
+              </div>
             </div>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="text-[13px] font-semibold text-white truncate">{{ user?.name }}</p>
-            <p class="text-[11px] text-slate-500 truncate">{{ __('Teacher') }}</p>
-          </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[13px] font-semibold text-white truncate">{{ user?.name || __('Teacher') }}</p>
+              <p class="text-[11px] text-[#b8c8e1] truncate mt-0.5">{{ __('Teacher Portal') }}</p>
+            </div>
+          </NuxtLink>
           <button
+            type="button"
             @click="handleLogout"
             :title="__('Sign Out')"
             :aria-label="__('Sign Out')"
-            class="shrink-0 cursor-pointer flex items-center justify-center h-9 w-9 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/[0.08] transition-colors"
+            class="sidebar-icon-button sidebar-signout inline-flex items-center justify-center shrink-0"
           >
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <LogOut class="w-[18px] h-[18px]" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -89,6 +86,10 @@
         <div class="flex items-center gap-3">
           <!-- Hamburger (mobile) -->
           <button
+            type="button"
+            :aria-label="__('Open sidebar')"
+            aria-controls="teacher-sidebar"
+            :aria-expanded="sidebarOpen"
             class="lg:hidden w-9 h-9 flex cursor-pointer items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
             @click="sidebarOpen = true"
           >
@@ -146,6 +147,7 @@
 
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
+import { Bell, ClipboardCheck, ClipboardList, GraduationCap, History, LayoutDashboard, LogOut, Megaphone, QrCode, UserRound, X } from 'lucide-vue-next'
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
 
 const { user, logout } = useAuth()
@@ -162,15 +164,15 @@ const photoUrl = computed(() =>
 )
 
 const navigation = computed(() => [
-  { key: 'dashboard',      name: __('Dashboard'),      href: '/',                icon: 'dashboard', exact: true },
-  { key: 'classes',        name: __('My Classes'),     href: '/classes',         icon: 'classes' },
-  { key: 'markAttendance', name: __('Mark Attendance'),href: '/attendance/mark', icon: 'mark' },
-  { key: 'history',        name: __('History'),        href: '/attendance',      icon: 'history',   exact: true },
-  { key: 'qrSession',      name: __('QR Attendance'),  href: '/qr',              icon: 'qr' },
-  { key: 'excuses',        name: __('Excuse Requests'),href: '/excuses',         icon: 'excuse' },
-  { key: 'announcements',  name: __('Announcements'),  href: '/announcements',   icon: 'announce' },
-  { key: 'notifications',  name: __('Notifications'),  href: '/notifications',   icon: 'bell' },
-  { key: 'profile',        name: __('Profile'),        href: '/profile',         icon: 'profile' },
+  { key: 'dashboard',      name: __('Dashboard'),      href: '/',                icon: LayoutDashboard, exact: true },
+  { key: 'classes',        name: __('My Classes'),     href: '/classes',         icon: GraduationCap },
+  { key: 'markAttendance', name: __('Mark Attendance'),href: '/attendance/mark', icon: ClipboardCheck },
+  { key: 'history',        name: __('History'),        href: '/attendance',      icon: History,   exact: true },
+  { key: 'qrSession',      name: __('QR Attendance'),  href: '/qr',              icon: QrCode },
+  { key: 'excuses',        name: __('Excuse Requests'),href: '/excuses',         icon: ClipboardList },
+  { key: 'announcements',  name: __('Announcements'),  href: '/announcements',   icon: Megaphone },
+  { key: 'notifications',  name: __('Notifications'),  href: '/notifications',   icon: Bell },
+  { key: 'profile',        name: __('Profile'),        href: '/profile',         icon: UserRound },
 ])
 
 const currentLocaleName = computed(() => {
@@ -191,6 +193,76 @@ const handleLogout = async () => {
 </script>
 
 <style scoped>
+.sidebar-navigation {
+  scrollbar-width: thin;
+  scrollbar-color: #52698d #162d56;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: #c6d2e6;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.sidebar-link:hover {
+  color: #ffffff;
+  background: #213b65;
+}
+.sidebar-link[aria-current="page"] {
+  color: #ffffff;
+  background: #2b4267;
+  border-color: #41577a;
+  box-shadow: inset 3px 0 0 #d4a017;
+  font-weight: 600;
+}
+.sidebar-link__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: #b8c8e1;
+  background: #20395f;
+}
+.sidebar-link:hover .sidebar-link__icon {
+  color: #ffffff;
+}
+.sidebar-link[aria-current="page"] .sidebar-link__icon {
+  color: #f0c75e;
+  background: #414956;
+}
+.sidebar-icon-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: #b8c8e1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.sidebar-icon-button:hover,
+.sidebar-account:hover {
+  color: #ffffff;
+  background: #2b4267;
+}
+.sidebar-signout:hover {
+  color: #fecdd3;
+  background: #49344d;
+}
+.sidebar-link:focus-visible,
+.sidebar-icon-button:focus-visible,
+.sidebar-account:focus-visible {
+  outline: 2px solid #f0c75e;
+  outline-offset: 2px;
+}
+
 .fade-enter-active, .fade-leave-active { transition: opacity 0.2s; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
 </style>

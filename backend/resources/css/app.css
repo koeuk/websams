@@ -171,8 +171,8 @@
 }
 
 .app-sidebar {
-    background: #162d56;
-    border-right: 1px solid #2a4167;
+    background: var(--color-sidebar);
+    border-right: 1px solid #1e304d;
 }
 
 .app-topbar {

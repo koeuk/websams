@@ -4,23 +4,23 @@
             <div class="flex items-center gap-4 mb-8">
                 <Link href="/admin/attendance" class="flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-600 transition-colors">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>
-                    Back
+                    {{ __('Back') }}
                 </Link>
                 <div class="h-5 w-px bg-slate-200"></div>
                 <div>
-                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Edit Attendance</h2>
-                    <p class="text-sm text-slate-500 mt-0.5">Update attendance record</p>
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">{{ __('Edit Attendance') }}</h2>
+                    <p class="text-sm text-slate-500 mt-0.5">{{ __('Update attendance record') }}</p>
                 </div>
             </div>
 
-            <Card class="max-w-xl">
+            <Card>
                 <CardContent class="p-8">
                     <form @submit.prevent="submit" class="space-y-5">
                         <div>
-                            <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">Class - Subject (Teacher)</Label>
+                            <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">{{ __('Class - Subject (Teacher)') }}</Label>
                             <Select v-model="form.class_subject_id" required>
                                 <SelectTrigger class="w-full">
-                                    <SelectValue placeholder="Select" />
+                                    <SelectValue :placeholder="__('Select')" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem v-for="cs in classSubjects" :key="cs.id" :value="String(cs.id)">{{ csLabel(cs) }}</SelectItem>
@@ -29,10 +29,10 @@
                             <p v-if="form.errors.class_subject_id" class="text-[12px] text-rose-500 mt-1">{{ form.errors.class_subject_id }}</p>
                         </div>
                         <div>
-                            <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">Student</Label>
+                            <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">{{ __('Student') }}</Label>
                             <Select v-model="form.student_id" required>
                                 <SelectTrigger class="w-full">
-                                    <SelectValue placeholder="Select Student" />
+                                    <SelectValue :placeholder="__('Select Student')" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem v-for="s in students" :key="s.id" :value="String(s.id)">{{ s.name }} ({{ s.email }})</SelectItem>
@@ -42,14 +42,14 @@
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">Date</Label>
-                                <DatePicker v-model="form.date" placeholder="Select date" />
+                                <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">{{ __('Date') }}</Label>
+                                <DatePicker v-model="form.date" :placeholder="__('Select date')" />
                             </div>
                             <div>
-                                <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">Time Slot</Label>
+                                <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">{{ __('Time Slot') }}</Label>
                                 <Select v-model="form.time_slot_id" required>
                                     <SelectTrigger class="w-full">
-                                        <SelectValue placeholder="Select Time Slot" />
+                                        <SelectValue :placeholder="__('Select Time Slot')" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem v-for="ts in timeSlots" :key="ts.id" :value="String(ts.id)">{{ ts.name }} ({{ ts.start_time?.slice(0,5) }} - {{ ts.end_time?.slice(0,5) }})</SelectItem>
@@ -58,10 +58,10 @@
                             </div>
                         </div>
                         <div>
-                            <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">Status</Label>
+                            <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">{{ __('Status') }}</Label>
                             <Select v-model="form.status" required>
                                 <SelectTrigger class="w-full">
-                                    <SelectValue placeholder="Select Status" />
+                                    <SelectValue :placeholder="__('Select Status')" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</SelectItem>
@@ -69,13 +69,13 @@
                             </Select>
                         </div>
                         <div>
-                            <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">Remarks</Label>
-                            <RichTextEditor v-model="form.remarks" placeholder="Optional remarks…" />
+                            <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">{{ __('Remarks') }}</Label>
+                            <RichTextEditor v-model="form.remarks" :placeholder="__('Optional remarks…')" />
                         </div>
                         <div class="pt-2">
                             <Button type="submit" :disabled="form.processing" class="flex items-center gap-2">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>
-                                {{ form.processing ? 'Saving...' : 'Save Changes' }}
+                                {{ form.processing ? __('Saving...') : __('Save Changes') }}
                             </Button>
                         </div>
                     </form>
@@ -94,6 +94,7 @@ import { Label } from '@/Components/ui/label';
 import { Card, CardContent } from '@/Components/ui/card';
 import RichTextEditor from '@/Components/RichTextEditor.vue';
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from '@/Components/ui/select';
+import { __ } from '@/Composables/useTranslate';
 
 const props = defineProps({ record: Object, classSubjects: Array, students: Array, timeSlots: Array, statuses: Array });
 

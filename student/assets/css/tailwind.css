@@ -1,4 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+/* ─────────────────────────────────────────────────────────────
+   WebSAMS · Student Portal — "The BELTEI Register"
+   Refined Institutional design system: navy + gold, serif display.
+   Display: Fraunces (optical serif) · Body/UI: Plus Jakarta Sans
+   ───────────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,600..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,104 +11,360 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* ── Brand palette ──────────────────────────────── */
+    --brand-ink:       #0b1424;   /* deepest navy (ink / text) */
+    --brand-navy-deep: #16294d;
+    --brand-navy:      #1e3a6e;
+    --brand-navy-soft: #2a4f8f;
+    --brand-gold:      #c8a415;
+    --brand-gold-soft: #d8b53a;
+    --brand-gold-deep: #a8870f;
+    /* Emerald — the hero accent */
+    --brand-emerald:      #047857;
+    --brand-emerald-soft: #10b981;
+    --brand-emerald-deep: #065f46;
+
+    /* ── Page surfaces ─────────────────────────────── */
+    --paper:   #e9f1ed;           /* page background (cool mint) */
+    --paper-2: #dfe9e3;           /* inset / subtle fill        */
+    --line:    #d8e4dd;           /* hairline border            */
+    --line-strong: #c4d4cb;
+
+    /* Themeable nav accent (flips to caffeine in dark) */
+    --nav-pill-bg:   #e1f5ec;
+    --nav-pill-ring: #a6dac4;
+    --nav-grad: linear-gradient(135deg, #047857, #10b981);
+
+    /* ── shadcn semantic tokens (emerald-recolored) ── */
+    --background: 150 28% 95%;
+    --foreground: 200 40% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 200 40% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-    --radius: 0.5rem;
+    --popover-foreground: 200 40% 12%;
+    --primary: 162 92% 24%;             /* emerald */
+    --primary-foreground: 150 40% 98%;
+    --secondary: 152 22% 91%;
+    --secondary-foreground: 162 70% 20%;
+    --muted: 150 18% 93%;
+    --muted-foreground: 200 12% 44%;
+    --accent: 152 48% 89%;              /* emerald tint */
+    --accent-foreground: 162 84% 18%;
+    --destructive: 0 64% 47%;
+    --destructive-foreground: 40 40% 98%;
+    --border: 150 18% 85%;
+    --input: 150 18% 85%;
+    --ring: 162 76% 30%;
+    --radius: 1rem;
   }
 
   * {
     @apply border-border;
     scroll-behavior: smooth;
   }
+
+  html {
+    /* Always reserve the scrollbar gutter so the centered max-w columns
+       (floating command bar + page content) stay perfectly aligned and
+       don't shift left when a vertical scrollbar appears. */
+    scrollbar-gutter: stable;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    background-color: var(--paper);
+    @apply text-foreground antialiased;
     font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  ::selection {
+    background: rgba(200, 164, 21, 0.28);
+    color: var(--brand-navy-deep);
   }
 }
 
-::-webkit-scrollbar { width: 6px; }
+/* ── Scrollbar ───────────────────────────────────────── */
+::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+::-webkit-scrollbar-thumb { background: #d6cfc0; border-radius: 4px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #c2b9a4; background-clip: padding-box; }
 
-@keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+/* ── Motion ──────────────────────────────────────────── */
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ruleGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes shimmer  { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes popInUp  { from { opacity: 0; transform: translateY(26px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes enterRise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
 @layer utilities {
-  .animate-fade-in-up { animation: fadeInUp 0.4s ease-out both; }
-  .animate-fade-in { animation: fadeIn 0.3s ease-out both; }
+  .animate-fade-in-up { animation: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .animate-fade-in    { animation: fadeIn 0.4s ease-out both; }
+  /* Stronger spring entrance with a slight overshoot; `backwards` keeps hover transforms working after it finishes */
+  .animate-pop-in     { animation: popInUp 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+
+  /* Page-load entrance — subtle 6px rise + fade. -1/-2/-3 stagger hero/tabs/panel */
+  .enter-rise   { animation: enterRise 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .enter-rise-1 { animation: enterRise 600ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: 80ms; }
+  .enter-rise-2 { animation: enterRise 600ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: 160ms; }
+  .enter-rise-3 { animation: enterRise 600ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: 240ms; }
+
+  /* Fraunces display family */
+  .font-display { font-family: 'Fraunces', ui-serif, Georgia, serif; font-optical-sizing: auto; }
+
+  /* Tabular figures for numeric columns / stats */
+  .nums { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
 }
 
 .stagger-children > *:nth-child(1) { animation-delay: 0ms; }
-.stagger-children > *:nth-child(2) { animation-delay: 60ms; }
-.stagger-children > *:nth-child(3) { animation-delay: 120ms; }
-.stagger-children > *:nth-child(4) { animation-delay: 180ms; }
-.stagger-children > *:nth-child(5) { animation-delay: 240ms; }
+.stagger-children > *:nth-child(2) { animation-delay: 90ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 180ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 270ms; }
+.stagger-children > *:nth-child(5) { animation-delay: 360ms; }
+.stagger-children > *:nth-child(6) { animation-delay: 450ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter-rise, .enter-rise-1, .enter-rise-2, .enter-rise-3 { animation: none; }
+}
 
 @layer components {
+
+  /* ── Card ──────────────────────────────────────────── */
   .card {
-    @apply bg-white rounded-2xl border border-slate-200 transition-shadow;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+    @apply relative rounded-[20px] transition-all duration-300;
+    background: hsl(var(--card));
+    border: 1px solid var(--line);
+    box-shadow: none;
   }
-  .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04); }
+  .card-hover:hover {
+    border-color: var(--line-strong);
+    box-shadow: none;
+    transform: translateY(-3px);
+  }
 
+  /* ── Page header ───────────────────────────────────── */
+  .page-title {
+    @apply font-display tracking-tight text-slate-900;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  /* Signature gold hairline that animates in under titles */
+  .gold-rule {
+    height: 2px;
+    width: 52px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--brand-emerald-soft), rgba(16, 185, 129, 0));
+    transform-origin: left center;
+    animation: ruleGrow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 120ms;
+  }
+
+  /* Section eyebrow used as table/card headers */
+  .section-head {
+    @apply flex items-center gap-2.5 px-6 py-4;
+    border-bottom: 1px solid var(--line);
+  }
+  .section-tick {
+    @apply inline-block w-2.5 h-2.5 rounded-[3px] shrink-0;
+    background: linear-gradient(135deg, var(--brand-emerald-soft), var(--brand-emerald-deep));
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+  }
+  .section-title {
+    @apply text-[12px] font-bold uppercase text-slate-700;
+    letter-spacing: 0.12em;
+  }
+
+  /* ── Stat cards: top hairline accent + serif number ── */
   .stat-card { @apply relative overflow-hidden; }
-  .stat-card::before { content: ''; @apply absolute top-0 left-0 w-1 h-full; border-radius: 0 4px 4px 0; }
-  .stat-card-blue::before { background: linear-gradient(180deg, #3b82f6, #2563eb); }
-  .stat-card-emerald::before { background: linear-gradient(180deg, #10b981, #059669); }
-  .stat-card-amber::before { background: linear-gradient(180deg, #f59e0b, #d97706); }
-  .stat-card-rose::before { background: linear-gradient(180deg, #f43f5e, #e11d48); }
-  .stat-card-violet::before { background: linear-gradient(180deg, #8b5cf6, #7c3aed); }
+  .stat-card::before {
+    content: '';
+    @apply absolute top-0 left-0 right-0 h-[3px];
+    border-radius: 16px 16px 0 0;
+  }
+  .stat-card-navy::before    { background: linear-gradient(90deg, #1e3a6e, #2a4f8f); }
+  .stat-card-gold::before    { background: linear-gradient(90deg, #a8870f, #d8b53a); }
+  .stat-card-blue::before    { background: linear-gradient(90deg, #1e3a6e, #2a4f8f); }
+  .stat-card-emerald::before { background: linear-gradient(90deg, #047857, #10b981); }
+  .stat-card-amber::before   { background: linear-gradient(90deg, #b45309, #f59e0b); }
+  .stat-card-rose::before    { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+  .stat-card-violet::before  { background: linear-gradient(90deg, #6d28d9, #8b5cf6); }
 
+  .stat-label { @apply text-[11px] font-bold uppercase text-slate-400; letter-spacing: 0.1em; }
+  .stat-value { @apply font-display nums leading-none text-slate-900; font-weight: 600; }
+
+  /* ── Badge ─────────────────────────────────────────── */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-bold rounded-full;
+    letter-spacing: 0.02em;
+  }
+  .badge-present { @apply bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200; }
+  .badge-absent  { @apply bg-rose-50 text-rose-700 ring-1 ring-rose-200; }
+  .badge-late    { @apply bg-amber-50 text-amber-700 ring-1 ring-amber-200; }
+  .badge-excused { @apply bg-sky-50 text-sky-700 ring-1 ring-sky-200; }
+  .badge-neutral { @apply bg-[#e3efe8] text-slate-600 ring-1 ring-[#cfe0d6]; }
+  .badge-gold    { @apply bg-[#faf3dc] text-[#8a6d0a] ring-1 ring-[#ecd99a]; }
+  .badge-navy    { @apply bg-[#eef2f9] text-[#1e3a6e] ring-1 ring-[#c9d6ec]; }
+
+  /* ── Tables (shared shadcn + .modern-table) ────────── */
   .modern-table { @apply w-full; border-collapse: separate; border-spacing: 0; }
-  .modern-table thead th { @apply px-6 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50/80 border-b-2 border-slate-200; }
-  .modern-table thead th:first-child { @apply rounded-tl-xl; }
-  .modern-table thead th:last-child { @apply rounded-tr-xl; }
+  .modern-table thead th {
+    @apply px-6 py-3.5 text-[11px] font-bold uppercase text-slate-400;
+    letter-spacing: 0.1em;
+    background: rgba(255, 255, 255, 0.35);
+    border-bottom: 1px solid var(--line);
+  }
   .modern-table tbody tr { @apply transition-colors; }
-  .modern-table tbody tr:hover { @apply bg-slate-50; }
-  .modern-table tbody td { @apply px-6 py-3.5 text-sm text-slate-600 border-b border-slate-100; }
+  .modern-table tbody tr:hover { background: rgba(16, 185, 129, 0.06); }
+  .modern-table tbody td { @apply px-6 py-3.5 text-sm text-slate-600; border-bottom: 1px solid var(--line); }
 
-  .badge { @apply inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-lg; letter-spacing: 0.01em; }
-
-  .input-modern { @apply w-full px-3.5 py-2.5 text-sm border-[1.5px] border-slate-200 rounded-xl bg-white text-slate-900 outline-none transition-all; }
-  .input-modern:focus { @apply border-blue-500 ring-[3px] ring-blue-500/10; }
+  /* ── Inputs ────────────────────────────────────────── */
+  .input-modern {
+    @apply w-full px-3.5 py-2.5 text-sm rounded-xl bg-white text-slate-900 outline-none transition-all;
+    border: 1.5px solid var(--line-strong);
+  }
+  .input-modern:focus { border-color: var(--brand-emerald); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18); }
   .input-modern::placeholder { @apply text-slate-400; }
 
   .select-modern {
-    @apply px-3.5 py-2.5 text-sm border-[1.5px] border-slate-200 rounded-xl bg-white text-slate-900 outline-none transition-all cursor-pointer;
+    @apply px-3.5 py-2.5 text-sm rounded-xl bg-white text-slate-900 outline-none transition-all cursor-pointer;
+    border: 1.5px solid var(--line-strong);
     appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 5.5L8 9l3.5-3.5'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px;
   }
-  .select-modern:focus { @apply border-blue-500 ring-[3px] ring-blue-500/10; }
+  .select-modern:focus { border-color: var(--brand-emerald); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18); }
 
+  /* ── Buttons ───────────────────────────────────────── */
   .btn-primary {
     @apply inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white rounded-xl border-none cursor-pointer transition-all;
-    background: linear-gradient(135deg, #1e3a6e, #2a4f8f);
-    box-shadow: 0 1px 3px rgba(30,58,110,0.3);
+    background: linear-gradient(135deg, #047857, #10b981);
+    box-shadow: 0 1px 2px rgba(6, 78, 59, 0.15);
   }
-  .btn-primary:hover { background: linear-gradient(135deg, #162d56, #1e3a6e); box-shadow: 0 4px 12px rgba(30,58,110,0.35); transform: translateY(-1px); }
-  .btn-primary:disabled { @apply opacity-60 cursor-not-allowed; transform: none; }
+  .btn-primary:hover { background: linear-gradient(135deg, #065f46, #059669); box-shadow: 0 2px 4px rgba(6, 78, 59, 0.15); transform: translateY(-1px); }
+  .btn-primary:disabled { @apply opacity-60 cursor-not-allowed; transform: none; box-shadow: none; }
 
-  .btn-secondary { @apply inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-slate-600 bg-white rounded-xl border-[1.5px] border-slate-200 cursor-pointer transition-all; }
-  .btn-secondary:hover { @apply bg-slate-50 border-slate-300; }
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-slate-700 bg-white rounded-xl cursor-pointer transition-all;
+    border: 1.5px solid var(--line-strong);
+  }
+  .btn-secondary:hover { background: #faf8f3; border-color: #c9c0ad; }
 
-  .nav-active-glow { box-shadow: inset 3px 0 0 #d4a017, 0 0 12px rgba(212,160,23,0.08); }
+  /* Gold ghost button accent */
+  .btn-gold {
+    @apply inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl cursor-pointer transition-all;
+    color: var(--brand-gold-deep);
+    background: #faf3dc;
+    border: 1.5px solid #ecd99a;
+  }
+  .btn-gold:hover { background: #f6ebc6; }
+
+  /* ── Sidebar nav active state ──────────────────────── */
+  .nav-active-glow { box-shadow: inset 2px 0 0 var(--brand-gold); }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   DARK MODE · "Caffeine" — warm cream accent (#ffe0c2) on near-black
+   Unlayered so these win over @layer utilities/components.
+   ══════════════════════════════════════════════════════════════ */
+.dark {
+  /* page surfaces */
+  --paper:   #111111;
+  --paper-2: #191919;
+  --line:    #2a2a2a;
+  --line-strong: #3a3a38;
+
+  /* accent vars flipped to caffeine cream → rule/tick auto-convert */
+  --brand-emerald:      #ffe0c2;
+  --brand-emerald-soft: #ffe9d4;
+  --brand-emerald-deep: #d9a877;
+
+  /* nav accent → caffeine */
+  --nav-pill-bg:   #39322c;
+  --nav-pill-ring: #635244;
+  --nav-grad: linear-gradient(135deg, #2b2521, #1b1714);
+
+  /* shadcn semantic tokens (Caffeine) */
+  --background: 0 0% 7%;
+  --foreground: 0 0% 93%;
+  --card: 0 0% 10%;
+  --card-foreground: 0 0% 93%;
+  --popover: 0 0% 10%;
+  --popover-foreground: 0 0% 93%;
+  --primary: 30 100% 88%;
+  --primary-foreground: 183 54% 7%;
+  --secondary: 28 18% 19%;
+  --secondary-foreground: 30 100% 88%;
+  --muted: 0 0% 13%;
+  --muted-foreground: 0 0% 71%;
+  --accent: 0 0% 16%;
+  --accent-foreground: 0 0% 93%;
+  --destructive: 10 78% 54%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 45 14% 11%;
+  --input: 0 0% 28%;
+  --ring: 30 100% 88%;
+}
+
+/* Flip the hardcoded slate text scale to warm-neutral light */
+.dark .text-slate-900 { color: #f2f2f2; }
+.dark .text-slate-800 { color: #e8e8e8; }
+.dark .text-slate-700 { color: #d6d6d6; }
+.dark .text-slate-600 { color: #bcbcbc; }
+.dark .text-slate-500 { color: #9a9a9a; }
+.dark .text-slate-400 { color: #7c7c7c; }
+.dark .text-slate-300 { color: #686868; }
+.dark .text-beltei    { color: #f0e9e2; }
+
+/* Accent text → caffeine cream */
+.dark .text-emerald-500,
+.dark .text-emerald-600,
+.dark .text-emerald-700,
+.dark .text-emerald-800 { color: #ffe0c2; }
+
+/* Colours baked into component classes via @apply */
+.dark .page-title     { color: #f4f4f4; }
+.dark .stat-value     { color: #f6f6f6; }
+.dark .stat-label     { color: #8f8f8f; }
+.dark .section-title  { color: #cccccc; }
+.dark .modern-table thead th     { color: #8f8f8f; background: #202020; }
+.dark .modern-table tbody td     { color: #bcbcbc; }
+.dark .modern-table tbody tr:hover { background: #282624; }
+
+/* Primary button → cream fill with dark ink */
+.dark .btn-primary {
+  background: linear-gradient(135deg, #ffe0c2, #ffd0a4);
+  color: #1c1206;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.dark .btn-primary:hover { background: linear-gradient(135deg, #ffd6b0, #f3c193); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25); }
+
+/* Surfaces / inputs */
+.dark .input-modern,
+.dark .select-modern { background: #252525; color: #eeeeee; border-color: var(--line-strong); }
+.dark .bg-white { background-color: #191919; }
+.dark .btn-secondary { background: #252525; color: #d6d6d6; }
+.dark .btn-secondary:hover { background: #2e2e2e; }
+
+/* Hardcoded light backgrounds used across pages (table header rows, icon chips, soft alerts) */
+.dark .bg-\[\#faf8f3\] { background-color: rgba(255, 255, 255, 0.04); }
+.dark .bg-\[\#eef2f9\] { background-color: rgba(255, 224, 194, 0.12); }
+.dark .bg-\[\#f1ede3\] { background-color: rgba(255, 255, 255, 0.05); }
+.dark .bg-emerald-50  { background-color: rgba(255, 224, 194, 0.12); }
+.dark .bg-emerald-100 { background-color: rgba(255, 224, 194, 0.16); }
+.dark .ring-emerald-100 { --tw-ring-color: rgba(255, 224, 194, 0.22); }
+.dark .ring-emerald-400\/40 { --tw-ring-color: rgba(255, 224, 194, 0.40); }
+.dark .bg-emerald-500\/15 { background-color: rgba(255, 224, 194, 0.14); }
+.dark .bg-rose-50    { background-color: rgba(229, 77, 46, 0.16); }
+.dark .bg-amber-50   { background-color: rgba(245, 158, 11, 0.14); }
+.dark .bg-sky-50     { background-color: rgba(120, 170, 210, 0.14); }
+
+/* Badge dark overrides */
+.dark .badge-neutral { background-color: rgba(255, 255, 255, 0.08); color: #bcbcbc; --tw-ring-color: rgba(255, 255, 255, 0.12); }
+.dark .badge-gold    { background-color: rgba(255, 224, 194, 0.12); color: #ffe0c2; --tw-ring-color: rgba(255, 224, 194, 0.22); }
+.dark .badge-navy    { background-color: rgba(100, 140, 200, 0.14); color: #a8c4e8; --tw-ring-color: rgba(100, 140, 200, 0.22); }
+.dark .badge-present { background-color: rgba(16, 185, 129, 0.14); color: #6ee7b7; --tw-ring-color: rgba(16, 185, 129, 0.25); }
+.dark .badge-absent  { background-color: rgba(229, 77, 46, 0.14);  color: #fca5a5; --tw-ring-color: rgba(229, 77, 46, 0.25); }
+.dark .badge-late    { background-color: rgba(245, 158, 11, 0.14); color: #fcd34d; --tw-ring-color: rgba(245, 158, 11, 0.25); }
+.dark .badge-excused { background-color: rgba(120, 170, 210, 0.14); color: #93c5fd; --tw-ring-color: rgba(120, 170, 210, 0.25); }
+.dark .bg-\\[\\#e3efe8\\] { background-color: rgba(255, 255, 255, 0.06); }

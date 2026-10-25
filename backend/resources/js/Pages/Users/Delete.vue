@@ -2,8 +2,9 @@
     <AdminLayout>
         <Modal
             :show="isOpen"
-            title="Delete User"
-            :message="`Delete '${user.name}' (${user.email})? This action cannot be undone.`"
+            :title="__('Delete User')"
+            :message="__(`Delete '{name}' ({email})? This action cannot be undone.`, { name: user.name, email: user.email })"
+            :loading="form.processing"
             @confirm="submit"
             @cancel="handleCancel"
         />
@@ -15,6 +16,7 @@ import { ref } from 'vue'
 import { useForm, router } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import Modal from '@/Components/Modal.vue'
+import { __ } from '@/Composables/useTranslate'
 
 const props = defineProps({ user: Object })
 

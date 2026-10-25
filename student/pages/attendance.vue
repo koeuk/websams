@@ -1,20 +1,22 @@
 <template>
   <div class="animate-fade-in">
     <div class="mb-7">
-      <h2 class="text-2xl font-bold text-slate-900 tracking-tight">My Attendance</h2>
-      <p class="text-sm text-slate-500 mt-1">View and filter your attendance records</p>
+      <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-beltei-gold mb-1.5">{{ __('Records') }}</p>
+      <h2 class="page-title text-[28px] sm:text-[32px]">{{ __('My Attendance') }}</h2>
+      <div class="gold-rule mt-3"></div>
+      <p class="text-sm text-slate-500 mt-3">{{ __('View and filter your attendance records') }}</p>
     </div>
 
     <!-- Filters -->
     <div class="card p-4 mb-5">
       <div class="flex flex-wrap gap-3 items-end">
         <div>
-          <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">From</label>
-          <DatePicker v-model="dateFrom" placeholder="Start date" @update:model-value="loadAttendance" />
+          <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em] mb-1.5">{{ __('From') }}</label>
+          <DatePicker v-model="dateFrom" :placeholder="__('Start date')" @update:model-value="loadAttendance" />
         </div>
         <div>
-          <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">To</label>
-          <DatePicker v-model="dateTo" placeholder="End date" @update:model-value="loadAttendance" />
+          <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em] mb-1.5">{{ __('To') }}</label>
+          <DatePicker v-model="dateTo" :placeholder="__('End date')" @update:model-value="loadAttendance" />
         </div>
         <Button
           v-if="dateFrom || dateTo"
@@ -22,55 +24,55 @@
           @click="dateFrom = ''; dateTo = ''; loadAttendance()"
           class="flex items-center gap-2"
         >
-          Clear
+          {{ __('Clear') }}
         </Button>
       </div>
     </div>
 
     <!-- Mini stats (shown when data exists) -->
-    <div v-if="!loading && stats.total > 0" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5 stagger-children">
-      <div class="card stat-card stat-card-blue px-4 py-3 animate-fade-in-up">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Total</p>
-        <p class="text-xl font-extrabold text-slate-900 mt-1">{{ stats.total }}</p>
+    <div v-if="!loading && stats.total > 0" class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-5 stagger-children">
+      <div class="card stat-card stat-card-navy px-5 py-4 animate-fade-in-up">
+        <p class="stat-label">{{ __('Total') }}</p>
+        <p class="stat-value text-2xl mt-1.5">{{ stats.total }}</p>
       </div>
-      <div class="card stat-card stat-card-emerald px-4 py-3 animate-fade-in-up">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Present</p>
-        <p class="text-xl font-extrabold text-emerald-600 mt-1">{{ stats.present }}</p>
+      <div class="card stat-card stat-card-emerald px-5 py-4 animate-fade-in-up">
+        <p class="stat-label">{{ __('Present') }}</p>
+        <p class="stat-value text-2xl mt-1.5 text-emerald-700">{{ stats.present }}</p>
       </div>
-      <div class="card stat-card stat-card-rose px-4 py-3 animate-fade-in-up">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Absent</p>
-        <p class="text-xl font-extrabold text-rose-600 mt-1">{{ stats.absent }}</p>
+      <div class="card stat-card stat-card-rose px-5 py-4 animate-fade-in-up">
+        <p class="stat-label">{{ __('Absent') }}</p>
+        <p class="stat-value text-2xl mt-1.5 text-rose-700">{{ stats.absent }}</p>
       </div>
-      <div class="card stat-card stat-card-amber px-4 py-3 animate-fade-in-up">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Rate</p>
-        <p class="text-xl font-extrabold mt-1" :class="stats.rate >= 80 ? 'text-emerald-600' : 'text-rose-600'">
+      <div class="card stat-card stat-card-gold px-5 py-4 animate-fade-in-up">
+        <p class="stat-label">{{ __('Rate') }}</p>
+        <p class="stat-value text-2xl mt-1.5" :class="stats.rate >= 80 ? 'text-emerald-700' : stats.rate >= 60 ? 'text-amber-700' : 'text-rose-700'">
           {{ stats.rate }}%
         </p>
       </div>
     </div>
 
-    <div v-if="loading" class="card p-12 text-center text-slate-400 text-sm">Loading...</div>
+    <div v-if="loading" class="card p-12 text-center text-slate-400 text-sm">{{ __('Loading...') }}</div>
 
     <div v-else class="card overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Date</TableHead>
-            <TableHead>Time Slot</TableHead>
-            <TableHead>Class</TableHead>
-            <TableHead>Subject</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Remarks</TableHead>
+            <TableHead>{{ __('Date') }}</TableHead>
+            <TableHead>{{ __('Time Slot') }}</TableHead>
+            <TableHead>{{ __('Class') }}</TableHead>
+            <TableHead>{{ __('Subject') }}</TableHead>
+            <TableHead>{{ __('Status') }}</TableHead>
+            <TableHead>{{ __('Remarks') }}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           <TableRow v-for="record in records" :key="record.id">
-            <TableCell class="font-semibold text-slate-900">{{ record.date }}</TableCell>
+            <TableCell class="font-semibold text-slate-900">{{ formatDate(record.date) }}</TableCell>
             <TableCell class="text-slate-500">{{ record.time_slot?.name || '-' }}</TableCell>
             <TableCell>{{ record.class_subject?.school_class?.name }}</TableCell>
             <TableCell>{{ record.class_subject?.subject?.name }}</TableCell>
             <TableCell>
-              <span class="badge" :class="statusConfig[record.status] ?? ''">{{ record.status }}</span>
+              <span class="badge" :class="statusConfig[record.status] ?? ''">{{ __(({ present: 'Present', absent: 'Absent', late: 'Late', excused: 'Excused' } as Record<string, string>)[record.status] ?? record.status) }}</span>
             </TableCell>
             <TableCell class="text-slate-500">{{ record.remarks || '-' }}</TableCell>
           </TableRow>
@@ -79,8 +81,8 @@
               <Empty class="border-0 rounded-none">
                 <EmptyHeader>
                   <EmptyMedia variant="icon"><ClipboardList class="w-6 h-6" /></EmptyMedia>
-                  <EmptyTitle>No attendance records</EmptyTitle>
-                  <EmptyDescription>No records found for the selected date range.</EmptyDescription>
+                  <EmptyTitle>{{ __('No attendance records') }}</EmptyTitle>
+                  <EmptyDescription>{{ __('No records found for the selected date range.') }}</EmptyDescription>
                 </EmptyHeader>
               </Empty>
             </TableCell>
@@ -133,5 +135,14 @@ const statusConfig: Record<string, string> = {
   absent:  'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
   late:    'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
   excused: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200',
+}
+
+const { locale } = useI18n()
+const dateLocale = computed(() => ({ en: 'en-US', km: 'km-KH', zh: 'zh-CN' } as Record<string, string>)[locale.value] ?? 'en-US')
+const formatDate = (d: string | null | undefined) => {
+  if (!d) return '-'
+  const date = new Date(d)
+  if (isNaN(date.getTime())) return d
+  return date.toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric' })
 }
 </script>

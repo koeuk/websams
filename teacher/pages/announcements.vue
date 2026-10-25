@@ -2,24 +2,24 @@
   <div class="animate-fade-in">
     <div class="flex items-center justify-between mb-7">
       <div>
-        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Announcements</h2>
-        <p class="text-sm text-slate-500 mt-1">Post and manage class announcements</p>
+        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">{{ __('Announcements') }}</h2>
+        <p class="text-sm text-slate-500 mt-1">{{ __('Post and manage class announcements') }}</p>
       </div>
       <Button @click="openNew" class="flex items-center gap-2">
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        New Announcement
+        {{ __('New Announcement') }}
       </Button>
     </div>
 
-    <div v-if="loading" class="card p-12 text-center text-slate-400 text-sm">Loading...</div>
+    <div v-if="loading" class="card p-12 text-center text-slate-400 text-sm">{{ __('Loading...') }}</div>
 
     <div v-else class="space-y-4">
       <div v-if="!announcements.length" class="card overflow-hidden">
         <Empty class="border-0 rounded-none">
           <EmptyHeader>
             <EmptyMedia variant="icon"><Megaphone class="w-6 h-6" /></EmptyMedia>
-            <EmptyTitle>No announcements yet</EmptyTitle>
-            <EmptyDescription>Create your first announcement to notify your students.</EmptyDescription>
+            <EmptyTitle>{{ __('No announcements yet') }}</EmptyTitle>
+            <EmptyDescription>{{ __('Create your first announcement to notify your students.') }}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       </div>
@@ -28,14 +28,14 @@
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 mb-1 flex-wrap">
               <h3 class="font-semibold text-slate-900">{{ a.title }}</h3>
-              <span class="badge" :class="audienceConfig[a.audience] ?? ''">{{ a.audience }}</span>
+              <span class="badge" :class="audienceConfig[a.audience] ?? ''">{{ __(audienceLabel(a.audience)) }}</span>
             </div>
             <div class="text-[13px] text-slate-500 line-clamp-2 prose prose-sm max-w-none" v-html="a.body"></div>
-            <p class="text-[11px] text-slate-400 mt-2">Published {{ formatDate(a.published_at) }}</p>
+            <p class="text-[11px] text-slate-400 mt-2">{{ __('Published {date}', { date: formatDate(a.published_at) }) }}</p>
           </div>
           <div class="flex gap-2 shrink-0">
-            <Button variant="outline" size="sm" @click="openEdit(a)">Edit</Button>
-            <Button variant="ghost" size="sm" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50" @click="remove(a)">Delete</Button>
+            <Button variant="outline" size="sm" @click="openEdit(a)">{{ __('Edit') }}</Button>
+            <Button variant="ghost" size="sm" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50" @click="remove(a)">{{ __('Delete') }}</Button>
           </div>
         </div>
       </div>
@@ -45,32 +45,32 @@
     <Dialog :open="showForm" @update:open="(v) => !v && (showForm = false)">
       <DialogContent class="max-w-lg">
         <DialogHeader>
-          <DialogTitle>{{ editing ? 'Edit' : 'New' }} Announcement</DialogTitle>
+          <DialogTitle>{{ editing ? __('Edit Announcement') : __('New Announcement') }}</DialogTitle>
         </DialogHeader>
         <div class="space-y-4">
           <div class="space-y-1.5">
-            <Label class="text-[12px] font-semibold text-slate-500 uppercase tracking-wider">Title</Label>
-            <Input v-model="form.title" type="text" placeholder="Announcement title..." />
+            <Label class="text-[12px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('Title') }}</Label>
+            <TranslatableInput v-model="form.title" :placeholder="{ en: 'Announcement title...', km: 'ចំណង​ជើង​សេចក្តី​ប្រកាស...', zh: '公告标题...' }" />
           </div>
           <div class="space-y-1.5">
-            <Label class="text-[12px] font-semibold text-slate-500 uppercase tracking-wider">Message</Label>
-            <RichTextEditor v-model="form.body" placeholder="Write your announcement..." />
+            <Label class="text-[12px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('Message') }}</Label>
+            <TranslatableRichText v-model="form.body" :placeholder="{ en: 'Write your announcement...', km: 'សរសេរ​សេចក្តី​ប្រកាស​របស់​អ្នក...', zh: '撰写您的公告...' }" />
           </div>
           <div class="space-y-1.5">
-            <Label class="text-[12px] font-semibold text-slate-500 uppercase tracking-wider">Audience</Label>
+            <Label class="text-[12px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('Audience') }}</Label>
             <AppCombobox
               v-model="form.audience"
               :options="audienceOptions"
-              placeholder="Select audience..."
+              :placeholder="__('Select audience...')"
               search-placeholder="Search..."
               class="w-full"
             />
           </div>
         </div>
         <DialogFooter class="gap-2 mt-2">
-          <Button variant="outline" @click="showForm = false">Cancel</Button>
-          <Button @click="save" :disabled="saving || !form.title || !form.body">
-            {{ saving ? 'Saving...' : (editing ? 'Update' : 'Publish') }}
+          <Button variant="outline" @click="showForm = false">{{ __('Cancel') }}</Button>
+          <Button @click="save" :disabled="saving || !(form.title?.en || '').trim() || !(form.body?.en || '').trim()">
+            {{ saving ? __('Saving...') : (editing ? __('Update') : __('Publish')) }}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -81,6 +81,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { Megaphone } from 'lucide-vue-next'
+import TranslatableInput from '~/components/TranslatableInput.vue'
+import TranslatableRichText from '~/components/TranslatableRichText.vue'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -89,7 +91,19 @@ const data = ref<any>({ data: [] })
 const loading = ref(true)
 const showForm = ref(false)
 
-const form = ref({ title: '', body: '', audience: 'students', class_id: '' })
+const emptyTr = () => ({ en: '', km: '', zh: '' })
+const readTr = (v: any) => {
+  if (!v) return emptyTr()
+  if (typeof v === 'string') return { ...emptyTr(), en: v }
+  return { ...emptyTr(), ...v }
+}
+
+const form = ref<{ title: Record<string, string>, body: Record<string, string>, audience: string, class_id: string | number }>({
+  title: emptyTr(),
+  body: emptyTr(),
+  audience: 'students',
+  class_id: '',
+})
 const saving = ref(false)
 const editing = ref<any>(null)
 
@@ -100,8 +114,21 @@ onMounted(async () => {
 
 const announcements = computed(() => data.value?.data ?? [])
 
-const openNew = () => { editing.value = null; form.value = { title: '', body: '', audience: 'students', class_id: '' }; showForm.value = true }
-const openEdit = (a: any) => { editing.value = a; form.value = { title: a.title, body: a.body, audience: a.audience, class_id: a.class_id ?? '' }; showForm.value = true }
+const openNew = () => {
+  editing.value = null
+  form.value = { title: emptyTr(), body: emptyTr(), audience: 'students', class_id: '' }
+  showForm.value = true
+}
+const openEdit = (a: any) => {
+  editing.value = a
+  form.value = {
+    title: readTr(a.title_translations ?? a.title),
+    body: readTr(a.body_translations ?? a.body),
+    audience: a.audience,
+    class_id: a.class_id ?? '',
+  }
+  showForm.value = true
+}
 
 const save = async () => {
   saving.value = true
@@ -118,18 +145,18 @@ const save = async () => {
 }
 
 const remove = async (a: any) => {
-  if (!confirm('Delete this announcement?')) return
+  if (!confirm(__('Delete this announcement?'))) return
   try {
     await apiFetch(`/teacher/announcements/${a.id}`, { method: 'DELETE' })
     data.value.data = data.value.data.filter((x: any) => x.id !== a.id)
   } catch {}
 }
 
-const audienceOptions = [
-  { value: 'students', label: 'Students only' },
-  { value: 'teachers', label: 'Teachers only' },
-  { value: 'all', label: 'Everyone' },
-]
+const audienceOptions = computed(() => [
+  { value: 'students', label: __('Students only') },
+  { value: 'teachers', label: __('Teachers only') },
+  { value: 'all',      label: __('Everyone') },
+])
 
 const audienceConfig: Record<string, string> = {
   all:      'bg-violet-50 text-violet-700 ring-1 ring-violet-200',
@@ -137,5 +164,13 @@ const audienceConfig: Record<string, string> = {
   teachers: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
 }
 
-const formatDate = (d: string) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'
+const audienceLabel = (a: string) => ({
+  all:      'Everyone',
+  students: 'Students only',
+  teachers: 'Teachers only',
+} as Record<string, string>)[a] ?? a
+
+const { locale } = useI18n()
+const dateLocale = computed(() => ({ en: 'en-US', km: 'km-KH', zh: 'zh-CN' } as Record<string, string>)[locale.value] ?? 'en-US')
+const formatDate = (d: string) => d ? new Date(d).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric' }) : '—'
 </script>

@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\Dashboard\SettingController;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
@@ -30,6 +32,14 @@ class HandleInertiaRequests extends Middleware
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
             ],
+            'locale' => fn () => app()->getLocale(),
+            'university_logo' => fn () => ($logo = Setting::get('university_logo')) ? '/storage/'.ltrim($logo, '/') : null,
+            'enabled_languages' => fn () => SettingController::enabledLanguages(),
+            'locales' => fn () => collect([
+                ['code' => 'en', 'name' => 'English'],
+                ['code' => 'km', 'name' => 'ខ្មែរ'],
+                ['code' => 'zh', 'name' => '中文'],
+            ])->whereIn('code', SettingController::enabledLanguages())->values()->all(),
         ];
     }
 }

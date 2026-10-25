@@ -13,31 +13,31 @@
       ></div>
 
       <!-- Decorative blobs -->
-      <div class="absolute -top-32 -right-32 w-80 h-80 rounded-full opacity-[0.06]" style="background: radial-gradient(circle, #d4a017, transparent 70%);"></div>
-      <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full opacity-[0.05]" style="background: radial-gradient(circle, #3b82f6, transparent 70%);"></div>
+      <div class="absolute -top-32 -right-32 w-80 h-80 rounded-full opacity-[0.10]" style="background: radial-gradient(circle, #d4a017, transparent 70%);"></div>
+      <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full opacity-[0.06]" style="background: radial-gradient(circle, #2a4f8f, transparent 70%);"></div>
 
       <!-- Logo -->
       <div class="relative flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl overflow-hidden shadow-lg">
-          <img src="/logo1.png" alt="BELTEI" class="w-full h-full object-cover" />
+        <div class="w-11 h-11 rounded-xl overflow-hidden shadow-lg ring-1 ring-[#c8a415]/30">
+          <img :src="logoUrl" @error="onLogoError" alt="BELTEI" class="w-full h-full object-cover" />
         </div>
         <div>
-          <h1 class="text-white font-bold text-base leading-tight tracking-tight">WebSAMS</h1>
-          <p class="text-[10px] text-white/40 uppercase tracking-widest">Student Portal</p>
+          <h1 class="font-display text-white font-semibold text-[19px] leading-none tracking-tight">WebSAMS</h1>
+          <p class="text-[9.5px] text-[#d8b53a]/80 uppercase tracking-[0.2em] font-semibold mt-1">{{ __('Student Portal') }}</p>
         </div>
       </div>
 
       <!-- Main copy -->
       <div class="relative">
         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-semibold text-white/60 border border-white/10 bg-white/5 mb-6">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          BELTEI International University
+          <span class="w-1.5 h-1.5 rounded-full bg-[#d8b53a]"></span>
+          {{ __('BELTEI International University') }}
         </div>
-        <h2 class="text-4xl font-bold text-white leading-[1.15] tracking-tight mb-4">
-          Track your<br />attendance,<br /><span style="color: #d4a017;">stay on track.</span>
+        <h2 class="font-display text-[40px] font-medium text-white leading-[1.12] tracking-tight mb-4">
+          {{ __('Track your attendance, stay on track.') }}
         </h2>
         <p class="text-slate-400 text-[15px] leading-relaxed max-w-xs">
-          View your records, monitor your rate, and never miss an alert — all from one place.
+          {{ __('View your records, monitor your rate, and never miss an alert — all from one place.') }}
         </p>
       </div>
 
@@ -61,23 +61,31 @@
     </div>
 
     <!-- Right panel — form -->
-    <div class="flex-1 flex items-center justify-center p-8 bg-slate-50">
-      <div class="w-full max-w-sm animate-fade-in">
+    <div
+      ref="pageRef"
+      class="login-page-wrapper flex-1 flex items-center justify-center p-8 bg-[#f7f5f0]"
+      :style="spotlightStyle"
+    >
+      <div class="login-atmosphere" aria-hidden="true"></div>
+      <div class="login-spotlight" aria-hidden="true"></div>
+
+      <div class="w-full max-w-sm relative">
 
         <!-- Mobile logo -->
-        <div class="flex lg:hidden items-center justify-center gap-3 mb-8">
+        <div class="flex lg:hidden items-center justify-center gap-3 mb-8 login-entrance login-entrance-delay-1">
           <div class="w-10 h-10 rounded-xl overflow-hidden">
-            <img src="/logo1.png" alt="BELTEI" class="w-full h-full object-cover" />
+            <img :src="logoUrl" @error="onLogoError" alt="BELTEI" class="w-full h-full object-cover" />
           </div>
           <div>
-            <h1 class="font-bold text-slate-900 text-base">WebSAMS</h1>
-            <p class="text-[11px] text-slate-400">Student Portal</p>
+            <h1 class="font-display font-semibold text-slate-900 text-[18px] leading-none">WebSAMS</h1>
+            <p class="text-[10px] text-beltei-gold uppercase tracking-[0.18em] font-semibold mt-1">{{ __('Student Portal') }}</p>
           </div>
         </div>
 
-        <div class="mb-8">
-          <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Welcome back</h2>
-          <p class="text-sm text-slate-500 mt-1">Sign in to your student account</p>
+        <div class="mb-8 login-entrance login-entrance-delay-1">
+          <h2 class="page-title text-[30px]">{{ __('Welcome back') }}</h2>
+          <div class="gold-rule mt-2.5"></div>
+          <p class="text-sm text-slate-500 mt-3">{{ __('Sign in to your student account') }}</p>
         </div>
 
         <div v-if="error" class="mb-5 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-[13px] text-rose-700">
@@ -87,16 +95,16 @@
           {{ error }}
         </div>
 
-        <form @submit.prevent="submit" class="space-y-5">
+        <form @submit.prevent="submit" class="space-y-5 login-entrance login-entrance-delay-2">
           <div class="space-y-1.5">
-            <Label class="text-[13px] font-semibold text-slate-600">Email address</Label>
+            <Label class="text-[13px] font-semibold text-slate-600">{{ __('Email address') }}</Label>
             <Input
               v-model="email" type="email" required autofocus
               placeholder="student@websams.com"
             />
           </div>
           <div class="space-y-1.5">
-            <Label class="text-[13px] font-semibold text-slate-600">Password</Label>
+            <Label class="text-[13px] font-semibold text-slate-600">{{ __('Password') }}</Label>
             <div class="relative">
               <Input
                 v-model="password"
@@ -108,7 +116,7 @@
               <button
                 type="button"
                 @click="showPassword = !showPassword"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600 transition-colors"
               >
                 <svg v-if="!showPassword" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -133,12 +141,12 @@
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
-            {{ loading ? 'Signing in...' : 'Sign In' }}
+            {{ loading ? __('Signing in...') : __('Sign In') }}
           </Button>
         </form>
 
-        <p class="text-center text-[12px] text-slate-400 mt-8">
-          BELTEI International University &copy; 2025
+        <p class="text-center text-[12px] text-slate-400 mt-8 login-entrance login-entrance-delay-3">
+          {{ __('BELTEI International University © 2025') }}
         </p>
       </div>
     </div>
@@ -146,7 +154,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useMouseInElement } from '@vueuse/core'
 
 definePageMeta({ layout: false, middleware: 'auth' })
 
@@ -155,6 +164,18 @@ const password = ref('')
 const error = ref('')
 const loading = ref(false)
 const showPassword = ref(false)
+
+const pageRef = ref<HTMLElement | null>(null)
+const { elementX, elementY, isOutside } = useMouseInElement(pageRef)
+
+const spotlightStyle = computed(() => ({
+  '--mouse-x': `${elementX.value}px`,
+  '--mouse-y': `${elementY.value}px`,
+  '--mouse-opacity': isOutside.value ? 0 : 1,
+}))
+
+const { logoUrl, loadBranding, onLogoError } = useBranding()
+onMounted(loadBranding)
 
 const { login } = useAuth()
 
@@ -165,15 +186,84 @@ const submit = async () => {
     await login(email.value, password.value)
     navigateTo('/')
   } catch (e: any) {
-    error.value = e?.data?.message || 'Invalid credentials.'
+    error.value = e?.data?.message || __('Invalid credentials.')
   } finally {
     loading.value = false
   }
 }
 
-const features = [
-  { icon: 'check', text: 'Real-time attendance tracking' },
-  { icon: 'chart', text: 'Attendance rate by subject' },
-  { icon: 'bell', text: 'Instant absence notifications' },
-]
+const features = computed(() => [
+  { icon: 'check', text: __('Real-time attendance tracking') },
+  { icon: 'chart', text: __('Attendance rate by subject') },
+  { icon: 'bell', text: __('Instant absence notifications') },
+])
 </script>
+
+<style scoped>
+.login-page-wrapper {
+  position: relative;
+  isolation: isolate;
+}
+
+.login-atmosphere,
+.login-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: clip;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
+          mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
+}
+
+.login-atmosphere::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.login-atmosphere::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(at top right, rgba(212, 160, 23, 0.22), transparent 55%),
+    radial-gradient(at bottom left, rgba(42, 79, 143, 0.14), transparent 55%);
+}
+
+.login-spotlight {
+  background: radial-gradient(
+    600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(212, 160, 23, 0.22),
+    transparent 50%
+  );
+  opacity: var(--mouse-opacity, 0);
+  transition: opacity 220ms ease-out;
+}
+
+@keyframes login-entrance {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-entrance {
+  animation: login-entrance 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.login-entrance-delay-1 { animation-delay: 80ms; }
+.login-entrance-delay-2 { animation-delay: 180ms; }
+.login-entrance-delay-3 { animation-delay: 280ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .login-spotlight { display: none; }
+  .login-entrance { animation: none; }
+}
+</style>

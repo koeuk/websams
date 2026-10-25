@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -36,6 +36,11 @@
     @apply bg-background text-foreground;
     font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   }
+  h1, h2, h3 {
+    font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.022em;
+    font-feature-settings: 'ss01', 'ss02';
+  }
 }
 
 /* Custom scrollbar */
@@ -59,22 +64,58 @@
 .stagger-children > *:nth-child(3) { animation-delay: 120ms; }
 .stagger-children > *:nth-child(4) { animation-delay: 180ms; }
 
+/* Shared application surfaces */
+.app-shell {
+  position: relative;
+  min-height: 100vh;
+  background-color: #f1f5f9;
+  isolation: isolate;
+}
+
+.app-sidebar {
+  background: #064e3b;
+  border-right: 1px solid #1a5c4b;
+}
+
+.app-topbar {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
 @layer components {
   .card {
-    @apply bg-white rounded-2xl border border-slate-200 transition-shadow;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+    position: relative;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
   }
-  .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04); }
+  .card:hover {
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  }
+  .card-interactive:hover { transform: translateY(-3px); }
 
-  .stat-card { @apply relative overflow-hidden; }
-  .stat-card::before { content: ''; @apply absolute top-0 left-0 w-1 h-full; border-radius: 0 4px 4px 0; }
-  .stat-card-blue::before { background: linear-gradient(180deg, #3b82f6, #2563eb); }
-  .stat-card-emerald::before { background: linear-gradient(180deg, #10b981, #059669); }
-  .stat-card-amber::before { background: linear-gradient(180deg, #f59e0b, #d97706); }
-  .stat-card-violet::before { background: linear-gradient(180deg, #8b5cf6, #7c3aed); }
+  /* Stat cards retain their category accents. */
+  .stat-card { position: relative; overflow: hidden; }
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--accent, #3b82f6);
+    pointer-events: none;
+  }
+  .stat-card-blue    { --accent: #3b82f6; }
+  .stat-card-emerald { --accent: #10b981; }
+  .stat-card-amber   { --accent: #f59e0b; }
+  .stat-card-rose    { --accent: #f43f5e; }
+  .stat-card-violet  { --accent: #8b5cf6; }
+  .stat-card-sky     { --accent: #0ea5e9; }
+  .stat-card-slate   { --accent: #64748b; }
 
   .modern-table { @apply w-full; border-collapse: separate; border-spacing: 0; }
-  .modern-table thead th { @apply px-6 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50/80 border-b-2 border-slate-200; }
+  .modern-table thead th { @apply px-6 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50 border-b-2 border-slate-200; }
   .modern-table thead th:first-child { @apply rounded-tl-xl; }
   .modern-table thead th:last-child { @apply rounded-tr-xl; }
   .modern-table tbody tr { @apply transition-colors; }
@@ -103,5 +144,9 @@
   .btn-secondary { @apply inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-slate-600 bg-white rounded-xl border-[1.5px] border-slate-200 cursor-pointer transition-all; }
   .btn-secondary:hover { @apply bg-slate-50 border-slate-300; }
 
-  .nav-active-glow { box-shadow: inset 3px 0 0 #d4a017, 0 0 12px rgba(212,160,23,0.08); }
+  .nav-active-glow { box-shadow: inset 3px 0 0 #d4a017; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .card-interactive { transition: none; }
 }

@@ -1,8 +1,10 @@
 <template>
   <div class="animate-fade-in">
     <div class="mb-7">
-      <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Excuse Requests</h2>
-      <p class="text-sm text-slate-500 mt-1">Submit excuses for absent attendance records</p>
+      <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-beltei-gold mb-1.5">{{ __('Requests') }}</p>
+      <h2 class="page-title text-[28px] sm:text-[32px]">{{ __('Excuse Requests') }}</h2>
+      <div class="gold-rule mt-3"></div>
+      <p class="text-sm text-slate-500 mt-3">{{ __('Submit excuses for absent attendance records') }}</p>
     </div>
 
     <div v-if="successMsg" class="mb-5 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[13px] text-emerald-700 animate-fade-in">
@@ -10,22 +12,22 @@
       {{ successMsg }}
     </div>
 
-    <div v-if="loading" class="card p-12 text-center text-slate-400 text-sm">Loading...</div>
+    <div v-if="loading" class="card p-12 text-center text-slate-400 text-sm">{{ __('Loading...') }}</div>
 
     <template v-else>
       <!-- Absences to excuse -->
       <div class="card overflow-hidden mb-6">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-2">
-          <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
-          <h3 class="text-sm font-semibold text-slate-900 uppercase tracking-wider">Absent Records</h3>
+        <div class="section-head">
+          <span class="inline-block w-2.5 h-2.5 rounded-[3px] shrink-0 bg-rose-500" style="box-shadow:0 0 0 3px rgba(239,68,68,0.12);"></span>
+          <h3 class="section-title">{{ __('Absent Records') }}</h3>
         </div>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Class</TableHead>
-              <TableHead>Subject</TableHead>
-              <TableHead>Action</TableHead>
+              <TableHead>{{ __('Date') }}</TableHead>
+              <TableHead>{{ __('Class') }}</TableHead>
+              <TableHead>{{ __('Subject') }}</TableHead>
+              <TableHead>{{ __('Action') }}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -39,8 +41,8 @@
                   variant="outline"
                   size="sm"
                   @click="openForm(r)"
-                >Request Excuse</Button>
-                <span v-else class="badge bg-amber-50 text-amber-700 ring-1 ring-amber-200">Submitted</span>
+                >{{ __('Request Excuse') }}</Button>
+                <span v-else class="badge bg-amber-50 text-amber-700 ring-1 ring-amber-200">{{ __('Submitted') }}</span>
               </TableCell>
             </TableRow>
             <TableRow v-if="!absences.length">
@@ -48,8 +50,8 @@
                 <Empty class="border-0 rounded-none py-10">
                   <EmptyHeader>
                     <EmptyMedia variant="icon"><ClipboardCheck class="w-6 h-6" /></EmptyMedia>
-                    <EmptyTitle>No absent records</EmptyTitle>
-                    <EmptyDescription>You have no unexcused absences.</EmptyDescription>
+                    <EmptyTitle>{{ __('No absent records') }}</EmptyTitle>
+                    <EmptyDescription>{{ __('You have no unexcused absences.') }}</EmptyDescription>
                   </EmptyHeader>
                 </Empty>
               </TableCell>
@@ -60,18 +62,18 @@
 
       <!-- Submitted requests -->
       <div class="card overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-2">
-          <span class="w-1.5 h-1.5 rounded-full bg-beltei-gold"></span>
-          <h3 class="text-sm font-semibold text-slate-900 uppercase tracking-wider">My Requests</h3>
+        <div class="section-head">
+          <span class="section-tick"></span>
+          <h3 class="section-title">{{ __('My Requests') }}</h3>
         </div>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Class</TableHead>
-              <TableHead>Reason</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Note</TableHead>
+              <TableHead>{{ __('Date') }}</TableHead>
+              <TableHead>{{ __('Class') }}</TableHead>
+              <TableHead>{{ __('Reason') }}</TableHead>
+              <TableHead>{{ __('Status') }}</TableHead>
+              <TableHead>{{ __('Note') }}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -79,7 +81,7 @@
               <TableCell class="font-semibold text-slate-900">{{ formatDate(e.attendance?.date) }}</TableCell>
               <TableCell>{{ e.attendance?.class_subject?.school_class?.name }}</TableCell>
               <TableCell class="max-w-[180px] truncate text-slate-500">{{ e.reason }}</TableCell>
-              <TableCell><span class="badge" :class="statusConfig[e.status]">{{ e.status }}</span></TableCell>
+              <TableCell><span class="badge" :class="statusConfig[e.status]">{{ __(e.status) }}</span></TableCell>
               <TableCell class="text-slate-400">{{ e.reviewer_note || '—' }}</TableCell>
             </TableRow>
             <TableRow v-if="!requests.length">
@@ -87,8 +89,8 @@
                 <Empty class="border-0 rounded-none py-10">
                   <EmptyHeader>
                     <EmptyMedia variant="icon"><FileText class="w-6 h-6" /></EmptyMedia>
-                    <EmptyTitle>No requests submitted</EmptyTitle>
-                    <EmptyDescription>Submit an excuse from the absent records above.</EmptyDescription>
+                    <EmptyTitle>{{ __('No requests submitted') }}</EmptyTitle>
+                    <EmptyDescription>{{ __('Submit an excuse from the absent records above.') }}</EmptyDescription>
                   </EmptyHeader>
                 </Empty>
               </TableCell>
@@ -102,24 +104,24 @@
     <Dialog :open="showForm" @update:open="(v) => !v && (showForm = false)">
       <DialogContent class="max-w-md">
         <DialogHeader>
-          <DialogTitle>Request Excuse</DialogTitle>
+          <DialogTitle>{{ __('Request Excuse') }}</DialogTitle>
           <DialogDescription v-if="selectedAttendance">
             {{ selectedAttendance.date }} · {{ selectedAttendance.class_subject?.subject?.name }}
           </DialogDescription>
         </DialogHeader>
         <div class="space-y-1.5">
-          <Label class="text-[12px] font-semibold text-slate-500 uppercase tracking-wider">Reason</Label>
+          <Label class="text-[12px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('Reason') }}</Label>
           <Textarea
             v-model="reason"
             :rows="4"
             class="resize-none"
-            placeholder="Explain your reason for absence..."
+            :placeholder="__('Explain your reason for absence...')"
           />
         </div>
         <DialogFooter class="gap-2">
-          <Button variant="outline" @click="showForm = false">Cancel</Button>
+          <Button variant="outline" @click="showForm = false">{{ __('Cancel') }}</Button>
           <Button :disabled="submitting || !reason.trim()" @click="submit">
-            {{ submitting ? 'Submitting...' : 'Submit Request' }}
+            {{ submitting ? __('Submitting...') : __('Submit Request') }}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -178,7 +180,7 @@ const submit = async () => {
       body: { attendance_id: selectedAttendance.value.id, reason: reason.value },
     })
     showForm.value = false
-    successMsg.value = 'Excuse request submitted successfully.'
+    successMsg.value = __('Excuse request submitted successfully.')
     excuses.value = await apiFetch('/student/excuse-requests')
     setTimeout(() => { successMsg.value = '' }, 4000)
   } catch {}
@@ -191,5 +193,7 @@ const statusConfig: Record<string, string> = {
   rejected: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
 }
 
-const formatDate = (d: string) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '-'
+const { locale } = useI18n()
+const dateLocale = computed(() => ({ en: 'en-US', km: 'km-KH', zh: 'zh-CN' } as Record<string, string>)[locale.value] ?? 'en-US')
+const formatDate = (d: string) => d ? new Date(d).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric' }) : '-'
 </script>

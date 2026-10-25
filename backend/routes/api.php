@@ -21,6 +21,50 @@ use Illuminate\Support\Facades\Route;
 // Public
 Route::post('/login', [AuthController::class, 'login']);
 
+// Branding (logo + favicon) for teacher/student portals — paths relative to the API host
+Route::get('/branding', function () {
+    $logo = \App\Models\Setting::get('university_logo');
+    $favicon = \App\Models\Setting::get('favicon') ?: $logo;
+
+    return response()->json([
+        'logo'    => $logo ? '/storage/'.ltrim($logo, '/') : null,
+        'favicon' => $favicon ? '/storage/'.ltrim($favicon, '/') : null,
+    ]);
+});
+
+$buildLocaleResponse = function (array $enabled, string $default): array {
+    return [
+        'enabled_languages' => $enabled,
+        'default_language'  => $default,
+        'locales' => collect([
+            ['code' => 'en', 'name' => 'English'],
+            ['code' => 'km', 'name' => 'ខ្មែរ'],
+            ['code' => 'zh', 'name' => '中文'],
+        ])->whereIn('code', $enabled)->values()->all(),
+    ];
+};
+
+Route::get('/locales', function () use ($buildLocaleResponse) {
+    return response()->json($buildLocaleResponse(
+        \App\Http\Controllers\Dashboard\SettingController::enabledLanguages(),
+        \App\Models\Setting::get('default_language', 'en'),
+    ));
+});
+
+Route::get('/teacher/locales', function () use ($buildLocaleResponse) {
+    return response()->json($buildLocaleResponse(
+        \App\Http\Controllers\Dashboard\SettingController::teacherEnabledLanguages(),
+        \App\Http\Controllers\Dashboard\SettingController::teacherDefaultLanguage(),
+    ));
+});
+
+Route::get('/student/locales', function () use ($buildLocaleResponse) {
+    return response()->json($buildLocaleResponse(
+        \App\Http\Controllers\Dashboard\SettingController::studentEnabledLanguages(),
+        \App\Http\Controllers\Dashboard\SettingController::studentDefaultLanguage(),
+    ));
+});
+
 // Authenticated
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);

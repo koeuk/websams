@@ -3,27 +3,26 @@
         <div class="animate-fade-in">
             <div class="flex items-center justify-between mb-8">
                 <div>
-                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Classes</h2>
-                    <p class="text-sm text-slate-500 mt-1">Manage classes and sections</p>
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">{{ __('Classes') }}</h2>
+                    <p class="text-sm text-slate-500 mt-1">{{ __('Manage classes and sections') }}</p>
                 </div>
                 <Button @click="openCreate" class="flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                    Create Class
+                    {{ __('Create Class') }}
                 </Button>
             </div>
 
-            <FlashMessage />
 
             <Card class="mb-6">
                 <CardContent class="p-4">
                     <div class="flex flex-wrap gap-3 items-end">
                         <div class="flex-1 min-w-[200px]">
-                            <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Search</label>
-                            <Input v-model="search" type="text" placeholder="Search classes..." @keyup.enter="applyFilters" />
+                            <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('Search') }}</label>
+                            <Input v-model="search" type="text" :placeholder="__('Search classes...')" @keyup.enter="applyFilters" />
                         </div>
                         <Button v-if="search" variant="outline" @click="clearFilters" class="flex items-center gap-1.5 text-[12px]">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M6 18L18 6M6 6l12 12"/></svg>
-                            Clear
+                            {{ __('Clear') }}
                         </Button>
                     </div>
                 </CardContent>
@@ -33,12 +32,12 @@
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Name</TableHead>
-                            <TableHead>Section</TableHead>
-                            <TableHead>Academic Year</TableHead>
-                            <TableHead>Subjects</TableHead>
-                            <TableHead>Students</TableHead>
-                            <TableHead class="text-right">Actions</TableHead>
+                            <TableHead>{{ __('Name') }}</TableHead>
+                            <TableHead>{{ __('Section') }}</TableHead>
+                            <TableHead>{{ __('Academic Year') }}</TableHead>
+                            <TableHead>{{ __('Subjects') }}</TableHead>
+                            <TableHead>{{ __('Students') }}</TableHead>
+                            <TableHead class="text-right">{{ __('Actions') }}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -55,10 +54,10 @@
                             <TableCell class="text-right">
                                 <div class="flex items-center justify-end gap-1">
                                     <Button variant="ghost" size="sm" as-child>
-                                        <Link :href="`/admin/classes/${c.id}`">View</Link>
+                                        <Link :href="`/admin/classes/${c.id}`">{{ __('View') }}</Link>
                                     </Button>
-                                    <Button variant="ghost" size="sm" class="text-blue-600 hover:text-blue-700 hover:bg-blue-50" @click="openEdit(c)">Edit</Button>
-                                    <Button variant="ghost" size="sm" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50" @click="router.visit(`/admin/classes/${c.id}/delete`, { preserveState: true, preserveScroll: true })">Delete</Button>
+                                    <Button variant="ghost" size="sm" class="text-blue-600 hover:text-blue-700 hover:bg-blue-50" @click="openEdit(c)">{{ __('Edit') }}</Button>
+                                    <Button variant="ghost" size="sm" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50" @click="router.visit(`/admin/classes/${c.id}/delete`, { preserveState: true, preserveScroll: true })">{{ __('Delete') }}</Button>
                                 </div>
                             </TableCell>
                         </TableRow>
@@ -67,8 +66,8 @@
                                 <Empty class="border-0 rounded-none">
                                     <EmptyHeader>
                                         <EmptyMedia variant="icon"><School class="w-6 h-6" /></EmptyMedia>
-                                        <EmptyTitle>No classes found</EmptyTitle>
-                                        <EmptyDescription>Try adjusting your search or create a new class.</EmptyDescription>
+                                        <EmptyTitle>{{ __('No classes found') }}</EmptyTitle>
+                                        <EmptyDescription>{{ __('Try adjusting your search or create a new class.') }}</EmptyDescription>
                                     </EmptyHeader>
                                 </Empty>
                             </TableCell>
@@ -77,7 +76,7 @@
                 </Table>
             </Card>
 
-            <Pagination :links="classes.links" />
+            <Pagination :pagination="classes" />
 
             <ClassForm v-model:open="showForm" :school-class="editingClass" />
         </div>
@@ -89,7 +88,6 @@ import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import Pagination from '@/Components/Pagination.vue';
-import FlashMessage from '@/Components/FlashMessage.vue';
 import ClassForm from '@/Components/Forms/ClassForm.vue';
 import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';
@@ -98,6 +96,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { Card, CardContent } from '@/Components/ui/card';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from '@/Components/ui/empty';
 import { School } from 'lucide-vue-next';
+import { __ } from '@/Composables/useTranslate';
 
 const props = defineProps({ classes: Object, filters: Object });
 const search = ref(props.filters?.search || '');

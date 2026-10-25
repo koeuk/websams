@@ -1,15 +1,21 @@
 <template>
-    <div class="min-h-screen bg-page-bg">
+    <div class="min-h-screen app-shell">
         <!-- Sidebar -->
-        <aside class="fixed inset-y-0 left-0 w-[260px] bg-sidebar flex flex-col z-30">
+        <aside
+            class="fixed inset-y-0 left-0 app-sidebar flex flex-col z-30 transition-[width] duration-300 ease-in-out"
+            :class="sidebarOpen ? 'w-[260px]' : 'w-[76px]'"
+        >
             <!-- Brand -->
-            <div class="flex items-center gap-3 h-[72px] px-6 border-b border-white/[0.06]">
-                <div class="w-10 h-10 rounded-xl overflow-hidden shadow-lg">
-                    <img src="/logo1.png" alt="BELTEI" class="w-full h-full object-cover" />
+            <div
+                class="flex items-center gap-3 h-[72px] border-b border-white/[0.06] overflow-hidden transition-all duration-300"
+                :class="sidebarOpen ? 'px-6' : 'px-0 justify-center'"
+            >
+                <div class="w-10 h-10 rounded-xl overflow-hidden shadow-lg shrink-0">
+                    <img :src="logoSrc" @error="logoError = true" alt="BELTEI" class="w-full h-full object-cover" />
                 </div>
-                <div>
-                    <h1 class="text-[15px] font-bold text-white tracking-tight">WebSAMS</h1>
-                    <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase">Admin Portal</p>
+                <div v-show="sidebarOpen" class="min-w-0">
+                    <h1 class="text-[15px] font-bold text-white tracking-tight whitespace-nowrap">{{ __('WebSAMS') }}</h1>
+                    <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase whitespace-nowrap">{{ __('Admin Portal') }}</p>
                 </div>
             </div>
 
@@ -19,12 +25,14 @@
                     v-for="item in navigation"
                     :key="item.name"
                     :href="item.href"
-                    class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-200"
-                    :class="
+                    :title="sidebarOpen ? null : item.name"
+                    class="group flex items-center gap-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-200"
+                    :class="[
+                        sidebarOpen ? 'px-3' : 'px-0 justify-center',
                         isActive(item.href)
                             ? 'bg-white/[0.1] text-white nav-active-glow'
-                            : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-200'
-                    "
+                            : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-200',
+                    ]"
                 >
                     <!-- Icons -->
                     <div class="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
@@ -43,52 +51,139 @@
                         <svg v-else-if="item.icon === 'notifications'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
                         <svg v-else-if="item.icon === 'settings'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
                     </div>
-                    {{ item.name }}
+                    <span v-show="sidebarOpen" class="whitespace-nowrap">{{ item.name }}</span>
                 </Link>
             </nav>
 
             <!-- User section at bottom -->
-            <div class="px-3 pb-4 pt-2 border-t border-white/[0.06]">
-                <Link :href="`/admin/users/${user.id}/edit`" class="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-white/[0.05] transition-colors">
-                    <div class="relative">
+            <div class="relative px-3 pb-4 pt-2 border-t border-white/[0.06]" v-click-outside="() => (userMenuOpen = false)">
+                <button
+                    type="button"
+                    @click="userMenuOpen = !userMenuOpen"
+                    :title="sidebarOpen ? null : user?.name"
+                    class="w-full flex items-center gap-3 py-2 rounded-xl hover:bg-white/[0.05] transition-colors text-left cursor-pointer"
+                    :class="[sidebarOpen ? 'px-2' : 'px-0 justify-center', { 'bg-white/[0.05]': userMenuOpen }]"
+                >
+                    <div class="relative shrink-0">
                         <img v-if="user?.profile_photo" :src="`/storage/${user.profile_photo}`" class="h-9 w-9 rounded-lg object-cover ring-2 ring-white/10" />
                         <div v-else class="h-9 w-9 rounded-lg bg-gradient-to-br from-beltei-gold to-beltei-gold-dark flex items-center justify-center text-white text-xs font-bold ring-2 ring-white/10">
                             {{ user?.name?.charAt(0) }}
                         </div>
                         <div class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 rounded-full border-2 border-sidebar"></div>
                     </div>
-                    <div class="flex-1 min-w-0">
+                    <div v-show="sidebarOpen" class="flex-1 min-w-0">
                         <p class="text-[13px] font-semibold text-white truncate">{{ user?.name }}</p>
-                        <p class="text-[11px] text-slate-500 truncate">Administrator</p>
+                        <p class="text-[11px] text-slate-500 truncate">{{ __('Administrator') }}</p>
                     </div>
-                </Link>
-                <Link
-                    href="/logout"
-                    method="post"
-                    as="button"
-                    class="flex items-center gap-2 w-full mt-1 px-3 py-2 rounded-lg text-[12px] font-medium text-slate-500 hover:text-red-400 hover:bg-red-500/[0.08] transition-colors"
+                    <svg
+                        v-show="sidebarOpen"
+                        class="w-4 h-4 text-slate-400 transition-transform shrink-0"
+                        :class="{ 'rotate-180': userMenuOpen }"
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                    ><path d="M18 15l-6-6-6 6"/></svg>
+                </button>
+
+                <Transition
+                    enter-active-class="transition duration-150 ease-out"
+                    enter-from-class="opacity-0 translate-y-1"
+                    enter-to-class="opacity-100 translate-y-0"
+                    leave-active-class="transition duration-100 ease-in"
+                    leave-from-class="opacity-100 translate-y-0"
+                    leave-to-class="opacity-0 translate-y-1"
                 >
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                    Sign Out
-                </Link>
+                    <div
+                        v-if="userMenuOpen"
+                        class="absolute bottom-[calc(100%-8px)] rounded-xl border border-slate-200 bg-white shadow-2xl overflow-hidden z-50"
+                        :class="sidebarOpen ? 'left-3 right-3' : 'left-3 w-52'"
+                    >
+                        <Link
+                            href="/admin/settings?section=general"
+                            @click="userMenuOpen = false"
+                            class="flex items-center gap-3 px-4 py-2.5 text-[13px] text-slate-700 hover:bg-slate-50 transition-colors"
+                        >
+                            <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                            {{ __('Settings') }}
+                        </Link>
+                        <Link
+                            :href="`/admin/users/${user.id}/edit`"
+                            @click="userMenuOpen = false"
+                            class="flex items-center gap-3 px-4 py-2.5 text-[13px] text-slate-700 hover:bg-slate-50 transition-colors border-t border-slate-100"
+                        >
+                            <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            {{ __('Profile') }}
+                        </Link>
+                        <Link
+                            href="/logout"
+                            method="post"
+                            as="button"
+                            @click="userMenuOpen = false"
+                            class="w-full flex items-center gap-3 px-4 py-2.5 text-[13px] text-rose-600 hover:bg-rose-50 transition-colors border-t border-slate-100"
+                        >
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            {{ __('Sign Out') }}
+                        </Link>
+                    </div>
+                </Transition>
             </div>
         </aside>
 
         <!-- Main content -->
-        <div class="pl-[260px]">
+        <div class="relative z-10 transition-[padding] duration-300 ease-in-out" :class="sidebarOpen ? 'pl-[260px]' : 'pl-[76px]'">
             <!-- Top bar -->
-            <header class="sticky top-0 z-20 flex items-center justify-between h-[72px] px-8 bg-white/80 backdrop-blur-xl border-b border-slate-100">
+            <header class="sticky top-0 z-20 flex items-center justify-between h-[72px] px-8 app-topbar">
                 <div class="flex items-center gap-3">
+                    <!-- Sidebar toggle -->
+                    <button
+                        type="button"
+                        @click="toggleSidebar"
+                        class="h-9 w-9 inline-flex items-center justify-center rounded-xl surface-button text-slate-600 hover:text-slate-900 cursor-pointer"
+                        :title="sidebarOpen ? __('Collapse sidebar') : __('Expand sidebar')"
+                        :aria-label="__('Toggle sidebar')"
+                    >
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
                     <div class="h-8 w-1 rounded-full bg-gradient-to-b from-beltei-gold to-beltei"></div>
                     <div>
-                        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">BELTEI International University</p>
-                        <p class="text-[13px] font-medium text-slate-600">Student Attendance Management System</p>
+                        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{{ __('BELTEI International University') }}</p>
+                        <p class="text-[13px] font-medium text-slate-600">{{ __('Student Attendance Management System') }}</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-3">
+                    <!-- Language switcher -->
+                    <div class="relative" v-click-outside="() => (langOpen = false)">
+                        <button
+                            type="button"
+                            @click="langOpen = !langOpen"
+                            class="h-9 w-9 inline-flex items-center justify-center rounded-xl surface-button text-slate-600 hover:text-slate-900 cursor-pointer"
+                            :title="__('Language')"
+                            :aria-label="__('Language')"
+                        >
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+                        </button>
+                        <div
+                            v-if="langOpen"
+                            class="absolute right-0 mt-2 w-40 rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden z-50"
+                        >
+                            <button
+                                v-for="loc in locales"
+                                :key="loc.code"
+                                type="button"
+                                @click="setLocale(loc.code); langOpen = false"
+                                class="w-full flex items-center justify-between px-3 py-2 text-[13px] text-left transition-colors"
+                                :class="loc.code === locale ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-600 hover:bg-slate-50'"
+                            >
+                                {{ loc.name }}
+                                <svg v-if="loc.code === locale" class="w-3.5 h-3.5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+                            </button>
+                        </div>
+                    </div>
                     <div class="text-right mr-2">
                         <p class="text-[13px] font-semibold text-slate-700">{{ user?.name }}</p>
-                        <p class="text-[11px] text-slate-400">Admin</p>
+                        <p class="text-[11px] text-slate-400">{{ __('Admin') }}</p>
                     </div>
                     <Link :href="`/admin/users/${user.id}/edit`">
                         <img v-if="user?.profile_photo" :src="`/storage/${user.profile_photo}`" class="h-9 w-9 rounded-lg object-cover ring-2 ring-slate-100 hover:ring-beltei-gold/40 transition-all" />
@@ -104,34 +199,74 @@
                 <slot />
             </main>
         </div>
-        <Toaster rich-colors position="top-right" />
+        <Toaster
+            rich-colors
+            close-button
+            theme="light"
+            position="bottom-right"
+            :duration="4000"
+            :offset="{ bottom: '24px', right: '24px' }"
+        />
+        <FlashMessage />
     </div>
 </template>
 
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
 import Toaster from '@/Components/ui/sonner/Sonner.vue';
-import { ref } from 'vue';
+import FlashMessage from '@/Components/FlashMessage.vue';
+import { ref, computed, watch } from 'vue';
+import { __, useI18n } from '@/Composables/useTranslate';
 
 const page = usePage();
 const user = page.props.auth.user;
-const sidebarCollapsed = ref(false);
+const universityLogo = computed(() => page.props.university_logo || null);
+const logoError = ref(false);
+watch(universityLogo, () => { logoError.value = false; });
+const logoSrc = computed(() => (!logoError.value && universityLogo.value) ? universityLogo.value : '/logo1.png');
 
-const navigation = [
-    { name: 'Dashboard', href: '/admin/dashboard', icon: 'dashboard' },
-    { name: 'Users', href: '/admin/users', icon: 'users' },
-    { name: 'Courses', href: '/admin/courses', icon: 'courses' },
-    { name: 'Subjects', href: '/admin/subjects', icon: 'subjects' },
-    { name: 'Classes', href: '/admin/classes', icon: 'classes' },
-    { name: 'Semesters', href: '/admin/semesters', icon: 'semesters' },
-    { name: 'Attendance', href: '/admin/attendance', icon: 'attendance' },
-    { name: 'Time Slots', href: '/admin/time-slots', icon: 'timeslots' },
-    { name: 'Schedules', href: '/admin/schedules', icon: 'schedules' },
-    { name: 'Student Tracking', href: '/admin/student-tracking', icon: 'tracking' },
-    { name: 'Reports', href: '/admin/reports', icon: 'reports' },
-    { name: 'Notifications', href: '/admin/notifications', icon: 'notifications' },
-    { name: 'Settings', href: '/admin/settings', icon: 'settings' },
-];
+const { locale, locales, setLocale } = useI18n();
+const langOpen = ref(false);
+const userMenuOpen = ref(false);
 
-const isActive = (href) => page.url.startsWith(href);
+// Sidebar open/close — persisted across page navigation
+const SIDEBAR_KEY = 'admin_sidebar_open';
+const sidebarOpen = ref(
+    typeof window !== 'undefined' ? localStorage.getItem(SIDEBAR_KEY) !== '0' : true
+);
+const toggleSidebar = () => {
+    sidebarOpen.value = !sidebarOpen.value;
+    if (typeof window !== 'undefined') {
+        localStorage.setItem(SIDEBAR_KEY, sidebarOpen.value ? '1' : '0');
+    }
+};
+
+const navigation = computed(() => [
+    { name: __('Dashboard'),         href: '/admin/dashboard',        icon: 'dashboard' },
+    { name: __('Users'),             href: '/admin/users',            icon: 'users' },
+    { name: __('Courses'),           href: '/admin/courses',          icon: 'courses' },
+    { name: __('Subjects'),          href: '/admin/subjects',         icon: 'subjects' },
+    { name: __('Classes'),           href: '/admin/classes',          icon: 'classes' },
+    { name: __('Semesters'),         href: '/admin/semesters',        icon: 'semesters' },
+    { name: __('Attendance'),        href: '/admin/attendance',       icon: 'attendance' },
+    { name: __('Time Slots'),        href: '/admin/time-slots',       icon: 'timeslots' },
+    { name: __('Schedules'),         href: '/admin/schedules',        icon: 'schedules' },
+    { name: __('Student Tracking'), href: '/admin/student-tracking', icon: 'tracking' },
+    { name: __('Reports'),           href: '/admin/reports',          icon: 'reports' },
+    { name: __('Notifications'),     href: '/admin/notifications',    icon: 'notifications' },
+]);
+
+const isActive = (href) => {
+    const currentPath = page.url.split('?')[0];
+    const hrefPath = href.split('?')[0];
+    return currentPath.startsWith(hrefPath);
+};
+
+const vClickOutside = {
+    beforeMount(el, binding) {
+        el.__clickOutside = (e) => { if (!(el === e.target || el.contains(e.target))) binding.value(e); };
+        document.addEventListener('click', el.__clickOutside);
+    },
+    unmounted(el) { document.removeEventListener('click', el.__clickOutside); },
+};
 </script>

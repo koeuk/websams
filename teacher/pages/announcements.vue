@@ -33,9 +33,11 @@
             <div class="text-[13px] text-slate-500 line-clamp-2 prose prose-sm max-w-none" v-html="a.body"></div>
             <p class="text-[11px] text-slate-400 mt-2">{{ __('Published {date}', { date: formatDate(a.published_at) }) }}</p>
           </div>
-          <div class="flex gap-2 shrink-0">
-            <Button variant="outline" size="sm" @click="openEdit(a)">{{ __('Edit') }}</Button>
-            <Button variant="ghost" size="sm" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50" @click="remove(a)">{{ __('Delete') }}</Button>
+          <div class="shrink-0">
+            <RowActions :items="[
+              { label: __('Edit'), icon: Pencil, iconClass: 'text-blue-500', onSelect: () => openEdit(a) },
+              { label: __('Delete'), icon: Trash2, danger: true, onSelect: () => remove(a) },
+            ]" />
           </div>
         </div>
       </div>
@@ -80,7 +82,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { Megaphone } from 'lucide-vue-next'
+import { Megaphone, Pencil, Trash2 } from 'lucide-vue-next'
 import TranslatableInput from '~/components/TranslatableInput.vue'
 import TranslatableRichText from '~/components/TranslatableRichText.vue'
 

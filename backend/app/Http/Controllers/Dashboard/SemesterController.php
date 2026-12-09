@@ -7,14 +7,28 @@ use App\Models\Semester;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\QueryBuilder;
+use Spatie\QueryBuilder\AllowedFilter;
 
 class SemesterController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $semesters = Semester::latest('start_date')->paginate($this->limit());
+        $semesters = QueryBuilder::for(Semester::class)
+            ->allowedFilters(
+                AllowedFilter::callback('search', fn ($q, $v) => $q->where(fn ($q) => $q
+                    ->where('name', 'like', "%{$v}%")
+                    ->orWhere('academic_year', 'like', "%{$v}%")
+                )),
+            )
+            ->latest('start_date')
+            ->paginate($this->limit())
+            ->withQueryString();
 
-        return Inertia::render('Semesters/Index', ['semesters' => $semesters]);
+        return Inertia::render('Semesters/Index', [
+            'semesters' => $semesters,
+            'filters'   => $request->input('filter', []),
+        ]);
     }
 
     public function create()

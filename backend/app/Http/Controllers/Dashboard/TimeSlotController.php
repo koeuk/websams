@@ -8,13 +8,28 @@ use App\Models\TimeSlot;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\QueryBuilder;
+use Spatie\QueryBuilder\AllowedFilter;
 
 class TimeSlotController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $timeSlots = QueryBuilder::for(TimeSlot::class)
+            ->allowedFilters(
+                AllowedFilter::callback('search', fn ($q, $v) => $q->where(fn ($q) => $q
+                    ->where('name', 'like', "%{$v}%")
+                    ->orWhere('type', 'like', "%{$v}%")
+                    ->orWhere('start_time', 'like', "%{$v}%")
+                )),
+            )
+            ->orderBy('start_time')
+            ->paginate($this->limit())
+            ->withQueryString();
+
         return Inertia::render('TimeSlots/Index', [
-            'timeSlots' => TimeSlot::orderBy('start_time')->paginate($this->limit())->withQueryString(),
+            'timeSlots' => $timeSlots,
+            'filters'   => $request->input('filter', []),
             'types'     => TimeSlotType::options(),
         ]);
     }

@@ -1,156 +1,143 @@
 <template>
   <div class="relative isolate min-h-screen">
 
-    <!-- ═══ Desktop · Floating command bar ═══════════════════════ -->
-    <header class="hidden lg:block sticky top-0 z-40">
-      <div class="relative max-w-[1340px] mx-auto px-8 pt-4 pb-2">
-        <div class="cmd-bar flex items-center h-[62px] px-2 gap-2 rounded-2xl border border-line bg-card">
+    <!-- Mobile overlay -->
+    <Transition name="fade">
+      <button
+        v-if="sidebarOpen"
+        type="button"
+        :aria-label="__('Close sidebar')"
+        tabindex="-1"
+        class="fixed inset-0 bg-slate-900/60 z-30 lg:hidden"
+        @click="sidebarOpen = false"
+      />
+    </Transition>
 
-          <!-- Brand -->
-          <NuxtLink to="/" class="flex items-center gap-2.5 shrink-0">
-            <div class="w-9 h-9 rounded-xl overflow-hidden shadow-md ring-1 ring-[#c8a415]/30">
-              <img :src="logoUrl" @error="onLogoError" alt="BELTEI" class="w-full h-full object-cover" />
+    <!-- Sidebar -->
+    <aside
+      id="student-sidebar"
+      class="fixed inset-y-0 left-0 w-[260px] student-sidebar flex flex-col z-40 transition-transform duration-300 motion-reduce:transition-none"
+      :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+      @keydown.esc="sidebarOpen = false"
+    >
+      <!-- Brand -->
+      <div class="flex shrink-0 items-center gap-3 h-[72px] px-6 border-b border-[#2a4167]">
+        <div class="w-10 h-10 shrink-0 rounded-xl overflow-hidden bg-white">
+          <img :src="logoUrl" @error="onLogoError" alt="BELTEI" class="w-full h-full object-cover" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <h1 class="text-[15px] font-bold text-white tracking-tight">WebSAMS</h1>
+          <p class="text-[10px] text-[#b8c8e1] font-medium tracking-[0.12em] uppercase mt-0.5 truncate">{{ __('Student Portal') }}</p>
+        </div>
+        <button type="button" :aria-label="__('Close sidebar')" class="sidebar-icon-button inline-flex items-center justify-center shrink-0 lg:hidden" @click="sidebarOpen = false">
+          <X class="w-[18px] h-[18px]" aria-hidden="true" />
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav :aria-label="__('Student Portal')" class="sidebar-navigation flex-1 min-h-0 px-3 py-5 overflow-y-auto">
+        <div v-for="(group, gi) in navigation" :key="group.key" :class="gi > 0 ? 'mt-3' : ''">
+          <button
+            v-if="group.label"
+            type="button"
+            class="sidebar-group"
+            :class="{ 'sidebar-group--active': groupHasActive(group) }"
+            :aria-expanded="isGroupOpen(group.key)"
+            :aria-controls="`nav-group-${group.key}`"
+            @click="toggleGroup(group.key)"
+          >
+            <span class="flex items-center gap-2">
+              {{ group.label }}
+              <span v-if="!isGroupOpen(group.key) && groupHasActive(group)" class="w-1.5 h-1.5 rounded-full bg-[#d4a017]" aria-hidden="true" />
+            </span>
+            <ChevronDown
+              class="w-3.5 h-3.5 transition-transform duration-200"
+              :class="isGroupOpen(group.key) ? '' : '-rotate-90'"
+              aria-hidden="true"
+            />
+          </button>
+          <div
+            :id="`nav-group-${group.key}`"
+            class="grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none"
+            :class="!group.label || isGroupOpen(group.key) ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+          >
+            <div class="overflow-hidden space-y-1" :inert="group.label && !isGroupOpen(group.key) ? true : undefined">
+              <NuxtLink
+                v-for="item in group.items"
+                :key="item.key"
+                :to="item.href"
+                class="sidebar-link"
+                :aria-current="isActive(item) ? 'page' : undefined"
+                @click="sidebarOpen = false"
+              >
+                <span class="sidebar-link__icon" aria-hidden="true">
+                  <NavIcon :name="item.icon" class="w-[18px] h-[18px]" />
+                </span>
+                <span class="min-w-0 flex-1 leading-5">{{ item.name }}</span>
+              </NuxtLink>
             </div>
-            <div class="leading-none">
-              <h1 class="font-display text-[16px] font-semibold text-beltei tracking-tight">WebSAMS</h1>
-              <p class="text-[8px] text-beltei-gold font-bold tracking-[0.22em] uppercase mt-0.5">{{ __('Student Portal') }}</p>
-            </div>
-          </NuxtLink>
-
-          <div class="h-7 w-px bg-line mx-1 shrink-0"></div>
-
-          <!-- Nav pills -->
-          <nav ref="navRef" class="relative flex items-center justify-center gap-0.5 flex-1 min-w-0">
-            <!-- Sliding active indicator (glides to the current route) -->
-            <span
-              class="nav-indicator"
-              :style="{ transform: `translateX(${indicator.x}px)`, width: indicator.w + 'px', opacity: indicator.show ? 1 : 0 }"
-            ></span>
-            <NuxtLink
-              v-for="item in mainNav" :key="item.key" :to="item.href"
-              :title="item.name"
-              :data-active="isActive(item.href)"
-              class="group relative z-[1] flex items-center gap-2 px-2.5 xl:px-3 h-10 rounded-xl text-[13px] font-medium transition-colors duration-200"
-              :class="isActive(item.href) ? 'text-emerald-800 font-semibold' : 'text-slate-500 hover:text-emerald-700'"
-            >
-              <NavIcon :name="item.icon" class="w-[17px] h-[17px] shrink-0 transition-colors"
-                       :class="isActive(item.href) ? 'text-emerald-600' : 'text-slate-400 group-hover:text-emerald-600'" />
-              <span class="hidden xl:inline whitespace-nowrap">{{ item.name }}</span>
-            </NuxtLink>
-          </nav>
-
-          <div class="h-7 w-px bg-line mx-0.5 shrink-0"></div>
-
-          <!-- Right cluster -->
-          <div class="flex items-center gap-2 shrink-0">
-            <!-- Theme toggle -->
-            <button
-              @click="toggleDark"
-              :title="__('Toggle theme')" :aria-label="__('Toggle theme')"
-              class="flex cursor-pointer items-center justify-center h-9 w-9 rounded-lg text-slate-500 hover:bg-muted hover:text-emerald-600 transition-colors"
-            >
-              <!-- moon (light mode → click for dark) -->
-              <svg class="w-[18px] h-[18px] dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-              <!-- sun (dark mode → click for light) -->
-              <svg class="w-[18px] h-[18px] hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
-            </button>
-
-            <!-- Language switcher -->
-            <Popover>
-              <PopoverTrigger as-child>
-                <button class="flex cursor-pointer items-center gap-1.5 h-9 px-2.5 rounded-lg text-[12px] font-semibold text-slate-600 hover:bg-muted transition-colors">
-                  <svg class="w-4 h-4 text-beltei-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>
-                  <span class="hidden xl:inline">{{ currentLocaleName }}</span>
-                  <svg class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
-                </button>
-              </PopoverTrigger>
-              <PopoverContent class="w-36 p-1" align="end">
-                <button
-                  v-for="loc in locales"
-                  :key="loc.code"
-                  @click="setLocale(loc.code as any)"
-                  class="w-full flex items-center justify-between gap-2 cursor-pointer px-3 py-2 text-[13px] rounded-md transition-colors"
-                  :class="loc.code === locale ? 'bg-accent text-emerald-800 font-semibold' : 'text-slate-600 hover:bg-paper'"
-                >
-                  {{ loc.name }}
-                  <svg v-if="loc.code === locale" class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
-                </button>
-              </PopoverContent>
-            </Popover>
-
-            <!-- Account menu -->
-            <Popover :open="acctOpen" @update:open="(v) => acctOpen = v">
-              <PopoverTrigger as-child>
-                <button
-                  class="flex items-center gap-1.5 h-10 pl-1 pr-1.5 rounded-xl hover:bg-muted transition-colors cursor-pointer"
-                  :class="route.path === '/profile' ? 'bg-accent' : ''"
-                >
-                  <div class="h-9 w-9 rounded-xl overflow-hidden ring-1 ring-[#c8a415]/30 shrink-0">
-                    <img v-if="photoUrl" :src="photoUrl" alt="" class="h-full w-full object-cover" />
-                    <div v-else class="h-full w-full flex items-center justify-center text-white text-sm font-bold"
-                         style="background: linear-gradient(135deg, #1e3a6e, #2a4f8f);">
-                      {{ user?.name?.charAt(0) }}
-                    </div>
-                  </div>
-                  <svg class="w-3.5 h-3.5 text-slate-400 transition-transform" :class="acctOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
-                </button>
-              </PopoverTrigger>
-              <PopoverContent class="w-56 p-1.5" align="end">
-                <div class="px-2.5 py-2">
-                  <p class="text-[13px] font-semibold text-slate-800 truncate">{{ user?.name }}</p>
-                  <p class="text-[11px] text-slate-400 truncate">{{ user?.email }}</p>
-                </div>
-                <div class="h-px bg-line my-1"></div>
-                <NuxtLink
-                  to="/profile" @click="acctOpen = false"
-                  class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium text-slate-600 hover:bg-paper hover:text-beltei transition-colors"
-                >
-                  <svg class="w-4 h-4 text-beltei-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-                  {{ __('Profile') }}
-                </NuxtLink>
-                <button
-                  @click="acctOpen = false; handleLogout()"
-                  class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                >
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                  {{ __('Sign Out') }}
-                </button>
-              </PopoverContent>
-            </Popover>
           </div>
         </div>
-      </div>
-    </header>
+      </nav>
 
-    <!-- ═══ Mobile · slim top bar ════════════════════════════════ -->
-    <header class="lg:hidden sticky top-0 z-30 bg-card border-b border-line">
-      <div class="flex items-center justify-between h-14 px-4">
-        <NuxtLink to="/" class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg overflow-hidden shadow ring-1 ring-[#c8a415]/30">
-            <img :src="logoUrl" @error="onLogoError" alt="BELTEI" class="w-full h-full object-cover" />
-          </div>
-          <div class="leading-none">
-            <h1 class="font-display text-[15px] font-semibold text-beltei">WebSAMS</h1>
-            <p class="text-[7.5px] text-beltei-gold font-bold tracking-[0.2em] uppercase mt-0.5">{{ __('Student Portal') }}</p>
-          </div>
-        </NuxtLink>
-        <div class="flex items-center gap-2">
-          <!-- Theme toggle -->
+      <!-- User section -->
+      <div class="shrink-0 p-3 border-t border-[#2a4167]">
+        <div class="flex items-center gap-1 rounded-xl border border-[#2a4167] bg-[#1c355e] p-2">
+          <NuxtLink to="/profile" :aria-label="__('Profile')" class="sidebar-account flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1" @click="sidebarOpen = false">
+            <div class="h-9 w-9 rounded-lg overflow-hidden shrink-0">
+              <img v-if="photoUrl" :src="photoUrl" alt="" class="h-full w-full object-cover" />
+              <div v-else class="h-full w-full bg-[#d4a017] flex items-center justify-center text-[#162d56] text-sm font-bold">
+                {{ user?.name?.charAt(0) || 'S' }}
+              </div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[13px] font-semibold text-white truncate">{{ user?.name || __('Student') }}</p>
+              <p class="text-[11px] text-[#b8c8e1] truncate mt-0.5">{{ __('Student Portal') }}</p>
+            </div>
+          </NuxtLink>
           <button
-            @click="toggleDark"
-            :title="__('Toggle theme')" :aria-label="__('Toggle theme')"
-            class="flex cursor-pointer items-center justify-center h-9 w-9 rounded-lg text-slate-500 hover:text-emerald-600 transition-colors"
+            type="button"
+            @click="handleLogout"
+            :title="__('Sign Out')"
+            :aria-label="__('Sign Out')"
+            class="sidebar-icon-button sidebar-signout inline-flex items-center justify-center shrink-0"
           >
-            <svg class="w-[18px] h-[18px] dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-            <svg class="w-[18px] h-[18px] hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+            <LogOut class="w-[18px] h-[18px]" aria-hidden="true" />
           </button>
+        </div>
+      </div>
+    </aside>
 
+    <!-- Main content -->
+    <div class="lg:pl-[260px]">
+      <!-- Top bar -->
+      <header class="sticky top-0 z-20 flex items-center justify-between h-[72px] px-4 sm:px-6 lg:px-8 bg-card border-b border-line">
+        <div class="flex items-center gap-3">
+          <!-- Hamburger (mobile) -->
+          <button
+            type="button"
+            :aria-label="__('Open sidebar')"
+            aria-controls="student-sidebar"
+            :aria-expanded="sidebarOpen"
+            class="lg:hidden w-9 h-9 flex cursor-pointer items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
+            @click="sidebarOpen = true"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="h-8 w-1 rounded-full bg-gradient-to-b from-[#d4a017] to-beltei hidden lg:block"></div>
+          <div>
+            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider hidden lg:block">{{ __('BELTEI International University') }}</p>
+            <p class="text-[13px] font-medium text-slate-600">{{ __('Student Portal') }}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
           <!-- Language switcher -->
           <Popover>
             <PopoverTrigger as-child>
-              <button class="flex cursor-pointer items-center gap-1 h-9 px-2.5 rounded-lg text-[12px] font-semibold text-slate-600 border border-line hover:bg-white transition-colors">
-                <svg class="w-4 h-4 text-beltei-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>
+              <button class="flex cursor-pointer items-center gap-1.5 h-9 px-3 rounded-lg text-[12px] font-medium text-slate-600 hover:bg-muted transition-colors">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>
                 {{ currentLocaleName }}
+                <svg class="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
               </button>
             </PopoverTrigger>
             <PopoverContent class="w-36 p-1" align="end">
@@ -159,90 +146,57 @@
                 :key="loc.code"
                 @click="setLocale(loc.code as any)"
                 class="w-full flex items-center justify-between gap-2 cursor-pointer px-3 py-2 text-[13px] rounded-md transition-colors"
-                :class="loc.code === locale ? 'bg-accent text-emerald-800 font-semibold' : 'text-slate-600 hover:bg-paper'"
+                :class="loc.code === locale ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-600 hover:bg-slate-50'"
               >
                 {{ loc.name }}
-                <svg v-if="loc.code === locale" class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+                <svg v-if="loc.code === locale" class="w-3.5 h-3.5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
               </button>
             </PopoverContent>
           </Popover>
-          <!-- Account menu -->
-          <Popover :open="acctOpenMobile" @update:open="(v) => acctOpenMobile = v">
-            <PopoverTrigger as-child>
-              <button class="h-9 w-9 rounded-xl overflow-hidden ring-1 ring-[#c8a415]/30 cursor-pointer">
-                <img v-if="photoUrl" :src="photoUrl" alt="" class="h-full w-full object-cover" />
-                <div v-else class="h-full w-full flex items-center justify-center text-white text-sm font-bold"
-                     style="background: linear-gradient(135deg, #1e3a6e, #2a4f8f);">
-                  {{ user?.name?.charAt(0) }}
-                </div>
-              </button>
-            </PopoverTrigger>
-            <PopoverContent class="w-56 p-1.5" align="end">
-              <div class="px-2.5 py-2">
-                <p class="text-[13px] font-semibold text-slate-800 truncate">{{ user?.name }}</p>
-                <p class="text-[11px] text-slate-400 truncate">{{ user?.email }}</p>
-              </div>
-              <div class="h-px bg-line my-1"></div>
-              <NuxtLink
-                to="/profile" @click="acctOpenMobile = false"
-                class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium text-slate-600 hover:bg-paper hover:text-beltei transition-colors"
-              >
-                <svg class="w-4 h-4 text-beltei-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-                {{ __('Profile') }}
-              </NuxtLink>
-              <button
-                @click="acctOpenMobile = false; handleLogout()"
-                class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-              >
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                {{ __('Sign Out') }}
-              </button>
-            </PopoverContent>
-          </Popover>
-        </div>
-      </div>
-      <div class="h-[2px] w-full" style="background: linear-gradient(90deg, transparent, #c8a415 25%, #d8b53a 50%, #c8a415 75%, transparent);"></div>
-    </header>
 
-    <main class="relative isolate">
-      <div :key="route.path" class="enter-rise p-3 pb-24 sm:p-6 sm:pb-24 lg:px-8 lg:pt-2 lg:pb-10 max-w-[1340px] mx-auto">
-        <slot />
-      </div>
-    </main>
-
-    <!-- Mobile bottom tab bar -->
-    <nav
-      class="fixed bottom-0 inset-x-0 z-20 lg:hidden border-t border-line bg-card pb-[env(safe-area-inset-bottom)]"
-    >
-      <div class="grid grid-cols-4">
-        <NuxtLink
-          v-for="item in bottomNav" :key="item.key" :to="item.href"
-          class="flex flex-col items-center justify-center py-2"
-        >
-          <span
-            class="flex flex-col items-center justify-center gap-1 rounded-2xl px-2.5 py-1.5 transition-all duration-200"
-            :class="isActive(item.href)
-              ? 'text-white shadow-sm'
-              : 'text-slate-500 active:text-emerald-700'"
-            :style="isActive(item.href) ? 'background: var(--nav-grad);' : ''"
+          <button
+            @click="toggleDark"
+            :title="__('Toggle theme')" :aria-label="__('Toggle theme')"
+            class="flex cursor-pointer items-center justify-center h-9 w-9 rounded-lg text-slate-500 hover:bg-muted hover:text-emerald-600 transition-colors"
           >
-            <svg v-if="item.icon === 'dashboard'" class="w-[22px] h-[22px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-            <svg v-else-if="item.icon === 'attendance'" class="w-[22px] h-[22px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-            <svg v-else-if="item.icon === 'bell'" class="w-[22px] h-[22px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
-            <svg v-else-if="item.icon === 'profile'" class="w-[22px] h-[22px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-            <span class="text-[10px] font-medium leading-none whitespace-nowrap">{{ item.name }}</span>
-          </span>
-        </NuxtLink>
-      </div>
-    </nav>
+            <svg class="w-[18px] h-[18px] dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+            <svg class="w-[18px] h-[18px] hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+          </button>
+          <div class="text-right mr-2 hidden sm:block">
+            <p class="text-[13px] font-semibold text-slate-700">{{ user?.name }}</p>
+            <p class="text-[11px] text-slate-400">{{ __('Student') }}</p>
+          </div>
+          <div class="h-9 w-9 rounded-lg overflow-hidden shrink-0">
+            <img v-if="photoUrl" :src="photoUrl" alt="" class="h-full w-full object-cover" />
+            <div v-else class="h-full w-full bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center text-slate-500 text-sm font-bold">
+              {{ user?.name?.charAt(0) }}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="relative isolate">
+        <div :key="route.path" class="enter-rise p-3 sm:p-6 lg:p-8 max-w-[1340px] mx-auto">
+          <slot />
+        </div>
+      </main>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, onMounted, watch } from 'vue'
+import { ChevronDown, LogOut, X } from 'lucide-vue-next'
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
 
 const { user, logout } = useAuth()
+const { locale, locales, setLocale } = useI18n()
+
+// Light / dark theme (persisted by @nuxtjs/color-mode)
+const colorMode = useColorMode()
+const toggleDark = () => {
+  colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
+}
 const { logoUrl, loadBranding, onLogoError } = useBranding()
 onMounted(loadBranding)
 
@@ -254,35 +208,42 @@ const photoUrl = computed(() =>
   user.value?.profile_photo ? `${storageBase}/${user.value.profile_photo}` : null,
 )
 
-// Light / dark theme (persisted by @nuxtjs/color-mode)
-const colorMode = useColorMode()
-const toggleDark = () => {
-  colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
-}
-const { locale, locales, setLocale } = useI18n()
+type NavItem = { key: string; name: string; href: string; icon: string; exact?: boolean }
+type NavGroup = { key: string; label: string | null; items: NavItem[] }
 
-const navigation = computed(() => [
-  { key: 'dashboard',      name: __('Dashboard'),       href: '/',              icon: 'dashboard' },
-  { key: 'myAttendance',   name: __('My Attendance'),   href: '/attendance',    icon: 'attendance' },
-  { key: 'excuseRequests', name: __('Excuse Requests'), href: '/excuses',       icon: 'excuse' },
-  { key: 'qrAttend',       name: __('QR Attend'),       href: '/qr',            icon: 'qr' },
-  { key: 'announcements',  name: __('Announcements'),   href: '/announcements', icon: 'announce' },
-  { key: 'notifications',  name: __('Notifications'),   href: '/notifications', icon: 'bell' },
-  { key: 'profile',        name: __('Profile'),         href: '/profile',       icon: 'profile' },
+const navigation = computed<NavGroup[]>(() => [
+  {
+    key: 'main',
+    label: null,
+    items: [
+      { key: 'dashboard', name: __('Dashboard'), href: '/', icon: 'dashboard', exact: true },
+    ],
+  },
+  {
+    key: 'attendance',
+    label: __('Attendance'),
+    items: [
+      { key: 'myAttendance',   name: __('My Attendance'),   href: '/attendance', icon: 'attendance' },
+      { key: 'qrAttend',       name: __('QR Attend'),       href: '/qr',         icon: 'qr' },
+      { key: 'excuseRequests', name: __('Excuse Requests'), href: '/excuses',    icon: 'excuse' },
+    ],
+  },
+  {
+    key: 'communication',
+    label: __('Communication'),
+    items: [
+      { key: 'announcements', name: __('Announcements'), href: '/announcements', icon: 'announce' },
+      { key: 'notifications', name: __('Notifications'), href: '/notifications', icon: 'bell' },
+    ],
+  },
+  {
+    key: 'account',
+    label: __('Account'),
+    items: [
+      { key: 'profile', name: __('Profile'), href: '/profile', icon: 'profile' },
+    ],
+  },
 ])
-
-// Primary items surfaced as a bottom tab bar on mobile
-const bottomNavKeys = ['dashboard', 'myAttendance', 'notifications', 'profile']
-const bottomNav = computed(() =>
-  navigation.value
-    .filter((i) => bottomNavKeys.includes(i.key))
-    .map((i) => (i.key === 'dashboard' ? { ...i, name: __('Home') } : i)),
-)
-
-// Desktop bar shows the main sections; Profile + Sign Out live in the account menu
-const mainNav = computed(() => navigation.value.filter((i) => i.key !== 'profile'))
-const acctOpen = ref(false)
-const acctOpenMobile = ref(false)
 
 const currentLocaleName = computed(() => {
   const found = (locales.value as any[]).find((l) => l.code === locale.value)
@@ -290,29 +251,32 @@ const currentLocaleName = computed(() => {
 })
 
 const route = useRoute()
-const isActive = (href: string) => route.path === href || (href !== '/' && route.path.startsWith(href))
+const isActive = (item: { href: string; exact?: boolean }) =>
+  item.exact ? route.path === item.href : route.path === item.href || route.path.startsWith(item.href + '/')
 
-// Sliding active indicator for the desktop command-bar nav
-const navRef = ref<HTMLElement | null>(null)
-const indicator = ref({ x: 0, w: 0, show: false })
-const moveIndicator = () => {
-  const nav = navRef.value
-  if (!nav) return
-  const active = nav.querySelector<HTMLElement>('[data-active="true"]')
-  if (!active) { indicator.value = { ...indicator.value, show: false }; return }
-  const navRect = nav.getBoundingClientRect()
-  const r = active.getBoundingClientRect()
-  indicator.value = { x: r.left - navRect.left, w: r.width, show: true }
+const sidebarOpen = ref(false)
+
+// Group collapse state — persisted in localStorage; the active page's group always opens
+const GROUPS_KEY = 'student_sidebar_groups'
+const groupState = ref<Record<string, boolean>>({})
+const isGroupOpen = (key: string) => groupState.value[key] !== false
+const groupHasActive = (group: NavGroup) => group.items.some(isActive)
+const saveGroups = () => {
+  if (import.meta.client) localStorage.setItem(GROUPS_KEY, JSON.stringify(groupState.value))
+}
+const toggleGroup = (key: string) => {
+  groupState.value = { ...groupState.value, [key]: !isGroupOpen(key) }
+  saveGroups()
+}
+const openActiveGroup = () => {
+  const active = navigation.value.find(groupHasActive)
+  if (active && !isGroupOpen(active.key)) toggleGroup(active.key)
 }
 onMounted(() => {
-  nextTick(moveIndicator)
-  window.addEventListener('resize', moveIndicator)
-  // Re-measure once web fonts settle (label widths can shift on load)
-  ;(document as any).fonts?.ready?.then(() => moveIndicator())
+  try { groupState.value = JSON.parse(localStorage.getItem(GROUPS_KEY) || '{}') } catch { groupState.value = {} }
+  openActiveGroup()
 })
-onBeforeUnmount(() => window.removeEventListener('resize', moveIndicator))
-// Re-measure on navigation and on language change (label widths shift)
-watch([() => route.path, locale], () => nextTick(moveIndicator))
+watch(() => route.path, openActiveGroup)
 
 const handleLogout = async () => {
   await logout()
@@ -321,36 +285,103 @@ const handleLogout = async () => {
 </script>
 
 <style scoped>
-/* Sliding active pill — glides between nav items with a soft "liquid" overshoot */
-.nav-indicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 2.5rem;            /* matches h-10 nav links */
-  border-radius: 0.75rem;    /* rounded-xl */
-  background: var(--nav-pill-bg);
-  box-shadow: inset 0 0 0 1px var(--nav-pill-ring);
-  transition:
-    transform 0.42s cubic-bezier(0.34, 1.18, 0.4, 1),
-    width 0.42s cubic-bezier(0.34, 1.18, 0.4, 1),
-    opacity 0.25s ease;
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .nav-indicator { transition: opacity 0.2s ease; }
+.student-sidebar {
+  background: #162d56;
 }
 
-.cmd-bar {
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-  animation: barDrop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+.sidebar-navigation {
+  scrollbar-width: thin;
+  scrollbar-color: #52698d #162d56;
 }
 
-@keyframes barDrop {
-  from { opacity: 0; transform: translateY(-10px); }
-  to   { opacity: 1; transform: translateY(0); }
+.sidebar-group {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  color: #8ea3c4;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.sidebar-group:hover { color: #ffffff; }
+.sidebar-group--active { color: #f0c75e; }
+.sidebar-group:focus-visible {
+  outline: 2px solid #f0c75e;
+  outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cmd-bar { animation: none; }
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: #c6d2e6;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
+.sidebar-link:hover {
+  color: #ffffff;
+  background: #213b65;
+}
+.sidebar-link[aria-current="page"] {
+  color: #ffffff;
+  background: #2b4267;
+  border-color: #41577a;
+  box-shadow: inset 3px 0 0 #d4a017;
+  font-weight: 600;
+}
+.sidebar-link__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: #b8c8e1;
+  background: #20395f;
+}
+.sidebar-link:hover .sidebar-link__icon {
+  color: #ffffff;
+}
+.sidebar-link[aria-current="page"] .sidebar-link__icon {
+  color: #f0c75e;
+  background: #414956;
+}
+.sidebar-icon-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: #b8c8e1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.sidebar-icon-button:hover,
+.sidebar-account:hover {
+  color: #ffffff;
+  background: #2b4267;
+}
+.sidebar-signout:hover {
+  color: #fecdd3;
+  background: #49344d;
+}
+.sidebar-link:focus-visible,
+.sidebar-icon-button:focus-visible,
+.sidebar-account:focus-visible {
+  outline: 2px solid #f0c75e;
+  outline-offset: 2px;
+}
+
+.fade-enter-active, .fade-leave-active { transition: opacity 0.2s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
 </style>

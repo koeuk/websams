@@ -8,28 +8,6 @@
     </div>
 
     <!-- Filters -->
-    <div class="card p-4 mb-5">
-      <div class="flex flex-wrap gap-3 items-end">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em] mb-1.5">{{ __('From') }}</label>
-          <DatePicker v-model="dateFrom" :placeholder="__('Start date')" @update:model-value="loadAttendance" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em] mb-1.5">{{ __('To') }}</label>
-          <DatePicker v-model="dateTo" :placeholder="__('End date')" @update:model-value="loadAttendance" />
-        </div>
-        <Button
-          v-if="dateFrom || dateTo"
-          variant="outline"
-          @click="dateFrom = ''; dateTo = ''; loadAttendance()"
-          class="flex items-center gap-2"
-        >
-          {{ __('Clear') }}
-        </Button>
-      </div>
-    </div>
-
-    <!-- Mini stats (shown when data exists) -->
     <div v-if="!loading && stats.total > 0" class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-5 stagger-children">
       <div class="card stat-card stat-card-navy px-5 py-4 animate-fade-in-up">
         <p class="stat-label">{{ __('Total') }}</p>
@@ -51,9 +29,37 @@
       </div>
     </div>
 
-    <div v-if="loading" class="card p-12 text-center text-slate-400 text-sm">{{ __('Loading...') }}</div>
+    <div class="card overflow-hidden">
+      <div class="p-4 border-b border-slate-100 bg-slate-50/40">
+        <div class="flex flex-wrap gap-3 items-end">
+          <div class="flex-1 min-w-[220px]">
+            <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('Search') }}</label>
+            <Input v-model="search" type="text" :placeholder="__('Search class, subject or status...')" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em] mb-1.5">{{ __('From') }}</label>
+            <DatePicker v-model="dateFrom" :placeholder="__('Start date')" @update:model-value="loadAttendance" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em] mb-1.5">{{ __('To') }}</label>
+            <DatePicker v-model="dateTo" :placeholder="__('End date')" @update:model-value="loadAttendance" />
+          </div>
+          <Button
+            v-if="dateFrom || dateTo"
+            variant="outline"
+            @click="dateFrom = ''; dateTo = ''; loadAttendance()"
+            class="flex items-center gap-2"
+          >
+            {{ __('Clear') }}
+          </Button>
+        </div>
+      </div>
 
-    <div v-else class="card overflow-hidden">
+    <!-- Mini stats (shown when data exists) -->
+
+      <div v-if="loading" class="p-12 text-center text-slate-400 text-sm">{{ __('Loading...') }}</div>
+
+      <template v-else>
       <Table>
         <TableHeader>
           <TableRow>
@@ -66,7 +72,7 @@
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow v-for="record in records" :key="record.id">
+          <TableRow v-for="record in shownRecords" :key="record.id">
             <TableCell class="font-semibold text-slate-900">{{ formatDate(record.date) }}</TableCell>
             <TableCell class="text-slate-500">{{ record.time_slot?.name || '-' }}</TableCell>
             <TableCell>{{ record.class_subject?.school_class?.name }}</TableCell>
@@ -76,7 +82,7 @@
             </TableCell>
             <TableCell class="text-slate-500">{{ record.remarks || '-' }}</TableCell>
           </TableRow>
-          <TableRow v-if="!records.length">
+          <TableRow v-if="!shownRecords.length">
             <TableCell colspan="6" class="p-0">
               <Empty class="border-0 rounded-none">
                 <EmptyHeader>
@@ -89,6 +95,7 @@
           </TableRow>
         </TableBody>
       </Table>
+      </template>
     </div>
   </div>
 </template>
@@ -119,6 +126,9 @@ const loadAttendance = async () => {
 }
 
 const records = computed(() => attendance.value?.data ?? [])
+const { search, filtered: shownRecords } = useTableSearch(records, (r: any) => [
+  r.class_subject?.school_class?.name, r.class_subject?.subject?.name, r.time_slot?.name, r.status, r.remarks,
+])
 
 const stats = computed(() => {
   const data = records.value

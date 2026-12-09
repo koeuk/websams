@@ -57,6 +57,11 @@ class AttendanceController extends Controller
                 AllowedFilter::callback('course_id',  fn ($q, $v) => $q->whereHas('classSubject.subject', fn ($q) => $q->where('course_id', $v))),
                 AllowedFilter::callback('class_id',   fn ($q, $v) => $q->whereHas('classSubject', fn ($q) => $q->where('school_class_id', $v))),
                 AllowedFilter::callback('subject_id', fn ($q, $v) => $q->whereHas('classSubject', fn ($q) => $q->where('subject_id', $v))),
+                AllowedFilter::callback('search', fn ($q, $v) => $q->whereHas('student', fn ($q) => $q
+                    ->where('name', 'like', "%{$v}%")
+                    ->orWhere('email', 'like', "%{$v}%")
+                    ->orWhere('id_number', 'like', "%{$v}%")
+                )),
                 AllowedFilter::exact('status'),
                 AllowedFilter::callback('date_from',  fn ($q, $v) => $q->where('date', '>=', $v)),
                 AllowedFilter::callback('date_to',    fn ($q, $v) => $q->where('date', '<=', $v)),

@@ -50,9 +50,13 @@
             </div>
 
             <!-- Filters -->
-            <Card class="mb-6">
-                <CardContent class="p-4">
+            <Card class="overflow-hidden">
+                <CardContent class="p-4 border-b border-slate-100 bg-slate-50/40">
                     <div class="flex flex-wrap gap-3 items-end">
+                        <div class="flex-1 min-w-[220px]">
+                            <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('Search') }}</label>
+                            <Input v-model="search" type="text" :placeholder="__('Search student name, email or ID...')" @keyup.enter="applyFilters()" />
+                        </div>
                         <div class="flex flex-col gap-1.5">
                             <Label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{{ __('Semester') }}</Label>
                             <SelectDropdown v-model="semesterFilter" :options="semesterOptions" :placeholder="__('All Time')" @change="yearFilter = ''; applyFilters()" />
@@ -83,10 +87,7 @@
                         </Button>
                     </div>
                 </CardContent>
-            </Card>
-
             <!-- Student Table -->
-            <Card class="overflow-hidden">
                 <div class="overflow-x-auto">
                     <Table>
                         <TableHeader>
@@ -155,6 +156,7 @@ const props = defineProps({
     tracking: Object, semesters: Array, academicYears: Array, courses: Array, classes: Array, yearLevels: Array, filters: Object, threshold: Number, summary: Object,
 });
 
+const search = ref(props.filters?.search || '');
 const semesterFilter = ref(props.filters?.semester_id || '');
 const yearFilter = ref(props.filters?.academic_year || '');
 const courseFilter = ref(props.filters?.course_id || '');
@@ -164,16 +166,17 @@ const thresholdFilter = ref(props.threshold || 80);
 
 const applyFilters = () => {
     router.get('/admin/student-tracking', {
-        filter: { semester_id: semesterFilter.value || undefined, academic_year: yearFilter.value || undefined, course_id: courseFilter.value || undefined, class_id: classFilter.value || undefined, year_level: yearLevelFilter.value || undefined, threshold: thresholdFilter.value },
+        filter: { search: search.value || undefined, semester_id: semesterFilter.value || undefined, academic_year: yearFilter.value || undefined, course_id: courseFilter.value || undefined, class_id: classFilter.value || undefined, year_level: yearLevelFilter.value || undefined, threshold: thresholdFilter.value },
     }, { preserveState: true });
 };
 
 const hasActiveFilters = computed(() =>
-    semesterFilter.value || yearFilter.value || courseFilter.value ||
+    search.value || semesterFilter.value || yearFilter.value || courseFilter.value ||
     classFilter.value || yearLevelFilter.value || thresholdFilter.value != 80
 );
 
 const clearFilters = () => {
+    search.value = '';
     semesterFilter.value = '';
     yearFilter.value = '';
     courseFilter.value = '';

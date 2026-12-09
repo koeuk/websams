@@ -44,6 +44,11 @@ class StudentTrackingController extends Controller
             ->allowedFilters(
                 AllowedFilter::callback('class_id', fn ($q, $v) => $q->whereHas('enrolledClasses', fn ($q) => $q->where('school_classes.id', $v))),
                 AllowedFilter::exact('year_level'),
+                AllowedFilter::callback('search', fn ($q, $v) => $q->where(fn ($q) => $q
+                    ->where('name', 'like', "%{$v}%")
+                    ->orWhere('email', 'like', "%{$v}%")
+                    ->orWhere('id_number', 'like', "%{$v}%")
+                )),
                 AllowedFilter::callback('semester_id',    fn ($q, $v) => null),
                 AllowedFilter::callback('academic_year',  fn ($q, $v) => null),
                 AllowedFilter::callback('course_id',      fn ($q, $v) => null),

@@ -6,18 +6,20 @@
     </div>
 
     <!-- Filter tabs -->
-    <div class="card p-1 mb-5 inline-flex gap-1">
-      <button
-        v-for="tab in tabs" :key="tab.value"
-        @click="filter = tab.value; load()"
-        class="cursor-pointer px-4 py-1.5 rounded-lg text-[13px] font-medium transition-colors"
-        :class="filter === tab.value ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-700'"
-      >{{ __(tab.label) }}</button>
-    </div>
+    <div class="card overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/40 flex flex-wrap items-center gap-1">
+        <button
+          v-for="tab in tabs" :key="tab.value"
+          @click="filter = tab.value; load()"
+          class="cursor-pointer px-4 py-1.5 rounded-lg text-[13px] font-medium transition-colors"
+          :class="filter === tab.value ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-700'"
+        >{{ __(tab.label) }}</button>
+        <Input v-model="search" type="text" :placeholder="__('Search student, class or reason...')" class="ml-auto h-8 w-64 text-[13px]" />
+      </div>
 
-    <div v-if="loading" class="card p-12 text-center text-slate-400 text-sm">{{ __('Loading...') }}</div>
+      <div v-if="loading" class="p-12 text-center text-slate-400 text-sm">{{ __('Loading...') }}</div>
 
-    <div v-else class="card overflow-hidden">
+      <template v-else>
       <Table>
         <TableHeader>
           <TableRow>
@@ -26,11 +28,11 @@
             <TableHead>{{ __('Class') }} / {{ __('Subject') }}</TableHead>
             <TableHead>{{ __('Reason') }}</TableHead>
             <TableHead>{{ __('Status') }}</TableHead>
-            <TableHead>{{ __('Action') }}</TableHead>
+            <TableHead class="text-right">{{ __('Actions') }}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow v-for="r in requests" :key="r.id">
+          <TableRow v-for="r in shownRequests" :key="r.id">
             <TableCell class="font-semibold text-slate-900">{{ r.student?.name }}</TableCell>
             <TableCell class="text-slate-500">{{ formatDate(r.attendance?.date) }}</TableCell>
             <TableCell>
@@ -39,17 +41,12 @@
             </TableCell>
             <TableCell class="max-w-[180px] truncate text-slate-500">{{ r.reason }}</TableCell>
             <TableCell><span class="badge" :class="statusConfig[r.status]">{{ __(statusLabel(r.status)) }}</span></TableCell>
-            <TableCell>
-              <Button
-                v-if="r.status === 'pending'"
-                variant="outline"
-                size="sm"
-                @click="openReview(r)"
-              >{{ __('Review') }}</Button>
+            <TableCell class="text-right">
+              <RowActions v-if="r.status === 'pending'" :items="rowActions(r)" />
               <span v-else class="text-slate-400 text-[12px]">—</span>
             </TableCell>
           </TableRow>
-          <TableRow v-if="!requests.length">
+          <TableRow v-if="!shownRequests.length">
             <TableCell colspan="6" class="p-0">
               <Empty class="border-0 rounded-none">
                 <EmptyHeader>
@@ -62,6 +59,7 @@
           </TableRow>
         </TableBody>
       </Table>
+      </template>
     </div>
 
     <!-- Review dialog -->
@@ -88,7 +86,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { FileText } from 'lucide-vue-next'
+import { Check, Eye, FileText, X } from 'lucide-vue-next'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -110,8 +108,23 @@ const load = async () => {
 }
 
 const requests = computed(() => data.value?.data ?? [])
+const { search, filtered: shownRequests } = useTableSearch(requests, (r: any) => [
+  r.student?.name, r.attendance?.class_subject?.school_class?.name, r.attendance?.class_subject?.subject?.name, r.reason,
+])
 
 const openReview = (r: any) => { reviewing.value = r; reviewNote.value = '' }
+
+const quickReview = (r: any, status: 'approved' | 'rejected') => {
+  reviewing.value = r
+  reviewNote.value = ''
+  submitReview(status)
+}
+
+const rowActions = (r: any) => [
+  { label: __('Review'),  icon: Eye,   onSelect: () => openReview(r) },
+  { label: __('Approve'), icon: Check, iconClass: 'text-emerald-500', disabled: submitting.value, onSelect: () => quickReview(r, 'approved') },
+  { label: __('Reject'),  icon: X,     danger: true, disabled: submitting.value, onSelect: () => quickReview(r, 'rejected') },
+]
 
 const submitReview = async (status: 'approved' | 'rejected') => {
   if (!reviewing.value) return

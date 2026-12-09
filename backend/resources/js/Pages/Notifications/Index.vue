@@ -6,8 +6,8 @@
                 <p class="text-sm text-slate-500 mt-1">{{ __('System notifications and alerts') }}</p>
             </div>
 
-            <Card class="mb-6">
-                <CardContent class="p-4">
+            <Card class="overflow-hidden">
+                <CardContent class="p-4 border-b border-slate-100 bg-slate-50/40">
                     <div class="flex flex-wrap gap-3 items-end">
                         <div class="flex-1 min-w-[200px]">
                             <Label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('Search') }}</Label>
@@ -23,9 +23,6 @@
                         </Button>
                     </div>
                 </CardContent>
-            </Card>
-
-            <Card class="overflow-hidden">
                 <Table>
                     <TableHeader>
                         <TableRow>

@@ -5,41 +5,46 @@
       <p class="text-sm text-slate-500 mt-1">{{ __('View past attendance records for your classes') }}</p>
     </div>
 
-    <div class="card p-4 mb-6">
-      <div class="flex flex-wrap gap-3 items-end">
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('Class') }}</label>
-          <AppCombobox
-            v-model="selectedClass"
-            :options="classOptions"
-            :placeholder="__('All Classes')"
-            :search-placeholder="__('Search class...')"
-            @update:model-value="loadAttendance"
-          />
+    <div class="card overflow-hidden">
+      <div class="p-4 border-b border-slate-100 bg-slate-50/40">
+        <div class="flex flex-wrap gap-3 items-end">
+          <div class="flex-1 min-w-[220px]">
+            <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('Search') }}</label>
+            <Input v-model="search" type="text" :placeholder="__('Search student, class or subject...')" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('Class') }}</label>
+            <AppCombobox
+              v-model="selectedClass"
+              :options="classOptions"
+              :placeholder="__('All Classes')"
+              :search-placeholder="__('Search class...')"
+              @update:model-value="loadAttendance"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('From') }}</label>
+            <AppDatePicker v-model="dateFrom" :placeholder="__('From date')" @update:model-value="loadAttendance" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('To') }}</label>
+            <AppDatePicker v-model="dateTo" :placeholder="__('To date')" @update:model-value="loadAttendance" />
+          </div>
+          <Button
+            v-if="hasFilters"
+            variant="outline"
+            @click="clearFilters"
+            class="self-end flex items-center gap-2 text-slate-500"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            {{ __('Clear Filters') }}
+          </Button>
         </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('From') }}</label>
-          <AppDatePicker v-model="dateFrom" :placeholder="__('From date')" @update:model-value="loadAttendance" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('To') }}</label>
-          <AppDatePicker v-model="dateTo" :placeholder="__('To date')" @update:model-value="loadAttendance" />
-        </div>
-        <Button
-          v-if="hasFilters"
-          variant="outline"
-          @click="clearFilters"
-          class="self-end flex items-center gap-2 text-slate-500"
-        >
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-          {{ __('Clear Filters') }}
-        </Button>
       </div>
-    </div>
 
-    <div v-if="loading" class="card p-12 text-center text-slate-400 text-sm">{{ __('Loading...') }}</div>
+      <div v-if="loading" class="p-12 text-center text-slate-400 text-sm">{{ __('Loading...') }}</div>
 
-    <div v-else class="card overflow-hidden">
+      <template v-else>
       <Table>
         <TableHeader>
           <TableRow>
@@ -52,7 +57,7 @@
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow v-for="record in attendance.data" :key="record.id">
+          <TableRow v-for="record in rows" :key="record.id">
             <TableCell class="font-medium text-slate-900">{{ formatDate(record.date) }}</TableCell>
             <TableCell>{{ record.time_slot?.name || '-' }}</TableCell>
             <TableCell class="font-semibold text-slate-900">{{ record.student?.name }}</TableCell>
@@ -60,7 +65,7 @@
             <TableCell>{{ record.class_subject?.subject?.name }}</TableCell>
             <TableCell><span class="badge" :class="statusClass(record.status)">{{ __(statusLabel(record.status)) }}</span></TableCell>
           </TableRow>
-          <TableRow v-if="!attendance.data?.length">
+          <TableRow v-if="!rows.length">
             <TableCell colspan="6" class="p-0">
               <Empty class="border-0 rounded-none">
                 <EmptyHeader>
@@ -73,6 +78,7 @@
           </TableRow>
         </TableBody>
       </Table>
+      </template>
     </div>
   </div>
 </template>
@@ -94,6 +100,9 @@ const selectedClass = ref('')
 const dateFrom = ref('')
 const dateTo = ref('')
 const loading = ref(true)
+const { search, filtered: rows } = useTableSearch(computed(() => attendance.value?.data ?? []), (r: any) => [
+  r.student?.name, r.student?.id_number, r.class_subject?.school_class?.name, r.class_subject?.subject?.name, r.time_slot?.name, r.status,
+])
 
 const classOptions = computed(() => [
   { value: '', label: __('All Classes') },

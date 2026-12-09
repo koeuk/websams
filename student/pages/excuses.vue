@@ -20,6 +20,7 @@
         <div class="section-head">
           <span class="inline-block w-2.5 h-2.5 rounded-[3px] shrink-0 bg-rose-500" style="box-shadow:0 0 0 3px rgba(239,68,68,0.12);"></span>
           <h3 class="section-title">{{ __('Absent Records') }}</h3>
+          <Input v-model="absenceSearch" type="text" :placeholder="__('Search class or subject...')" class="ml-auto h-8 w-56 text-[13px]" />
         </div>
         <Table>
           <TableHeader>
@@ -27,25 +28,23 @@
               <TableHead>{{ __('Date') }}</TableHead>
               <TableHead>{{ __('Class') }}</TableHead>
               <TableHead>{{ __('Subject') }}</TableHead>
-              <TableHead>{{ __('Action') }}</TableHead>
+              <TableHead class="text-right">{{ __('Actions') }}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="r in absences" :key="r.id">
+            <TableRow v-for="r in shownAbsences" :key="r.id">
               <TableCell class="font-semibold text-slate-900">{{ r.date }}</TableCell>
               <TableCell>{{ r.class_subject?.school_class?.name }}</TableCell>
               <TableCell>{{ r.class_subject?.subject?.name }}</TableCell>
-              <TableCell>
-                <Button
+              <TableCell class="text-right">
+                <RowActions
                   v-if="!pendingExcuseIds.has(r.id)"
-                  variant="outline"
-                  size="sm"
-                  @click="openForm(r)"
-                >{{ __('Request Excuse') }}</Button>
+                  :items="[{ label: __('Request Excuse'), icon: FilePlus, iconClass: 'text-emerald-600', onSelect: () => openForm(r) }]"
+                />
                 <span v-else class="badge bg-amber-50 text-amber-700 ring-1 ring-amber-200">{{ __('Submitted') }}</span>
               </TableCell>
             </TableRow>
-            <TableRow v-if="!absences.length">
+            <TableRow v-if="!shownAbsences.length">
               <TableCell colspan="4" class="p-0">
                 <Empty class="border-0 rounded-none py-10">
                   <EmptyHeader>
@@ -65,6 +64,7 @@
         <div class="section-head">
           <span class="section-tick"></span>
           <h3 class="section-title">{{ __('My Requests') }}</h3>
+          <Input v-model="requestSearch" type="text" :placeholder="__('Search class or reason...')" class="ml-auto h-8 w-56 text-[13px]" />
         </div>
         <Table>
           <TableHeader>
@@ -77,14 +77,14 @@
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="e in requests" :key="e.id">
+            <TableRow v-for="e in shownRequests" :key="e.id">
               <TableCell class="font-semibold text-slate-900">{{ formatDate(e.attendance?.date) }}</TableCell>
               <TableCell>{{ e.attendance?.class_subject?.school_class?.name }}</TableCell>
               <TableCell class="max-w-[180px] truncate text-slate-500">{{ e.reason }}</TableCell>
               <TableCell><span class="badge" :class="statusConfig[e.status]">{{ __(e.status) }}</span></TableCell>
               <TableCell class="text-slate-400">{{ e.reviewer_note || '—' }}</TableCell>
             </TableRow>
-            <TableRow v-if="!requests.length">
+            <TableRow v-if="!shownRequests.length">
               <TableCell colspan="5" class="p-0">
                 <Empty class="border-0 rounded-none py-10">
                   <EmptyHeader>
@@ -131,7 +131,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { ClipboardCheck, FileText } from 'lucide-vue-next'
+import { ClipboardCheck, FilePlus, FileText } from 'lucide-vue-next'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -164,6 +164,12 @@ const pendingExcuseIds = computed(() =>
 )
 
 const requests = computed(() => excuses.value?.data ?? [])
+const { search: absenceSearch, filtered: shownAbsences } = useTableSearch(absences, (r: any) => [
+  r.date, r.class_subject?.school_class?.name, r.class_subject?.subject?.name,
+])
+const { search: requestSearch, filtered: shownRequests } = useTableSearch(requests, (e: any) => [
+  e.attendance?.class_subject?.school_class?.name, e.reason, e.status, e.reviewer_note,
+])
 
 const openForm = (record: any) => {
   selectedAttendance.value = record

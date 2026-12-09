@@ -13,8 +13,8 @@
             </div>
 
 
-            <Card class="mb-6">
-                <CardContent class="p-4">
+            <Card class="overflow-hidden">
+                <CardContent class="p-4 border-b border-slate-100 bg-slate-50/40">
                     <div class="flex flex-wrap gap-3 items-end">
                         <div class="flex-1 min-w-[200px]">
                             <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('Search') }}</label>
@@ -30,9 +30,6 @@
                         </Button>
                     </div>
                 </CardContent>
-            </Card>
-
-            <Card class="overflow-hidden">
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -50,10 +47,7 @@
                             </TableCell>
                             <TableCell>{{ subject.course?.name }}</TableCell>
                             <TableCell class="text-right">
-                                <div class="flex items-center justify-end gap-1">
-                                    <Button variant="ghost" size="sm" class="text-blue-600 hover:text-blue-700" @click="openEdit(subject)">{{ __('Edit') }}</Button>
-                                    <Button variant="ghost" size="sm" @click="router.visit(`/admin/subjects/${subject.id}/delete`, { preserveState: true, preserveScroll: true })" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50">{{ __('Delete') }}</Button>
-                                </div>
+                                <RowActions @edit="openEdit(subject)" @delete="router.visit(`/admin/subjects/${subject.id}/delete`, { preserveState: true, preserveScroll: true })" />
                             </TableCell>
                         </TableRow>
                         <TableRow v-if="!subjects.data?.length">
@@ -79,6 +73,7 @@
 </template>
 
 <script setup>
+import RowActions from '@/Components/RowActions.vue';
 import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';

@@ -34,9 +34,13 @@
 
 
             <!-- Filters -->
-            <Card class="mb-6">
-                <CardContent class="p-4">
+            <Card class="overflow-hidden">
+                <CardContent class="p-4 border-b border-slate-100 bg-slate-50/40">
                     <div class="flex flex-wrap gap-3 items-end">
+                        <div class="flex-1 min-w-[220px]">
+                            <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('Search') }}</label>
+                            <Input v-model="search" type="text" :placeholder="__('Search student name, email or ID...')" @keyup.enter="applyFilters()" />
+                        </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('Course') }}</label>
                             <FilterCombobox
@@ -82,7 +86,7 @@
                             <DatePicker v-model="dateTo" :placeholder="__('End date')" @update:model-value="applyFilters()" />
                         </div>
                         <Button
-                            v-if="courseFilter || classFilter || subjectFilter || statusFilter || dateFrom || dateTo"
+                            v-if="search || courseFilter || classFilter || subjectFilter || statusFilter || dateFrom || dateTo"
                             variant="outline"
                             size="sm"
                             @click="clearFilters"
@@ -93,10 +97,7 @@
                         </Button>
                     </div>
                 </CardContent>
-            </Card>
-
             <!-- Table -->
-            <Card class="overflow-hidden">
                 <div class="overflow-x-auto">
                     <Table>
                         <TableHeader>
@@ -127,13 +128,7 @@
                                 </TableCell>
                                 <TableCell>{{ record.recorder?.name }}</TableCell>
                                 <TableCell class="text-right">
-                                    <div class="flex items-center justify-end gap-1">
-                                        <Button variant="ghost" size="sm" as-child>
-                                            <Link :href="`/admin/attendance/${record.id}`">{{ __('View') }}</Link>
-                                        </Button>
-                                        <Button variant="ghost" size="sm" class="text-blue-600 hover:text-blue-700 hover:bg-blue-50" @click="openEdit(record)">{{ __('Edit') }}</Button>
-                                        <Button variant="ghost" size="sm" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50" @click="confirmDelete(record)">{{ __('Delete') }}</Button>
-                                    </div>
+                                    <RowActions :view-href="`/admin/attendance/${record.id}`" @edit="openEdit(record)" @delete="confirmDelete(record)" />
                                 </TableCell>
                             </TableRow>
                             <TableRow v-if="!attendance.data?.length">
@@ -170,6 +165,7 @@
 </template>
 
 <script setup>
+import RowActions from '@/Components/RowActions.vue';
 import { ref, computed } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
@@ -181,6 +177,7 @@ import DatePicker from '@/Components/DatePicker.vue';
 import { Button } from '@/Components/ui/button';
 import { Badge } from '@/Components/ui/badge';
 import { Card, CardContent } from '@/Components/ui/card';
+import { Input } from '@/Components/ui/input';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/Components/ui/table';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from '@/Components/ui/empty';
 import { ClipboardList, Download, FileText } from 'lucide-vue-next';
@@ -198,6 +195,7 @@ const props = defineProps({
     filters: Object,
 });
 
+const search = ref(props.filters?.search || '');
 const courseFilter = ref(props.filters?.course_id || '');
 const classFilter = ref(props.filters?.class_id || '');
 const subjectFilter = ref(props.filters?.subject_id || '');
@@ -214,6 +212,7 @@ const applyFilters = (resetSubject = false) => {
     if (resetSubject) subjectFilter.value = '';
     router.get('/admin/attendance', {
         filter: {
+            search: search.value || undefined,
             course_id: courseFilter.value || undefined,
             class_id: classFilter.value || undefined,
             subject_id: subjectFilter.value || undefined,
@@ -228,6 +227,7 @@ const applyFilters = (resetSubject = false) => {
 const exportUrl = (format) => {
     const params = new URLSearchParams({ format });
     const current = {
+        search: search.value,
         course_id: courseFilter.value, class_id: classFilter.value, subject_id: subjectFilter.value,
         status: statusFilter.value, date_from: dateFrom.value, date_to: dateTo.value,
     };
@@ -236,6 +236,7 @@ const exportUrl = (format) => {
 };
 
 const clearFilters = () => {
+    search.value = '';
     courseFilter.value = '';
     classFilter.value = '';
     subjectFilter.value = '';

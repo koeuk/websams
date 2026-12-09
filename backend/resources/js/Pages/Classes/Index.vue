@@ -13,8 +13,8 @@
             </div>
 
 
-            <Card class="mb-6">
-                <CardContent class="p-4">
+            <Card class="overflow-hidden">
+                <CardContent class="p-4 border-b border-slate-100 bg-slate-50/40">
                     <div class="flex flex-wrap gap-3 items-end">
                         <div class="flex-1 min-w-[200px]">
                             <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('Search') }}</label>
@@ -26,9 +26,6 @@
                         </Button>
                     </div>
                 </CardContent>
-            </Card>
-
-            <Card class="overflow-hidden">
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -52,13 +49,7 @@
                             <TableCell class="font-mono text-[13px]">{{ c.subjects_count }}</TableCell>
                             <TableCell class="font-mono text-[13px]">{{ c.students_count }}</TableCell>
                             <TableCell class="text-right">
-                                <div class="flex items-center justify-end gap-1">
-                                    <Button variant="ghost" size="sm" as-child>
-                                        <Link :href="`/admin/classes/${c.id}`">{{ __('View') }}</Link>
-                                    </Button>
-                                    <Button variant="ghost" size="sm" class="text-blue-600 hover:text-blue-700 hover:bg-blue-50" @click="openEdit(c)">{{ __('Edit') }}</Button>
-                                    <Button variant="ghost" size="sm" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50" @click="router.visit(`/admin/classes/${c.id}/delete`, { preserveState: true, preserveScroll: true })">{{ __('Delete') }}</Button>
-                                </div>
+                                <RowActions :view-href="`/admin/classes/${c.id}`" @edit="openEdit(c)" @delete="router.visit(`/admin/classes/${c.id}/delete`, { preserveState: true, preserveScroll: true })" />
                             </TableCell>
                         </TableRow>
                         <TableRow v-if="!classes.data?.length">
@@ -84,6 +75,7 @@
 </template>
 
 <script setup>
+import RowActions from '@/Components/RowActions.vue';
 import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';

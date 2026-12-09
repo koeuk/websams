@@ -175,5 +175,16 @@
   "Your personal and professional information": "Your personal and professional information",
   "Your personal and teaching information": "Your personal and teaching information",
   "minutes": "minutes",
-  "{n} students enrolled": "{n} students enrolled"
+  "{n} students enrolled": "{n} students enrolled",
+  "Edit Profile": "Edit Profile",
+  "Profile Photo": "Profile Photo",
+  "JPG, PNG or WEBP, max 2 MB": "JPG, PNG or WEBP, max 2 MB",
+  "Save Changes": "Save Changes",
+  "Change Password": "Change Password",
+  "Current Password": "Current Password",
+  "New Password": "New Password",
+  "Confirm New Password": "Confirm New Password",
+  "Profile updated.": "Profile updated.",
+  "Password changed. Other devices have been signed out.": "Password changed. Other devices have been signed out.",
+  "Something went wrong.": "Something went wrong."
 }

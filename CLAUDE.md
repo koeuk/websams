@@ -189,37 +189,47 @@ Auth header: `Authorization: Bearer <token>`
 ### Public
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/login` | Returns token + user |
-| POST | `/logout` | Revoke token |
+| POST | `/login` | Returns token + user (rate limited: 5/min) |
+| GET | `/branding`, `/locales`, `/teacher/locales`, `/student/locales` | Branding + enabled languages |
+
+### Authenticated (any role)
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/logout` | Revoke current token |
 | GET | `/user` | Authenticated user |
 
-### Teacher (`/api/teacher/*`)
+### Teacher (`/api/teacher/*`, `role:teacher`)
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/dashboard` | Today's schedule |
-| GET | `/classes` | Assigned classes |
-| GET | `/classes/{id}/students` | Students in class |
-| POST | `/classes/{id}/attendance` | Mark attendance (manual) |
-| POST | `/attendance-sessions` | Create token session |
-| GET | `/attendance-sessions` | List token sessions |
-| GET | `/excuse-requests` | Pending excuse requests |
-| POST | `/excuse-requests/{id}/approve` | Approve |
-| POST | `/excuse-requests/{id}/reject` | Reject |
-| GET | `/announcements` | List announcements |
-| POST | `/announcements` | Create announcement |
+| GET / POST | `/profile` | View profile / update phone, address, photo (multipart) |
+| PUT | `/password` | Change password (signs out other devices) |
+| GET | `/classes` | Assigned class-subjects |
+| GET | `/classes/{classSubject}/students` | Students in class |
+| GET | `/time-slots` | All time slots |
+| GET / POST | `/attendance` | List / mark attendance (manual) |
+| POST | `/qr-sessions` | Create attendance token session |
+| DELETE | `/qr-sessions/{qrSession}` | Deactivate token session |
+| GET | `/excuse-requests` | Excuse requests for own classes |
+| PUT | `/excuse-requests/{excuseRequest}/review` | `status: approved\|rejected` (+ `reviewer_note`) |
+| GET / POST | `/announcements` | List / create |
+| PUT / DELETE | `/announcements/{announcement}` | Update / delete |
 | GET | `/notifications` | Notifications |
+| PUT | `/notifications/{notification}/read` | Mark read |
+| POST | `/notifications/read-all` | Mark all read |
 
-### Student (`/api/student/*`)
+### Student (`/api/student/*`, `role:student`)
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/dashboard` | Attendance summary % |
+| GET / POST | `/profile` | View profile / update phone, address, photo (multipart) |
+| PUT | `/password` | Change password (signs out other devices) |
 | GET | `/attendance` | Own attendance history |
-| POST | `/attend` | Submit token → mark present |
-| GET | `/excuse-requests` | Own excuse requests |
-| POST | `/excuse-requests` | Submit new excuse request |
+| POST | `/attend` | Submit token → mark present (rate limited: 10/min) |
+| GET / POST | `/excuse-requests` | Own requests / submit new |
 | GET | `/announcements` | Announcements |
 | GET | `/notifications` | Notifications |
-| POST | `/notifications/{id}/read` | Mark notification read |
+| PUT | `/notifications/{notification}/read` | Mark read |
 
 ---
 
@@ -234,7 +244,8 @@ Auth header: `Authorization: Bearer <token>`
 | `/admin/subjects` | Subjects CRUD |
 | `/admin/classes` | Classes CRUD |
 | `/admin/classes/{id}` | Class detail (assign teachers, enroll students) |
-| `/admin/attendance` | View/filter all attendance (+ Clear filter button) |
+| `/admin/attendance` | View/filter all attendance (+ Clear filter, Export CSV/PDF buttons) |
+| `/admin/attendance/export?format=csv\|pdf` | Export with the same `filter[...]` params as the list |
 | `/admin/bulk-attendance` | Bulk mark attendance |
 | `/admin/schedules` | Schedules CRUD |
 | `/admin/semesters` | Semesters CRUD |
@@ -242,6 +253,7 @@ Auth header: `Authorization: Bearer <token>`
 | `/admin/reports` | Generate reports |
 | `/admin/notifications` | Notifications |
 | `/admin/settings` | System settings |
+| `/admin/student-tracking` | Per-student attendance tracking |
 
 ---
 
@@ -249,56 +261,49 @@ Auth header: `Authorization: Bearer <token>`
 
 ```
 backend/
+├── app/Enums/                     AttendanceStatus, DayOfWeek, Gender, TimeSlotType, UserStatus, YearLevel
 ├── app/Http/Controllers/
-│   ├── Auth/LoginController.php
-│   ├── Dashboard/
-│   │   ├── DashboardController.php
-│   │   ├── UserController.php
-│   │   ├── CourseController.php
-│   │   ├── SubjectController.php
-│   │   ├── SchoolClassController.php
-│   │   ├── ClassSubjectController.php
-│   │   ├── ClassStudentController.php
-│   │   ├── AttendanceController.php
-│   │   ├── ScheduleController.php
-│   │   └── ReportController.php
+│   ├── Auth/LoginController.php   admin session login
+│   ├── Dashboard/                 admin (Inertia): Dashboard, User, Course, Subject, SchoolClass,
+│   │                              ClassSubject, ClassStudent, Attendance (+export), BulkAttendance,
+│   │                              Schedule, Semester, TimeSlot, Report, StudentTracking,
+│   │                              Notification, Setting, Profile
 │   └── Api/
-│       ├── AuthController.php
-│       ├── Teacher/
-│       │   ├── DashboardController.php
-│       │   ├── ClassController.php
-│       │   └── AttendanceController.php
-│       └── Student/
-│           ├── DashboardController.php
-│           ├── AttendanceController.php
-│           └── ProfileController.php
-├── app/Http/Middleware/
-│   ├── HandleInertiaRequests.php
-│   └── EnsureUserHasRole.php
-├── app/Models/
-│   ├── User.php
-│   ├── Course.php, Subject.php
-│   ├── SchoolClass.php, ClassSubject.php, ClassStudent.php
-│   ├── Attendance.php, Schedule.php, TimeSlot.php
-│   ├── Notification.php, Semester.php
-│   ├── Announcement.php, ExcuseRequest.php, QrSession.php
-│   └── Setting.php
+│       ├── AuthController.php     login / logout / user
+│       ├── AccountController.php  profile update + password change (teacher & student)
+│       ├── Teacher/               Dashboard, Profile, Class, Attendance, QrSession,
+│       │                          ExcuseRequest, Announcement, Notification
+│       └── Student/               Dashboard, Profile, Attendance, QrAttend,
+│                                  ExcuseRequest, Announcement
+├── app/Http/Middleware/           HandleInertiaRequests, EnsureUserHasRole (`role:`)
+├── app/Models/                    15 models + Concerns/ (shared traits)
 ├── resources/js/
 │   ├── Layouts/AdminLayout.vue
-│   ├── Components/Pagination.vue, FlashMessage.vue, Modal.vue
-│   └── Pages/
-│       ├── Auth/Login.vue
-│       ├── Dashboard/Index.vue
-│       ├── Users/, Courses/, Subjects/, Classes/
-│       ├── Attendance/Index.vue   ← has Clear filter button
-│       ├── Schedules/, Reports/
-│       └── Profile/Edit.vue
-├── routes/web.php                 ← admin routes (session auth)
-├── routes/api.php                 ← API routes (Sanctum)
+│   ├── Components/                Pagination, FlashMessage, Modal, Forms/, ui/ (shadcn)
+│   ├── locale/km.json, zh.json    admin translations (keys are the English text)
+│   └── Pages/                     one folder per admin section
+├── resources/views/exports/attendance.blade.php   PDF export template (dompdf)
+├── routes/web.php                 admin routes (session auth)
+├── routes/api.php                 API routes (Sanctum)
+├── tests/Feature/                 Auth, RoleAccess, TokenAttendance, ExcuseRequest,
+│                                  AttendanceExport, Account
+├── tests/Concerns/BuildsSchoolData.php   test fixtures (users, class-subjects, sessions)
 └── database/
-    ├── migrations/                ← 18 clean create_* migrations
-    └── seeders/DatabaseSeeder.php ← 1 admin + 5 teachers + 5 students
+    ├── migrations/                18 clean create_* migrations
+    └── seeders/DatabaseSeeder.php 1 admin + 5 teachers + 5 students
 ```
+
+Teacher/student apps: pages in `pages/`, shared helpers in `composables/` (`useApi`, `useAuth`, `__` for i18n), translations in `locale/{en,km,zh}.json`, profile editing in `components/AccountSettings.vue`.
+
+---
+
+## Testing
+
+```bash
+cd backend && php artisan test
+```
+
+Tests run against a separate MySQL database `websams_test` (set in `phpunit.xml`; the local PHP has no SQLite driver). Create it once with `CREATE DATABASE websams_test;`. Never point tests at the real `websams` database — `RefreshDatabase` wipes it.
 
 ---
 

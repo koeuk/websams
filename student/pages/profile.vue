@@ -119,6 +119,8 @@
           </TableBody>
         </Table>
       </div>
+
+      <AccountSettings role="student" :profile="profile" @updated="(u) => Object.assign(profile, u)" />
     </template>
   </div>
 </template>

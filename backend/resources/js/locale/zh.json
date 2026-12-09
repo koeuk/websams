@@ -371,5 +371,7 @@
   "e.g. M.Sc.": "例如:M.Sc.",
   "e.g. Room 201": "例如:201 教室",
   "of": "共",
-  "to": "至"
+  "to": "至",
+  "Export CSV": "导出 CSV",
+  "Export PDF": "导出 PDF"
 }

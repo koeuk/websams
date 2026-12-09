@@ -11,6 +11,7 @@ use App\Models\SchoolClass;
 use App\Models\Subject;
 use App\Models\TimeSlot;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Spatie\QueryBuilder\AllowedFilter;
@@ -20,16 +21,7 @@ class AttendanceController extends Controller
 {
     public function index(Request $request)
     {
-        $attendance = QueryBuilder::for(Attendance::class)
-            ->allowedFilters(
-                AllowedFilter::callback('course_id',  fn ($q, $v) => $q->whereHas('classSubject.subject', fn ($q) => $q->where('course_id', $v))),
-                AllowedFilter::callback('class_id',   fn ($q, $v) => $q->whereHas('classSubject', fn ($q) => $q->where('school_class_id', $v))),
-                AllowedFilter::callback('subject_id', fn ($q, $v) => $q->whereHas('classSubject', fn ($q) => $q->where('subject_id', $v))),
-                AllowedFilter::exact('status'),
-                AllowedFilter::callback('date_from',  fn ($q, $v) => $q->where('date', '>=', $v)),
-                AllowedFilter::callback('date_to',    fn ($q, $v) => $q->where('date', '<=', $v)),
-            )
-            ->with(['student', 'classSubject.subject.course', 'classSubject.schoolClass', 'recorder', 'timeSlot'])
+        $attendance = $this->filteredQuery()
             ->latest('date')
             ->latest('id')
             ->paginate($this->limit())
@@ -53,6 +45,62 @@ class AttendanceController extends Controller
             'classSubjects' => ClassSubject::with(['schoolClass', 'subject', 'teacher'])->get(),
             'students'      => User::where('role', 'student')->get(['id', 'name', 'email']),
         ]);
+    }
+
+    /**
+     * Attendance query with the same filters as the index page.
+     */
+    private function filteredQuery()
+    {
+        return QueryBuilder::for(Attendance::class)
+            ->allowedFilters(
+                AllowedFilter::callback('course_id',  fn ($q, $v) => $q->whereHas('classSubject.subject', fn ($q) => $q->where('course_id', $v))),
+                AllowedFilter::callback('class_id',   fn ($q, $v) => $q->whereHas('classSubject', fn ($q) => $q->where('school_class_id', $v))),
+                AllowedFilter::callback('subject_id', fn ($q, $v) => $q->whereHas('classSubject', fn ($q) => $q->where('subject_id', $v))),
+                AllowedFilter::exact('status'),
+                AllowedFilter::callback('date_from',  fn ($q, $v) => $q->where('date', '>=', $v)),
+                AllowedFilter::callback('date_to',    fn ($q, $v) => $q->where('date', '<=', $v)),
+            )
+            ->with(['student', 'classSubject.subject.course', 'classSubject.schoolClass', 'recorder', 'timeSlot']);
+    }
+
+    public function export(Request $request)
+    {
+        $format = $request->input('format', 'csv');
+        abort_unless(in_array($format, ['csv', 'pdf']), 404);
+
+        $records = $this->filteredQuery()->latest('date')->latest('id')->get();
+        $filename = 'attendance-'.now()->format('Y-m-d');
+        $status = fn ($r) => $r->status instanceof \BackedEnum ? $r->status->value : $r->status;
+
+        if ($format === 'pdf') {
+            return Pdf::loadView('exports.attendance', [
+                'records' => $records,
+                'filters' => $request->input('filter', []),
+                'status'  => $status,
+            ])->setPaper('a4', 'landscape')->download($filename.'.pdf');
+        }
+
+        return response()->streamDownload(function () use ($records, $status) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows Khmer text correctly
+            fputcsv($out, ['Date', 'Time Slot', 'Student ID', 'Student', 'Course', 'Class', 'Subject', 'Status', 'Recorded By', 'Remarks']);
+            foreach ($records as $r) {
+                fputcsv($out, [
+                    $r->date?->format('Y-m-d') ?? $r->date,
+                    $r->timeSlot?->name,
+                    $r->student?->id_number,
+                    $r->student?->name,
+                    $r->classSubject?->subject?->course?->name,
+                    $r->classSubject?->schoolClass?->name,
+                    $r->classSubject?->subject?->name,
+                    $status($r),
+                    $r->recorder?->name,
+                    $r->remarks,
+                ]);
+            }
+            fclose($out);
+        }, $filename.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function create()

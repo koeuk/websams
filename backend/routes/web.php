@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Route;
 
 // Auth routes
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [LoginController::class, 'login']);
+Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 // Redirect root to admin dashboard
@@ -43,6 +43,7 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->grou
     Route::delete('/class-subjects/{classSubject}', [ClassSubjectController::class, 'destroy'])->name('class-subjects.destroy');
     Route::post('/class-students', [ClassStudentController::class, 'store'])->name('class-students.store');
     Route::delete('/class-students/{classStudent}', [ClassStudentController::class, 'destroy'])->name('class-students.destroy');
+    Route::get('/attendance/export', [AttendanceController::class, 'export'])->name('attendance.export');
     Route::resource('attendance', AttendanceController::class);
     Route::get('/bulk-attendance/students', [BulkAttendanceController::class, 'loadStudents'])->name('bulk-attendance.students');
     Route::get('/bulk-attendance', [BulkAttendanceController::class, 'create'])->name('bulk-attendance.create');

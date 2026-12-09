@@ -175,5 +175,16 @@
   "Your personal and professional information": "ព័ត៌មានផ្ទាល់ខ្លួន និងវិជ្ជាជីវៈរបស់អ្នក",
   "Your personal and teaching information": "ព័ត៌មានផ្ទាល់ខ្លួន និងការបង្រៀនរបស់អ្នក",
   "minutes": "នាទី",
-  "{n} students enrolled": "សិស្ស {n} នាក់បានចុះឈ្មោះ"
+  "{n} students enrolled": "សិស្ស {n} នាក់បានចុះឈ្មោះ",
+  "Edit Profile": "កែប្រែប្រវត្តិរូប",
+  "Profile Photo": "រូបថតប្រវត្តិរូប",
+  "JPG, PNG or WEBP, max 2 MB": "JPG, PNG ឬ WEBP អតិបរមា 2 MB",
+  "Save Changes": "រក្សាទុកការផ្លាស់ប្តូរ",
+  "Change Password": "ប្តូរពាក្យសម្ងាត់",
+  "Current Password": "ពាក្យសម្ងាត់បច្ចុប្បន្ន",
+  "New Password": "ពាក្យសម្ងាត់ថ្មី",
+  "Confirm New Password": "បញ្ជាក់ពាក្យសម្ងាត់ថ្មី",
+  "Profile updated.": "បានធ្វើបច្ចុប្បន្នភាពប្រវត្តិរូប។",
+  "Password changed. Other devices have been signed out.": "បានប្តូរពាក្យសម្ងាត់។ ឧបករណ៍ផ្សេងទៀតត្រូវបានចាកចេញ។",
+  "Something went wrong.": "មានបញ្ហាកើតឡើង។"
 }

@@ -135,5 +135,17 @@
   "students": "students",
   "teachers": "teachers",
   "—": "—",
-  "••••••••": "••••••••"
+  "••••••••": "••••••••",
+  "Edit Profile": "Edit Profile",
+  "Profile Photo": "Profile Photo",
+  "JPG, PNG or WEBP, max 2 MB": "JPG, PNG or WEBP, max 2 MB",
+  "Saving...": "Saving...",
+  "Save Changes": "Save Changes",
+  "Change Password": "Change Password",
+  "Current Password": "Current Password",
+  "New Password": "New Password",
+  "Confirm New Password": "Confirm New Password",
+  "Profile updated.": "Profile updated.",
+  "Password changed. Other devices have been signed out.": "Password changed. Other devices have been signed out.",
+  "Something went wrong.": "Something went wrong."
 }

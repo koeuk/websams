@@ -175,5 +175,16 @@
   "Your personal and professional information": "您的个人和职业信息",
   "Your personal and teaching information": "您的个人和教学信息",
   "minutes": "分钟",
-  "{n} students enrolled": "已注册 {n} 名学生"
+  "{n} students enrolled": "已注册 {n} 名学生",
+  "Edit Profile": "编辑资料",
+  "Profile Photo": "头像",
+  "JPG, PNG or WEBP, max 2 MB": "JPG、PNG 或 WEBP，最大 2 MB",
+  "Save Changes": "保存更改",
+  "Change Password": "修改密码",
+  "Current Password": "当前密码",
+  "New Password": "新密码",
+  "Confirm New Password": "确认新密码",
+  "Profile updated.": "资料已更新。",
+  "Password changed. Other devices have been signed out.": "密码已修改。其他设备已退出登录。",
+  "Something went wrong.": "出现错误。"
 }

@@ -35,20 +35,49 @@
       </div>
 
       <!-- Navigation -->
-      <nav :aria-label="__('Teacher Portal')" class="sidebar-navigation flex-1 min-h-0 px-3 py-5 space-y-1 overflow-y-auto">
-        <NuxtLink
-          v-for="item in navigation"
-          :key="item.key"
-          :to="item.href"
-          class="sidebar-link"
-          :aria-current="isActive(item) ? 'page' : undefined"
-          @click="sidebarOpen = false"
-        >
-          <span class="sidebar-link__icon" aria-hidden="true">
-            <component :is="item.icon" class="w-[18px] h-[18px]" :stroke-width="1.8" />
-          </span>
-          <span class="min-w-0 flex-1 leading-5">{{ item.name }}</span>
-        </NuxtLink>
+      <nav :aria-label="__('Teacher Portal')" class="sidebar-navigation flex-1 min-h-0 px-3 py-5 overflow-y-auto">
+        <div v-for="(group, gi) in navigation" :key="group.key" :class="gi > 0 ? 'mt-3' : ''">
+          <button
+            v-if="group.label"
+            type="button"
+            class="sidebar-group"
+            :class="{ 'sidebar-group--active': groupHasActive(group) }"
+            :aria-expanded="isGroupOpen(group.key)"
+            :aria-controls="`nav-group-${group.key}`"
+            @click="toggleGroup(group.key)"
+          >
+            <span class="flex items-center gap-2">
+              {{ group.label }}
+              <span v-if="!isGroupOpen(group.key) && groupHasActive(group)" class="w-1.5 h-1.5 rounded-full bg-[#d4a017]" aria-hidden="true" />
+            </span>
+            <ChevronDown
+              class="w-3.5 h-3.5 transition-transform duration-200"
+              :class="isGroupOpen(group.key) ? '' : '-rotate-90'"
+              aria-hidden="true"
+            />
+          </button>
+          <div
+            :id="`nav-group-${group.key}`"
+            class="grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none"
+            :class="!group.label || isGroupOpen(group.key) ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+          >
+            <div class="overflow-hidden space-y-1" :inert="group.label && !isGroupOpen(group.key) ? true : undefined">
+              <NuxtLink
+                v-for="item in group.items"
+                :key="item.key"
+                :to="item.href"
+                class="sidebar-link"
+                :aria-current="isActive(item) ? 'page' : undefined"
+                @click="sidebarOpen = false"
+              >
+                <span class="sidebar-link__icon" aria-hidden="true">
+                  <component :is="item.icon" class="w-[18px] h-[18px]" :stroke-width="1.8" />
+                </span>
+                <span class="min-w-0 flex-1 leading-5">{{ item.name }}</span>
+              </NuxtLink>
+            </div>
+          </div>
+        </div>
       </nav>
 
       <!-- User section -->
@@ -146,8 +175,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
-import { Bell, ClipboardCheck, ClipboardList, GraduationCap, History, LayoutDashboard, LogOut, Megaphone, QrCode, UserRound, X } from 'lucide-vue-next'
+import { computed, ref, onMounted, watch } from 'vue'
+import { Bell, ChevronDown, ClipboardCheck, ClipboardList, GraduationCap, History, LayoutDashboard, LogOut, Megaphone, QrCode, UserRound, X } from 'lucide-vue-next'
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
 
 const { user, logout } = useAuth()
@@ -163,16 +192,49 @@ const photoUrl = computed(() =>
   user.value?.profile_photo ? `${storageBase}/${user.value.profile_photo}` : null,
 )
 
-const navigation = computed(() => [
-  { key: 'dashboard',      name: __('Dashboard'),      href: '/',                icon: LayoutDashboard, exact: true },
-  { key: 'classes',        name: __('My Classes'),     href: '/classes',         icon: GraduationCap },
-  { key: 'markAttendance', name: __('Mark Attendance'),href: '/attendance/mark', icon: ClipboardCheck },
-  { key: 'history',        name: __('History'),        href: '/attendance',      icon: History,   exact: true },
-  { key: 'qrSession',      name: __('QR Attendance'),  href: '/qr',              icon: QrCode },
-  { key: 'excuses',        name: __('Excuse Requests'),href: '/excuses',         icon: ClipboardList },
-  { key: 'announcements',  name: __('Announcements'),  href: '/announcements',   icon: Megaphone },
-  { key: 'notifications',  name: __('Notifications'),  href: '/notifications',   icon: Bell },
-  { key: 'profile',        name: __('Profile'),        href: '/profile',         icon: UserRound },
+type NavItem = { key: string; name: string; href: string; icon: any; exact?: boolean }
+type NavGroup = { key: string; label: string | null; items: NavItem[] }
+
+const navigation = computed<NavGroup[]>(() => [
+  {
+    key: 'main',
+    label: null,
+    items: [
+      { key: 'dashboard', name: __('Dashboard'), href: '/', icon: LayoutDashboard, exact: true },
+    ],
+  },
+  {
+    key: 'teaching',
+    label: __('Teaching'),
+    items: [
+      { key: 'classes', name: __('My Classes'),      href: '/classes',  icon: GraduationCap },
+      { key: 'excuses', name: __('Excuse Requests'), href: '/excuses',  icon: ClipboardList },
+    ],
+  },
+  {
+    key: 'attendance',
+    label: __('Attendance'),
+    items: [
+      { key: 'markAttendance', name: __('Mark Attendance'), href: '/attendance/mark', icon: ClipboardCheck },
+      { key: 'qrSession',      name: __('QR Attendance'),   href: '/qr',              icon: QrCode },
+      { key: 'history',        name: __('History'),         href: '/attendance',      icon: History, exact: true },
+    ],
+  },
+  {
+    key: 'communication',
+    label: __('Communication'),
+    items: [
+      { key: 'announcements', name: __('Announcements'), href: '/announcements', icon: Megaphone },
+      { key: 'notifications', name: __('Notifications'), href: '/notifications', icon: Bell },
+    ],
+  },
+  {
+    key: 'account',
+    label: __('Account'),
+    items: [
+      { key: 'profile', name: __('Profile'), href: '/profile', icon: UserRound },
+    ],
+  },
 ])
 
 const currentLocaleName = computed(() => {
@@ -186,6 +248,28 @@ const isActive = (item: { href: string; exact?: boolean }) =>
 
 const sidebarOpen = ref(false)
 
+// Group collapse state — persisted in localStorage; the active page's group always opens
+const GROUPS_KEY = 'teacher_sidebar_groups'
+const groupState = ref<Record<string, boolean>>({})
+const isGroupOpen = (key: string) => groupState.value[key] !== false
+const groupHasActive = (group: NavGroup) => group.items.some(isActive)
+const saveGroups = () => {
+  if (import.meta.client) localStorage.setItem(GROUPS_KEY, JSON.stringify(groupState.value))
+}
+const toggleGroup = (key: string) => {
+  groupState.value = { ...groupState.value, [key]: !isGroupOpen(key) }
+  saveGroups()
+}
+const openActiveGroup = () => {
+  const active = navigation.value.find(groupHasActive)
+  if (active && !isGroupOpen(active.key)) toggleGroup(active.key)
+}
+onMounted(() => {
+  try { groupState.value = JSON.parse(localStorage.getItem(GROUPS_KEY) || '{}') } catch { groupState.value = {} }
+  openActiveGroup()
+})
+watch(() => route.path, openActiveGroup)
+
 const handleLogout = async () => {
   await logout()
   navigateTo('/auth/login')
@@ -196,6 +280,29 @@ const handleLogout = async () => {
 .sidebar-navigation {
   scrollbar-width: thin;
   scrollbar-color: #52698d #162d56;
+}
+
+.sidebar-group {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  color: #8ea3c4;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.sidebar-group:hover { color: #ffffff; }
+.sidebar-group--active { color: #f0c75e; }
+.sidebar-group:focus-visible {
+  outline: 2px solid #f0c75e;
+  outline-offset: 2px;
 }
 
 .sidebar-link {

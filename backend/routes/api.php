@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Teacher\AttendanceController as TeacherAttendanceController;
 use App\Http\Controllers\Api\Teacher\ClassController as TeacherClassController;
@@ -19,7 +20,7 @@ use App\Models\TimeSlot;
 use Illuminate\Support\Facades\Route;
 
 // Public
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
 // Branding (logo + favicon) for teacher/student portals — paths relative to the API host
 Route::get('/branding', function () {
@@ -74,6 +75,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('teacher')->middleware('role:teacher')->group(function () {
         Route::get('/dashboard', [TeacherDashboardController::class, 'index']);
         Route::get('/profile', [TeacherProfileController::class, 'show']);
+        Route::post('/profile', [AccountController::class, 'updateProfile']);
+        Route::put('/password', [AccountController::class, 'updatePassword']);
         Route::get('/classes', [TeacherClassController::class, 'index']);
         Route::get('/classes/{classSubject}/students', [TeacherClassController::class, 'students']);
         Route::get('/time-slots', fn () => response()->json(TimeSlot::all()));
@@ -97,6 +100,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/dashboard', [StudentDashboardController::class, 'index']);
         Route::get('/attendance', [StudentAttendanceController::class, 'index']);
         Route::get('/profile', [StudentProfileController::class, 'show']);
+        Route::post('/profile', [AccountController::class, 'updateProfile']);
+        Route::put('/password', [AccountController::class, 'updatePassword']);
         Route::get('/notifications', fn (\Illuminate\Http\Request $r) => response()->json(
             \App\Models\Notification::where('user_id', $r->user()->id)->latest()->paginate(20)
         ));
@@ -108,6 +113,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/excuse-requests', [StudentExcuseController::class, 'index']);
         Route::post('/excuse-requests', [StudentExcuseController::class, 'store']);
         Route::get('/announcements', [StudentAnnouncementController::class, 'index']);
-        Route::post('/attend', [QrAttendController::class, 'attend']);
+        Route::post('/attend', [QrAttendController::class, 'attend'])->middleware('throttle:10,1');
     });
 });

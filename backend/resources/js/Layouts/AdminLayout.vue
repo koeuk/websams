@@ -20,39 +20,66 @@
             </div>
 
             <!-- Navigation -->
-            <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-                <Link
-                    v-for="item in navigation"
-                    :key="item.name"
-                    :href="item.href"
-                    :title="sidebarOpen ? null : item.name"
-                    class="group flex items-center gap-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-200"
-                    :class="[
-                        sidebarOpen ? 'px-3' : 'px-0 justify-center',
-                        isActive(item.href)
-                            ? 'bg-white/[0.1] text-white nav-active-glow'
-                            : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-200',
-                    ]"
-                >
-                    <!-- Icons -->
-                    <div class="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
-                         :class="isActive(item.href) ? 'bg-beltei-gold/20 text-beltei-gold' : 'bg-white/[0.04] text-slate-500 group-hover:text-slate-300'">
-                        <svg v-if="item.icon === 'dashboard'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                        <svg v-else-if="item.icon === 'users'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-                        <svg v-else-if="item.icon === 'courses'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
-                        <svg v-else-if="item.icon === 'subjects'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
-                        <svg v-else-if="item.icon === 'classes'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                        <svg v-else-if="item.icon === 'semesters'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                        <svg v-else-if="item.icon === 'attendance'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-                        <svg v-else-if="item.icon === 'timeslots'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        <svg v-else-if="item.icon === 'schedules'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="22"/></svg>
-                        <svg v-else-if="item.icon === 'tracking'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                        <svg v-else-if="item.icon === 'reports'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                        <svg v-else-if="item.icon === 'notifications'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
-                        <svg v-else-if="item.icon === 'settings'" class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            <nav class="flex-1 px-3 py-4 overflow-y-auto sidebar-scroll">
+                <div v-for="(group, gi) in navigation" :key="group.key" :class="gi > 0 ? 'mt-3' : ''">
+                    <!-- Group header (expanded sidebar) -->
+                    <button
+                        v-if="group.label && sidebarOpen"
+                        type="button"
+                        @click="toggleGroup(group.key)"
+                        class="w-full flex items-center justify-between px-3 py-1.5 mb-1 rounded-lg text-[10.5px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer"
+                        :class="groupHasActive(group) ? 'text-beltei-gold/90' : 'text-slate-500 hover:text-slate-300'"
+                        :aria-expanded="isGroupOpen(group.key)"
+                    >
+                        <span class="flex items-center gap-2">
+                            {{ group.label }}
+                            <span
+                                v-if="!isGroupOpen(group.key) && groupHasActive(group)"
+                                class="w-1.5 h-1.5 rounded-full bg-beltei-gold"
+                            ></span>
+                        </span>
+                        <svg
+                            class="w-3.5 h-3.5 transition-transform duration-200"
+                            :class="isGroupOpen(group.key) ? 'rotate-0' : '-rotate-90'"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"
+                        ><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <!-- Divider (icon-only sidebar) -->
+                    <div v-else-if="group.label" class="mx-3 my-2 border-t border-white/[0.06]"></div>
+
+                    <div
+                        class="grid transition-[grid-template-rows] duration-200 ease-out"
+                        :class="!sidebarOpen || !group.label || isGroupOpen(group.key) ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+                    >
+                        <div class="overflow-hidden space-y-0.5">
+                            <Link
+                                v-for="item in group.items"
+                                :key="item.href"
+                                :href="item.href"
+                                :title="sidebarOpen ? null : item.name"
+                                class="group relative flex items-center gap-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-200"
+                                :class="[
+                                    sidebarOpen ? 'px-3' : 'px-0 justify-center',
+                                    isActive(item.href)
+                                        ? 'bg-white/[0.1] text-white nav-active-glow'
+                                        : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-200',
+                                ]"
+                            >
+                                <span
+                                    v-if="isActive(item.href)"
+                                    class="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-beltei-gold"
+                                ></span>
+                                <div
+                                    class="w-8 h-8 rounded-lg flex items-center justify-center transition-colors shrink-0"
+                                    :class="isActive(item.href) ? 'bg-beltei-gold/20 text-beltei-gold' : 'bg-white/[0.04] text-slate-500 group-hover:text-slate-300'"
+                                >
+                                    <svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" v-html="icons[item.icon]"></svg>
+                                </div>
+                                <span v-show="sidebarOpen" class="whitespace-nowrap">{{ item.name }}</span>
+                            </Link>
+                        </div>
                     </div>
-                    <span v-show="sidebarOpen" class="whitespace-nowrap">{{ item.name }}</span>
-                </Link>
+                </div>
             </nav>
 
             <!-- User section at bottom -->
@@ -241,26 +268,91 @@ const toggleSidebar = () => {
     }
 };
 
+const icons = {
+    dashboard: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    users: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>',
+    courses: '<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>',
+    subjects: '<path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>',
+    classes: '<path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    semesters: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    attendance: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>',
+    timeslots: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    schedules: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="22"/>',
+    tracking: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+    reports: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    notifications: '<path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>',
+};
+
 const navigation = computed(() => [
-    { name: __('Dashboard'),         href: '/admin/dashboard',        icon: 'dashboard' },
-    { name: __('Users'),             href: '/admin/users',            icon: 'users' },
-    { name: __('Courses'),           href: '/admin/courses',          icon: 'courses' },
-    { name: __('Subjects'),          href: '/admin/subjects',         icon: 'subjects' },
-    { name: __('Classes'),           href: '/admin/classes',          icon: 'classes' },
-    { name: __('Semesters'),         href: '/admin/semesters',        icon: 'semesters' },
-    { name: __('Attendance'),        href: '/admin/attendance',       icon: 'attendance' },
-    { name: __('Time Slots'),        href: '/admin/time-slots',       icon: 'timeslots' },
-    { name: __('Schedules'),         href: '/admin/schedules',        icon: 'schedules' },
-    { name: __('Student Tracking'), href: '/admin/student-tracking', icon: 'tracking' },
-    { name: __('Reports'),           href: '/admin/reports',          icon: 'reports' },
-    { name: __('Notifications'),     href: '/admin/notifications',    icon: 'notifications' },
+    {
+        key: 'main',
+        label: null,
+        items: [
+            { name: __('Dashboard'), href: '/admin/dashboard', icon: 'dashboard' },
+        ],
+    },
+    {
+        key: 'academic',
+        label: __('Academic'),
+        items: [
+            { name: __('Courses'),   href: '/admin/courses',   icon: 'courses' },
+            { name: __('Subjects'),  href: '/admin/subjects',  icon: 'subjects' },
+            { name: __('Classes'),   href: '/admin/classes',   icon: 'classes' },
+            { name: __('Semesters'), href: '/admin/semesters', icon: 'semesters' },
+        ],
+    },
+    {
+        key: 'scheduling',
+        label: __('Scheduling'),
+        items: [
+            { name: __('Time Slots'), href: '/admin/time-slots', icon: 'timeslots' },
+            { name: __('Schedules'),  href: '/admin/schedules',  icon: 'schedules' },
+        ],
+    },
+    {
+        key: 'attendance',
+        label: __('Attendance'),
+        items: [
+            { name: __('Attendance'),       href: '/admin/attendance',       icon: 'attendance' },
+            { name: __('Student Tracking'), href: '/admin/student-tracking', icon: 'tracking' },
+            { name: __('Reports'),          href: '/admin/reports',          icon: 'reports' },
+        ],
+    },
+    {
+        key: 'system',
+        label: __('System'),
+        items: [
+            { name: __('Users'),         href: '/admin/users',         icon: 'users' },
+            { name: __('Notifications'), href: '/admin/notifications', icon: 'notifications' },
+        ],
+    },
 ]);
 
-const isActive = (href) => {
+// Group collapse state — persisted; group containing the active page is always opened on load
+const GROUPS_KEY = 'admin_sidebar_groups';
+const groupState = ref(
+    typeof window !== 'undefined' ? JSON.parse(localStorage.getItem(GROUPS_KEY) || '{}') : {}
+);
+const isGroupOpen = (key) => groupState.value[key] !== false;
+const toggleGroup = (key) => {
+    groupState.value = { ...groupState.value, [key]: !isGroupOpen(key) };
+    if (typeof window !== 'undefined') localStorage.setItem(GROUPS_KEY, JSON.stringify(groupState.value));
+};
+const groupHasActive = (group) => group.items.some((i) => isActive(i.href));
+watch(
+    () => page.url,
+    () => {
+        const active = navigation.value.find(groupHasActive);
+        if (active && !isGroupOpen(active.key)) toggleGroup(active.key);
+    },
+    { immediate: true },
+)
+
+function isActive(href) {
     const currentPath = page.url.split('?')[0];
     const hrefPath = href.split('?')[0];
     return currentPath.startsWith(hrefPath);
-};
+}
 
 const vClickOutside = {
     beforeMount(el, binding) {

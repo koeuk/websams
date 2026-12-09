@@ -8,6 +8,18 @@
                 </div>
                 <div class="flex items-center gap-3">
                     <Button variant="outline" as-child>
+                        <a :href="exportUrl('csv')" class="flex items-center gap-2">
+                            <Download class="w-4 h-4" />
+                            {{ __('Export CSV') }}
+                        </a>
+                    </Button>
+                    <Button variant="outline" as-child>
+                        <a :href="exportUrl('pdf')" class="flex items-center gap-2">
+                            <FileText class="w-4 h-4" />
+                            {{ __('Export PDF') }}
+                        </a>
+                    </Button>
+                    <Button variant="outline" as-child>
                         <Link href="/admin/bulk-attendance" class="flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                             {{ __('Bulk Mark') }}
@@ -171,7 +183,7 @@ import { Badge } from '@/Components/ui/badge';
 import { Card, CardContent } from '@/Components/ui/card';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/Components/ui/table';
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from '@/Components/ui/empty';
-import { ClipboardList } from 'lucide-vue-next';
+import { ClipboardList, Download, FileText } from 'lucide-vue-next';
 import { __ } from '@/Composables/useTranslate';
 
 const props = defineProps({
@@ -210,6 +222,17 @@ const applyFilters = (resetSubject = false) => {
             date_to: dateTo.value || undefined,
         },
     }, { preserveState: true });
+};
+
+// Export uses the filters currently selected on the page
+const exportUrl = (format) => {
+    const params = new URLSearchParams({ format });
+    const current = {
+        course_id: courseFilter.value, class_id: classFilter.value, subject_id: subjectFilter.value,
+        status: statusFilter.value, date_from: dateFrom.value, date_to: dateTo.value,
+    };
+    Object.entries(current).forEach(([k, v]) => { if (v) params.append(`filter[${k}]`, v); });
+    return `/admin/attendance/export?${params}`;
 };
 
 const clearFilters = () => {

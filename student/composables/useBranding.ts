@@ -4,7 +4,7 @@ export const useBranding = () => {
   const config = useRuntimeConfig()
   const apiBase = (config.public.apiBase as string) || ''
   const origin = apiBase.replace(/\/api\/?$/, '')
-  const resolve = (p: string) => (p.startsWith('http') ? p : origin + p)
+  const resolve = (path: string) => (path.startsWith('http') ? path : origin + path)
 
   const logoUrl = useState<string>('branding_logo', () => '/logo1.png')
   const faviconUrl = useState<string>('branding_favicon', () => '/logo1.png')

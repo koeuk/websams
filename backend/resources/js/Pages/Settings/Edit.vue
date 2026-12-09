@@ -12,19 +12,19 @@
                     <Card class="overflow-hidden">
                         <nav class="p-2">
                             <button
-                                v-for="s in sections"
-                                :key="s.key"
+                                v-for="section in sections"
+                                :key="section.key"
                                 type="button"
-                                @click="setSection(s.key)"
+                                @click="setSection(section.key)"
                                 :class="[
                                     'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors text-left',
-                                    active === s.key
+                                    active === section.key
                                         ? 'bg-slate-900 text-white'
                                         : 'text-slate-600 hover:bg-slate-50',
                                 ]"
                             >
-                                <component :is="s.icon" class="w-4 h-4 shrink-0" />
-                                {{ __(s.label) }}
+                                <component :is="section.icon" class="w-4 h-4 shrink-0" />
+                                {{ __(section.label) }}
                             </button>
                         </nav>
                     </Card>
@@ -153,7 +153,7 @@
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem
-                                                v-for="lang in allLanguages.filter((l) => form.enabled_languages.includes(l.code))"
+                                                v-for="lang in allLanguages.filter((language) => form.enabled_languages.includes(language.code))"
                                                 :key="lang.code"
                                                 :value="lang.code"
                                             >{{ lang.name }}</SelectItem>
@@ -204,7 +204,7 @@
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem
-                                                v-for="lang in allLanguages.filter((l) => form.teacher_enabled_languages.includes(l.code))"
+                                                v-for="lang in allLanguages.filter((language) => form.teacher_enabled_languages.includes(language.code))"
                                                 :key="`teacher-default-${lang.code}`"
                                                 :value="lang.code"
                                             >{{ lang.name }}</SelectItem>
@@ -255,7 +255,7 @@
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem
-                                                v-for="lang in allLanguages.filter((l) => form.student_enabled_languages.includes(l.code))"
+                                                v-for="lang in allLanguages.filter((language) => form.student_enabled_languages.includes(language.code))"
                                                 :key="`student-default-${lang.code}`"
                                                 :value="lang.code"
                                             >{{ lang.name }}</SelectItem>
@@ -280,7 +280,7 @@
                                             <SelectValue :placeholder="__('Select date format')" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem v-for="d in dateFormats" :key="d.value" :value="d.value">{{ d.label }}</SelectItem>
+                                            <SelectItem v-for="dateFormat in dateFormats" :key="dateFormat.value" :value="dateFormat.value">{{ dateFormat.label }}</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -385,7 +385,7 @@ const sections = [
     { key: 'profile',      label: 'Profile',      icon: UserRound },
 ]
 
-const validSections = sections.map((s) => s.key)
+const validSections = sections.map((section) => section.key)
 const initialSection = () => {
     const q = new URLSearchParams(usePage().url.split('?')[1] || '')
     const s = q.get('section')
@@ -404,7 +404,7 @@ const setSection = (key) => {
 }
 
 const emptyTranslations = () => ({ en: '', km: '', zh: '' })
-const readTranslations = (v) => v && typeof v === 'object' ? { ...emptyTranslations(), ...v } : emptyTranslations()
+const readTranslations = (value) => value && typeof value === 'object' ? { ...emptyTranslations(), ...v } : emptyTranslations()
 
 const form = useForm({
     _method: 'PUT',
@@ -433,8 +433,8 @@ const form = useForm({
 const logoPreview = ref(props.settings.university_logo ? `/storage/${props.settings.university_logo}` : null)
 const faviconPreview = ref(props.settings.favicon ? `/storage/${props.settings.favicon}` : null)
 
-const handleLogo = (e) => {
-    const file = e.target.files[0]
+const handleLogo = (event) => {
+    const file = event.target.files[0]
     form.university_logo = file
     if (file) {
         const r = new FileReader()
@@ -443,8 +443,8 @@ const handleLogo = (e) => {
     }
 }
 
-const handleFavicon = (e) => {
-    const file = e.target.files[0]
+const handleFavicon = (event) => {
+    const file = event.target.files[0]
     form.favicon = file
     if (file) {
         const r = new FileReader()
@@ -462,7 +462,7 @@ const allLanguages = [
 const toggleLanguage = (code) => {
     if (code === 'en') return
     const list = form.enabled_languages.includes(code)
-        ? form.enabled_languages.filter((c) => c !== code)
+        ? form.enabled_languages.filter((languageCode) => languageCode !== code)
         : [...form.enabled_languages, code]
     form.enabled_languages = list
     if (!list.includes(form.default_language)) {
@@ -475,7 +475,7 @@ const togglePortalLanguage = (portal, code) => {
     const enabledKey = `${portal}_enabled_languages`
     const defaultKey = `${portal}_default_language`
     const current = form[enabledKey] ?? []
-    const list = current.includes(code) ? current.filter((c) => c !== code) : [...current, code]
+    const list = current.includes(code) ? current.filter((languageCode) => languageCode !== code) : [...current, code]
     form[enabledKey] = list
     if (!list.includes(form[defaultKey])) {
         form[defaultKey] = list[0] ?? 'en'

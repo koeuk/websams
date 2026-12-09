@@ -151,7 +151,7 @@ const props = defineProps({ user: Object });
 
 const showEdit = ref(false);
 
-const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '-';
+const formatDate = (date) => date ? new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '-';
 
 const statusBadgeVariant = (status) => {
     if (status === 'active') return 'default';

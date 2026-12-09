@@ -1,5 +1,5 @@
 <template>
-    <Dialog :open="show" @update:open="(v) => !v && emit('cancel')">
+    <Dialog :open="show" @update:open="(isOpen) => !isOpen && emit('cancel')">
         <DialogContent class="max-w-md min-h-[300px] p-8 flex flex-col" @pointer-down-outside.prevent @interact-outside.prevent>
             <DialogHeader>
                 <div class="flex items-start gap-4">

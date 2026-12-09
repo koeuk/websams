@@ -113,6 +113,7 @@ Route::middleware('auth:sanctum')->group(function () {
         });
         Route::get('/excuse-requests', [StudentExcuseController::class, 'index']);
         Route::post('/excuse-requests', [StudentExcuseController::class, 'store']);
+        Route::get('/class-subjects', [StudentExcuseController::class, 'classSubjects']);
         Route::get('/announcements', [StudentAnnouncementController::class, 'index']);
         Route::post('/attend', [QrAttendController::class, 'attend'])->middleware('throttle:10,1');
     });

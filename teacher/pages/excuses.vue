@@ -32,17 +32,24 @@
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow v-for="r in requests" :key="r.id">
-            <TableCell class="font-semibold text-slate-900">{{ r.student?.name }}</TableCell>
-            <TableCell class="text-slate-500">{{ formatDate(r.attendance?.date) }}</TableCell>
-            <TableCell>
-              <span class="font-medium text-slate-700">{{ r.attendance?.class_subject?.school_class?.name }}</span>
-              <span class="text-slate-400"> · {{ r.attendance?.class_subject?.subject?.name }}</span>
+          <TableRow v-for="request in requests" :key="request.id">
+            <TableCell class="font-semibold text-slate-900">{{ request.student?.name }}</TableCell>
+            <TableCell class="text-slate-500 whitespace-nowrap">
+              {{ formatRange(request.date_from ?? request.attendance?.date, request.date_to) }}
+              <span v-if="!request.attendance_id" class="block text-[11px] text-sky-600">{{ __('In advance') }}</span>
             </TableCell>
-            <TableCell class="max-w-[180px] truncate text-slate-500">{{ r.reason }}</TableCell>
-            <TableCell><span class="badge" :class="statusConfig[r.status]">{{ __(statusLabel(r.status)) }}</span></TableCell>
+            <TableCell>
+              <span class="font-medium text-slate-700">{{ classSubjectOf(request)?.school_class?.name }}</span>
+              <span class="text-slate-400"> · {{ classSubjectOf(request)?.subject?.name }}</span>
+            </TableCell>
+            <TableCell class="max-w-[200px] text-slate-500">
+              <span class="badge bg-slate-100 text-slate-600 mr-1">{{ typeLabel(request.type) }}</span>
+              <span class="truncate">{{ request.reason }}</span>
+              <a v-if="request.attachment_url" :href="request.attachment_url" target="_blank" rel="noopener" class="block text-[12px] text-blue-600 hover:underline">📎 {{ __('Attachment') }}</a>
+            </TableCell>
+            <TableCell><span class="badge" :class="statusConfig[request.status]">{{ __(statusLabel(request.status)) }}</span></TableCell>
             <TableCell class="text-right">
-              <RowActions v-if="r.status === 'pending'" :items="rowActions(r)" />
+              <RowActions v-if="request.status === 'pending'" :items="rowActions(request)" />
               <span v-else class="text-slate-400 text-[12px]">—</span>
             </TableCell>
           </TableRow>
@@ -64,13 +71,22 @@
     </div>
 
     <!-- Review dialog -->
-    <Dialog :open="!!reviewing" @update:open="(v) => !v && (reviewing = null)">
+    <Dialog :open="!!reviewing" @update:open="(isOpen) => !isOpen && (reviewing = null)">
       <DialogContent class="max-w-md">
         <DialogHeader>
           <DialogTitle>{{ __('Review') }}</DialogTitle>
-          <DialogDescription>{{ reviewing?.student?.name }} — {{ formatDate(reviewing?.attendance?.date) }}</DialogDescription>
+          <DialogDescription>
+            {{ reviewing?.student?.name }} — {{ formatRange(reviewing?.date_from ?? reviewing?.attendance?.date, reviewing?.date_to) }}
+            · {{ typeLabel(reviewing?.type) }}
+          </DialogDescription>
         </DialogHeader>
-        <div class="bg-slate-50 rounded-xl p-4 text-[13px] text-slate-700">{{ reviewing?.reason }}</div>
+        <div class="bg-slate-50 rounded-xl p-4 text-[13px] text-slate-700">
+          {{ reviewing?.reason }}
+          <a v-if="reviewing?.attachment_url" :href="reviewing.attachment_url" target="_blank" rel="noopener" class="block mt-2 text-blue-600 hover:underline">📎 {{ __('Open attachment') }}</a>
+        </div>
+        <p v-if="reviewing && !reviewing.attendance_id" class="text-[12px] text-slate-500">
+          {{ __('Approving marks any absence in this date range as excused, including ones you record later.') }}
+        </p>
         <div class="space-y-1.5">
           <Label class="text-[12px] font-semibold text-slate-500 uppercase tracking-wider">{{ __('Note') }}</Label>
           <RichTextEditor v-model="reviewNote" :placeholder="__('Add a note...')" />
@@ -104,7 +120,7 @@ onMounted(async () => { await load() })
 
 const page = ref(1)
 const search = useDebouncedSearch(() => { page.value = 1; load(false) })
-const goToPage = (p: number) => { page.value = p; load(false) }
+const goToPage = (pageNumber: number) => { page.value = pageNumber; load(false) }
 
 // spinner only for the first load and tab changes, not while typing or paging
 const load = async (spinner = true) => {
@@ -118,18 +134,18 @@ const load = async (spinner = true) => {
 const requests = computed(() => data.value?.data ?? [])
 
 
-const openReview = (r: any) => { reviewing.value = r; reviewNote.value = '' }
+const openReview = (request: any) => { reviewing.value = request; reviewNote.value = '' }
 
-const quickReview = (r: any, status: 'approved' | 'rejected') => {
-  reviewing.value = r
+const quickReview = (request: any, status: 'approved' | 'rejected') => {
+  reviewing.value = request
   reviewNote.value = ''
   submitReview(status)
 }
 
-const rowActions = (r: any) => [
-  { label: __('Review'),  icon: Eye,   onSelect: () => openReview(r) },
-  { label: __('Approve'), icon: Check, iconClass: 'text-emerald-500', disabled: submitting.value, onSelect: () => quickReview(r, 'approved') },
-  { label: __('Reject'),  icon: X,     danger: true, disabled: submitting.value, onSelect: () => quickReview(r, 'rejected') },
+const rowActions = (request: any) => [
+  { label: __('Review'),  icon: Eye,   onSelect: () => openReview(request) },
+  { label: __('Approve'), icon: Check, iconClass: 'text-emerald-500', disabled: submitting.value, onSelect: () => quickReview(request, 'approved') },
+  { label: __('Reject'),  icon: X,     danger: true, disabled: submitting.value, onSelect: () => quickReview(request, 'rejected') },
 ]
 
 const submitReview = async (status: 'approved' | 'rejected') => {
@@ -158,9 +174,14 @@ const tabs = [
   { value: 'rejected', label: 'Rejected' },
 ]
 
-const statusLabel = (s: string) => ({ pending: 'Pending', approved: 'Approved', rejected: 'Rejected' } as Record<string, string>)[s] ?? s
+const statusLabel = (status: string) => ({ pending: 'Pending', approved: 'Approved', rejected: 'Rejected' } as Record<string, string>)[status] ?? status
 
 const { locale } = useI18n()
 const dateLocale = computed(() => ({ en: 'en-US', km: 'km-KH', zh: 'zh-CN' } as Record<string, string>)[locale.value] ?? 'en-US')
-const formatDate = (d: string) => d ? new Date(d).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric' }) : '-'
+const formatDate = (date: string) => date ? new Date(date).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric' }) : '-'
+const formatRange = (from: string, to?: string) =>
+  !to || from?.slice(0, 10) === to?.slice(0, 10) ? formatDate(from) : `${formatDate(from)} – ${formatDate(to)}`
+const classSubjectOf = (request: any) => request.class_subject ?? request.attendance?.class_subject
+const typeLabel = (type?: string) =>
+  ({ sick: __('Sick'), family: __('Family'), official: __('Official'), other: __('Other') } as Record<string, string>)[type ?? 'other'] ?? __('Other')
 </script>

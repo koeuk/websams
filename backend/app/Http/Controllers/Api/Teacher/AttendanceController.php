@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Teacher;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\ExcuseRequest;
 use App\Models\ClassSubject;
 use App\Models\Notification as AppNotification;
 use Illuminate\Http\Request;
@@ -37,6 +38,12 @@ class AttendanceController extends Controller
             $written = [];
             $locked = 0;
             foreach ($validated['attendances'] as $record) {
+                // An approved excuse for this day turns "absent" into "excused"
+                if ($record['status'] === 'absent'
+                    && ExcuseRequest::covers($record['student_id'], $validated['class_subject_id'], $validated['date'])) {
+                    $record['status'] = 'excused';
+                }
+
                 $key = [
                     'class_subject_id' => $validated['class_subject_id'],
                     'student_id'       => $record['student_id'],

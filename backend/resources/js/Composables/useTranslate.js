@@ -30,7 +30,7 @@ const syncFromPageProps = () => {
         watchEffect(() => {
             const list = page?.props?.enabled_languages
             if (Array.isArray(list) && list.length) {
-                enabledCodes.value = list.filter((c) => messages[c])
+                enabledCodes.value = list.filter((code) => messages[code])
                 if (!enabledCodes.value.includes(locale.value)) {
                     setLocale(enabledCodes.value[0] ?? 'en')
                 }
@@ -44,7 +44,7 @@ const syncFromPageProps = () => {
 let synced = false
 const ensureSynced = () => { if (!synced) { synced = true; syncFromPageProps() } }
 
-const enabledLocales = computed(() => ALL_LOCALES.filter((l) => enabledCodes.value.includes(l.code)))
+const enabledLocales = computed(() => ALL_LOCALES.filter((localeOption) => enabledCodes.value.includes(localeOption.code)))
 
 export const useI18n = () => {
     ensureSynced()

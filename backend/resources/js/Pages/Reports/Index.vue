@@ -20,16 +20,16 @@
                         <div class="flex flex-wrap items-center gap-2.5">
                             <span class="text-[13px] font-medium text-slate-500 mr-1">{{ __('Quick range') }}</span>
                             <button
-                                v-for="p in presets"
-                                :key="p.key"
+                                v-for="preset in presets"
+                                :key="preset.key"
                                 type="button"
-                                @click="applyPreset(p.key)"
+                                @click="applyPreset(preset.key)"
                                 class="px-4 py-2 rounded-full text-[13px] font-medium transition-all duration-200 cursor-pointer"
-                                :class="activePreset === p.key
+                                :class="activePreset === preset.key
                                     ? 'bg-gradient-to-r from-beltei to-beltei-dark text-white shadow-md shadow-beltei/25'
                                     : 'surface-button text-slate-600 hover:text-slate-900'"
                             >
-                                {{ p.label }}
+                                {{ preset.label }}
                             </button>
                         </div>
 
@@ -107,7 +107,7 @@
                     <span v-if="semester" class="inline-flex items-center gap-1.5 rounded-full bg-beltei-gold/12 ring-1 ring-beltei-gold/25 px-3 py-1 text-[12px] font-medium text-beltei-gold-dark">
                         {{ semester.name }} ({{ semester.academic_year }})
                     </span>
-                    <span v-for="c in scopeChips" :key="c" class="inline-flex items-center rounded-full bg-white ring-1 ring-slate-200 px-3 py-1 text-[12px] font-medium text-slate-600">{{ c }}</span>
+                    <span v-for="scopeChip in scopeChips" :key="scopeChip" class="inline-flex items-center rounded-full bg-white ring-1 ring-slate-200 px-3 py-1 text-[12px] font-medium text-slate-600">{{ scopeChip }}</span>
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-white ring-1 ring-slate-200 px-3 py-1 text-[12px] font-medium text-slate-600">
                         <svg class="w-3.5 h-3.5 text-beltei-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                         {{ formatDate(filters?.date_from) }} → {{ formatDate(filters?.date_to) }}
@@ -168,12 +168,12 @@
                                     <Doughnut :data="compositionData" :options="compositionOptions" :plugins="[centerTextPlugin]" />
                                 </div>
                                 <div class="mt-5 space-y-2.5">
-                                    <div v-for="c in composition" :key="c.label" class="flex items-center justify-between">
+                                    <div v-for="segment in composition" :key="segment.label" class="flex items-center justify-between">
                                         <div class="flex items-center gap-2.5">
-                                            <span class="w-2.5 h-2.5 rounded-full ring-2 ring-white/70" :style="{ background: c.color }"></span>
-                                            <span class="text-[13px] text-slate-600">{{ c.label }}</span>
+                                            <span class="w-2.5 h-2.5 rounded-full ring-2 ring-white/70" :style="{ background: segment.color }"></span>
+                                            <span class="text-[13px] text-slate-600">{{ segment.label }}</span>
                                         </div>
-                                        <div class="text-[13px]"><span class="font-semibold text-slate-900">{{ c.value }}</span> <span class="text-slate-400">({{ c.pct }}%)</span></div>
+                                        <div class="text-[13px]"><span class="font-semibold text-slate-900">{{ segment.value }}</span> <span class="text-slate-400">({{ segment.pct }}%)</span></div>
                                     </div>
                                 </div>
                             </CardContent>
@@ -250,17 +250,17 @@
                             </h3>
                             <p class="text-[13px] text-slate-500 mt-1.5 leading-relaxed">{{ __('A complete attendance breakdown for the period and filters you choose.') }}</p>
                             <div class="mt-4 grid grid-cols-2 gap-y-2.5 gap-x-3">
-                                <div v-for="m in metricLegend" :key="m.label" class="flex items-center gap-2.5">
-                                    <span class="w-2.5 h-2.5 rounded-full ring-2 ring-white/70" :style="{ background: m.color }"></span>
-                                    <span class="text-[13px] text-slate-600">{{ m.label }}</span>
+                                <div v-for="metric in metricLegend" :key="metric.label" class="flex items-center gap-2.5">
+                                    <span class="w-2.5 h-2.5 rounded-full ring-2 ring-white/70" :style="{ background: metric.color }"></span>
+                                    <span class="text-[13px] text-slate-600">{{ metric.label }}</span>
                                 </div>
                             </div>
                         </div>
 
                         <ul class="space-y-3 md:border-l md:border-slate-200/70 md:pl-7">
-                            <li v-for="f in features" :key="f" class="flex gap-2.5 text-[13px] text-slate-600 leading-snug">
+                            <li v-for="feature in features" :key="feature" class="flex gap-2.5 text-[13px] text-slate-600 leading-snug">
                                 <svg class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-                                {{ f }}
+                                {{ feature }}
                             </li>
                         </ul>
 
@@ -321,14 +321,14 @@ if (props.filters) {
 
 watch(() => form.semester_id, (id) => {
     if (id) {
-        const sem = props.semesters.find(s => s.id == id);
+        const sem = props.semesters.find(semester => semester.id == id);
         if (sem) { form.date_from = sem.start_date?.split('T')[0]; form.date_to = sem.end_date?.split('T')[0]; }
     }
 });
 
 // --- Quick range presets ---
 const activePreset = ref('');
-const toYmd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const toYmd = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 const presets = [
     { key: 'today', label: __('Today') },
@@ -374,10 +374,10 @@ const features = [
     __('Filter by course, class, subject or status'),
 ];
 
-const semesterOptions = computed(() => (props.semesters || []).map(s => ({ value: s.id, label: `${s.name} (${s.academic_year})` })));
-const courseOptions = computed(() => (props.courses || []).map(c => ({ value: c.id, label: c.name })));
-const classOptions = computed(() => (props.classes || []).map(c => ({ value: c.id, label: c.name })));
-const subjectOptions = computed(() => (props.subjects || []).map(s => ({ value: s.id, label: s.name })));
+const semesterOptions = computed(() => (props.semesters || []).map(semester => ({ value: semester.id, label: `${semester.name} (${semester.academic_year})` })));
+const courseOptions = computed(() => (props.courses || []).map(course => ({ value: course.id, label: course.name })));
+const classOptions = computed(() => (props.classes || []).map(schoolClass => ({ value: schoolClass.id, label: schoolClass.name })));
+const subjectOptions = computed(() => (props.subjects || []).map(subject => ({ value: subject.id, label: subject.name })));
 const reportStatusOptions = [
     { value: 'present', label: __('Present') },
     { value: 'absent', label: __('Absent') },
@@ -411,13 +411,13 @@ const submit = () => {
 const hasReport = computed(() => !!props.overall);
 const hasData = computed(() => (props.overall?.total ?? 0) > 0);
 
-const className = computed(() => props.classes?.find(c => c.id == props.filters?.class_id)?.name || __('All Classes'));
-const subjectName = computed(() => props.subjects?.find(s => s.id == props.filters?.subject_id)?.name || __('All Subjects'));
-const courseName = computed(() => props.courses?.find(c => c.id == props.filters?.course_id)?.name || __('All Courses'));
+const className = computed(() => props.classes?.find(schoolClass => schoolClass.id == props.filters?.class_id)?.name || __('All Classes'));
+const subjectName = computed(() => props.subjects?.find(subject => subject.id == props.filters?.subject_id)?.name || __('All Subjects'));
+const courseName = computed(() => props.courses?.find(course => course.id == props.filters?.course_id)?.name || __('All Courses'));
 const statusLabel = computed(() => props.filters?.status ? props.filters.status.charAt(0).toUpperCase() + props.filters.status.slice(1) : __('All Status'));
 const scopeChips = computed(() => [courseName.value, className.value, subjectName.value, statusLabel.value]);
 
-const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+const formatDate = (date) => date ? new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
 
 const chartTooltip = {
     backgroundColor: '#0f172a',
@@ -429,7 +429,7 @@ const chartTooltip = {
 const composition = computed(() => {
     const o = props.overall || {};
     const total = o.total || 0;
-    const pct = (n) => (total ? Math.round((n / total) * 100) : 0);
+    const pct = (count) => (total ? Math.round((count / total) * 100) : 0);
     return [
         { label: __('Present'), value: o.present || 0, pct: pct(o.present || 0), color: '#10b981' },
         { label: __('Late'),    value: o.late || 0,    pct: pct(o.late || 0),    color: '#f59e0b' },
@@ -439,10 +439,10 @@ const composition = computed(() => {
 });
 
 const compositionData = computed(() => ({
-    labels: composition.value.map(c => c.label),
+    labels: composition.value.map(segment => segment.label),
     datasets: [{
-        data: composition.value.map(c => c.value),
-        backgroundColor: composition.value.map(c => c.color),
+        data: composition.value.map(segment => segment.value),
+        backgroundColor: composition.value.map(segment => segment.color),
         borderColor: 'rgba(255, 255, 255, 0.75)',
         borderWidth: 2,
         hoverOffset: 6,
@@ -480,10 +480,10 @@ const centerTextPlugin = {
 };
 
 const studentRateData = computed(() => ({
-    labels: (props.studentSummary || []).map(r => r.student?.name ?? '—'),
+    labels: (props.studentSummary || []).map(row => row.student?.name ?? '—'),
     datasets: [{
         label: __('Attendance Rate'),
-        data: (props.studentSummary || []).map(r => r.rate),
+        data: (props.studentSummary || []).map(row => row.rate),
         backgroundColor: (ctx) => {
             const v = ctx.raw ?? 0;
             return v >= 80 ? '#10b981' : v >= 60 ? '#f59e0b' : '#f43f5e';
@@ -502,10 +502,10 @@ const studentRateOptions = {
     maintainAspectRatio: false,
     plugins: {
         legend: { display: false },
-        tooltip: { ...chartTooltip, callbacks: { label: (c) => ` ${c.raw}%` } },
+        tooltip: { ...chartTooltip, callbacks: { label: (tooltipItem) => ` ${tooltipItem.raw}%` } },
     },
     scales: {
-        x: { min: 0, max: 100, grid: { color: 'rgba(148, 163, 184, 0.18)' }, border: { display: false }, ticks: { callback: (v) => v + '%', font: { size: 11, family: 'Plus Jakarta Sans' }, color: '#94a3b8' } },
+        x: { min: 0, max: 100, grid: { color: 'rgba(148, 163, 184, 0.18)' }, border: { display: false }, ticks: { callback: (value) => value + '%', font: { size: 11, family: 'Plus Jakarta Sans' }, color: '#94a3b8' } },
         y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 12, family: 'Plus Jakarta Sans' }, color: '#475569' } },
     },
 };

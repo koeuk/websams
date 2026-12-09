@@ -5,7 +5,7 @@
         <h2 class="text-2xl font-bold text-slate-900 tracking-tight">{{ __('Dashboard') }}</h2>
         <p class="text-sm text-slate-500 mt-1">{{ __("Welcome back! Here's your overview for today.") }}</p>
       </div>
-      <Popover :open="dayOpen" @update:open="(v: boolean) => dayOpen = v">
+      <Popover :open="dayOpen" @update:open="(isOpen: boolean) => dayOpen = isOpen">
         <PopoverTrigger as-child>
           <button
             class="flex items-center gap-2 h-10 pl-3.5 pr-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:border-beltei/40 hover:bg-slate-50 transition-colors cursor-pointer"
@@ -17,16 +17,16 @@
         </PopoverTrigger>
         <PopoverContent class="w-44 p-1" align="end">
           <button
-            v-for="d in days" :key="d"
-            @click="selectDay(d)"
+            v-for="day in days" :key="day"
+            @click="selectDay(day)"
             class="w-full flex items-center justify-between gap-2 cursor-pointer px-3 py-2 text-sm rounded-md transition-colors"
-            :class="d === selectedDay ? 'bg-beltei/5 text-beltei font-semibold' : 'text-slate-600 hover:bg-slate-50'"
+            :class="day === selectedDay ? 'bg-beltei/5 text-beltei font-semibold' : 'text-slate-600 hover:bg-slate-50'"
           >
             <span class="flex items-center gap-2">
-              {{ __(dayName(d)) }}
-              <span v-if="d === today" class="text-[10px] font-bold uppercase tracking-wide text-emerald-600">{{ __('Today') }}</span>
+              {{ __(dayName(day)) }}
+              <span v-if="day === today" class="text-[10px] font-bold uppercase tracking-wide text-emerald-600">{{ __('Today') }}</span>
             </span>
-            <svg v-if="d === selectedDay" class="w-3.5 h-3.5 text-beltei" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+            <svg v-if="day === selectedDay" class="w-3.5 h-3.5 text-beltei" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
           </button>
         </PopoverContent>
       </Popover>
@@ -88,21 +88,21 @@
       </div>
 
       <div v-if="dashboard?.schedule?.length" class="grid gap-4 stagger-children">
-        <div v-for="s in dashboard.schedule" :key="s.id" class="card card-interactive p-5 animate-fade-in-up cursor-default">
+        <div v-for="scheduleItem in dashboard.schedule" :key="scheduleItem.id" class="card card-interactive p-5 animate-fade-in-up cursor-default">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-4">
               <div class="w-12 h-12 rounded-2xl bg-beltei/5 flex items-center justify-center">
                 <svg class="w-6 h-6 text-beltei" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
               </div>
               <div>
-                <p class="font-semibold text-slate-900">{{ s.class_subject?.subject?.name }}</p>
-                <p class="text-[13px] text-slate-500 mt-0.5">{{ s.class_subject?.school_class?.name }}</p>
+                <p class="font-semibold text-slate-900">{{ scheduleItem.class_subject?.subject?.name }}</p>
+                <p class="text-[13px] text-slate-500 mt-0.5">{{ scheduleItem.class_subject?.school_class?.name }}</p>
               </div>
             </div>
             <div class="text-right">
-              <p class="text-sm font-semibold text-slate-900">{{ s.time_slot?.name }}</p>
-              <p class="text-[12px] text-slate-400 mt-0.5">{{ s.time_slot?.start_time?.slice(0,5) }} - {{ s.time_slot?.end_time?.slice(0,5) }}</p>
-              <p v-if="s.room" class="text-[12px] text-slate-400">{{ s.room }}</p>
+              <p class="text-sm font-semibold text-slate-900">{{ scheduleItem.time_slot?.name }}</p>
+              <p class="text-[12px] text-slate-400 mt-0.5">{{ scheduleItem.time_slot?.start_time?.slice(0,5) }} - {{ scheduleItem.time_slot?.end_time?.slice(0,5) }}</p>
+              <p v-if="scheduleItem.room" class="text-[12px] text-slate-400">{{ scheduleItem.room }}</p>
             </div>
           </div>
         </div>

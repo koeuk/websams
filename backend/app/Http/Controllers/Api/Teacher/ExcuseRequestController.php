@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Teacher;
 
 use App\Http\Controllers\Controller;
+use App\Models\Attendance;
 use App\Models\ExcuseRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,8 +26,8 @@ class ExcuseRequestController extends Controller
                     ->orWhereHas('attendance.classSubject.subject', fn ($q) => $q->where('name', 'like', "%{$v}%"))
                 )),
             )
-            ->with(['student', 'attendance.classSubject.schoolClass', 'attendance.classSubject.subject'])
-            ->whereHas('attendance.classSubject', fn ($q) => $q->where('teacher_id', $teacherId))
+            ->with(['student', 'attendance.classSubject.schoolClass', 'attendance.classSubject.subject', 'classSubject.schoolClass', 'classSubject.subject'])
+            ->whereHas('classSubject', fn ($q) => $q->where('teacher_id', $teacherId))
             ->latest()
             ->paginate(20);
 
@@ -36,9 +37,9 @@ class ExcuseRequestController extends Controller
     public function review(Request $request, ExcuseRequest $excuseRequest)
     {
         $teacherId = $request->user()->id;
-        $excuseRequest->load('attendance.classSubject');
+        $excuseRequest->load('classSubject');
 
-        if ($excuseRequest->attendance->classSubject->teacher_id !== $teacherId) {
+        if ($excuseRequest->classSubject?->teacher_id !== $teacherId) {
             abort(403);
         }
 
@@ -57,7 +58,14 @@ class ExcuseRequestController extends Controller
             ]);
 
             if ($data['status'] === 'approved') {
-                $excuseRequest->attendance->update(['status' => 'excused']);
+                // Excuse the linked record, or every absence/late in the requested range
+                Attendance::where('student_id', $excuseRequest->student_id)
+                    ->where('class_subject_id', $excuseRequest->class_subject_id)
+                    ->where(fn ($q) => $excuseRequest->attendance_id
+                        ? $q->whereKey($excuseRequest->attendance_id)
+                        : $q->whereBetween('date', [$excuseRequest->date_from->toDateString(), $excuseRequest->date_to->toDateString()]))
+                    ->whereIn('status', ['absent', 'late'])
+                    ->update(['status' => 'excused', 'updated_by' => $teacherId]);
             }
 
             DB::commit();

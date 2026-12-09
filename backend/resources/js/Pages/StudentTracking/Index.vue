@@ -187,19 +187,19 @@ const clearFilters = () => {
 
 const semesterOptions = computed(() => [
     { value: '', label: __('All Time') },
-    ...(props.semesters?.map(s => ({ value: s.id, label: `${s.name} (${s.academic_year})` })) ?? []),
+    ...(props.semesters?.map(semester => ({ value: semester.id, label: `${semester.name} (${semester.academic_year})` })) ?? []),
 ]);
 const yearOptions = computed(() => [
     { value: '', label: __('All Years') },
-    ...(props.academicYears?.map(y => ({ value: y, label: y })) ?? []),
+    ...(props.academicYears?.map(academicYear => ({ value: academicYear, label: academicYear })) ?? []),
 ]);
 const courseOptions = computed(() => [
     { value: '', label: __('All Courses') },
-    ...(props.courses?.map(c => ({ value: c.id, label: c.name })) ?? []),
+    ...(props.courses?.map(course => ({ value: course.id, label: course.name })) ?? []),
 ]);
 const classOptions = computed(() => [
     { value: '', label: __('All Classes') },
-    ...(props.classes?.map(c => ({ value: c.id, label: c.name })) ?? []),
+    ...(props.classes?.map(schoolClass => ({ value: schoolClass.id, label: schoolClass.name })) ?? []),
 ]);
 const yearLevelOptions = computed(() => [
     { value: '', label: __('All Years') },

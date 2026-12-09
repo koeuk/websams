@@ -31,7 +31,7 @@
                                     <SelectValue :placeholder="__('Select Subject')" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem v-for="s in availableSubjects" :key="s.id" :value="String(s.id)">{{ s.name }} ({{ s.code }})</SelectItem>
+                                    <SelectItem v-for="subject in availableSubjects" :key="subject.id" :value="String(subject.id)">{{ subject.name }} ({{ subject.code }})</SelectItem>
                                 </SelectContent>
                             </Select>
                             <Select v-model="subjectForm.teacher_id" required class="flex-1">
@@ -39,7 +39,7 @@
                                     <SelectValue :placeholder="__('Select Teacher')" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem v-for="t in availableTeachers" :key="t.id" :value="String(t.id)">{{ t.name }}</SelectItem>
+                                    <SelectItem v-for="teacher in availableTeachers" :key="teacher.id" :value="String(teacher.id)">{{ teacher.name }}</SelectItem>
                                 </SelectContent>
                             </Select>
                             <Select v-model="subjectForm.semester_id">
@@ -48,7 +48,7 @@
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem :value="null">{{ __('Whole year') }}</SelectItem>
-                                    <SelectItem v-for="s in availableSemesters" :key="s.id" :value="String(s.id)">{{ s.name }}</SelectItem>
+                                    <SelectItem v-for="semester in availableSemesters" :key="semester.id" :value="String(semester.id)">{{ semester.name }}</SelectItem>
                                 </SelectContent>
                             </Select>
                             <Input v-model.number="subjectForm.planned_sessions" type="number" min="1" max="500" :placeholder="__('Planned sessions (optional)')" />
@@ -98,7 +98,7 @@
                                     <SelectValue :placeholder="__('Select Student')" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem v-for="s in availableStudents" :key="s.id" :value="String(s.id)">{{ s.name }} ({{ s.email }})</SelectItem>
+                                    <SelectItem v-for="student in availableStudents" :key="student.id" :value="String(student.id)">{{ student.name }} ({{ student.email }})</SelectItem>
                                 </SelectContent>
                             </Select>
                             <Button type="submit" :disabled="studentForm.processing" class="whitespace-nowrap">{{ __('Enroll') }}</Button>

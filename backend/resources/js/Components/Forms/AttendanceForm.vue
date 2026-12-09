@@ -31,7 +31,7 @@
                 <Select v-model="form.student_id" @update:model-value="touch('student_id')">
                     <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select Student')" /></SelectTrigger>
                     <SelectContent>
-                        <SelectItem v-for="s in students" :key="s.id" :value="String(s.id)">{{ s.name }} ({{ s.email }})</SelectItem>
+                        <SelectItem v-for="student in students" :key="student.id" :value="String(student.id)">{{ student.name }} ({{ student.email }})</SelectItem>
                     </SelectContent>
                 </Select>
                 <p v-if="error('student_id') || form.errors.student_id" class="text-[12px] text-rose-500 mt-1">{{ error('student_id') || form.errors.student_id }}</p>
@@ -62,7 +62,7 @@
                 <Select v-model="form.status" @update:model-value="touch('status')">
                     <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select Status')" /></SelectTrigger>
                     <SelectContent>
-                        <SelectItem v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</SelectItem>
+                        <SelectItem v-for="status in statuses" :key="status.value" :value="status.value">{{ status.label }}</SelectItem>
                     </SelectContent>
                 </Select>
             </div>
@@ -128,16 +128,16 @@ const { touch, markAllTouched, reset, error } = useFormValidation({
     status:           () => !form.status ? __('Status is required') : null,
 })
 
-watch(() => props.record, (r) => {
+watch(() => props.record, (record) => {
     reset()
     form.clearErrors()
-    if (r) {
-        form.class_subject_id = r.class_subject_id != null ? String(r.class_subject_id) : ''
-        form.student_id       = r.student_id != null ? String(r.student_id) : ''
-        form.date             = r.date ? String(r.date).split('T')[0] : today()
-        form.time_slot_id     = r.time_slot_id != null ? String(r.time_slot_id) : ''
-        form.status           = r.status || 'present'
-        form.remarks          = r.remarks || ''
+    if (record) {
+        form.class_subject_id = record.class_subject_id != null ? String(record.class_subject_id) : ''
+        form.student_id       = record.student_id != null ? String(record.student_id) : ''
+        form.date             = record.date ? String(record.date).split('T')[0] : today()
+        form.time_slot_id     = record.time_slot_id != null ? String(record.time_slot_id) : ''
+        form.status           = record.status || 'present'
+        form.remarks          = record.remarks || ''
     } else {
         form.reset()
     }

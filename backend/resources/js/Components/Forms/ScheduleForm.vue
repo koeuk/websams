@@ -49,8 +49,8 @@
                             <SelectValue :placeholder="__('Select day')" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem v-for="d in days" :key="d.value" :value="d.value">
-                                {{ d.label }}
+                            <SelectItem v-for="day in days" :key="day.value" :value="day.value">
+                                {{ day.label }}
                             </SelectItem>
                         </SelectContent>
                     </Select>
@@ -121,9 +121,9 @@ const { touch, markAllTouched, reset, error } = useFormValidation({
     day_of_week:      () => !form.day_of_week ? __('Day is required') : null,
 })
 
-watch(() => props.schedule, (s) => {
+watch(() => props.schedule, (schedule) => {
     reset()
-    if (s) { form.class_subject_id = String(s.class_subject_id); form.time_slot_id = String(s.time_slot_id); form.day_of_week = s.day_of_week; form.room = s.room || ''; form.effective_from = s.effective_from?.slice(0, 10) || ''; form.effective_to = s.effective_to?.slice(0, 10) || ''; form.is_active = s.is_active ?? true }
+    if (schedule) { form.class_subject_id = String(schedule.class_subject_id); form.time_slot_id = String(schedule.time_slot_id); form.day_of_week = schedule.day_of_week; form.room = schedule.room || ''; form.effective_from = schedule.effective_from?.slice(0, 10) || ''; form.effective_to = schedule.effective_to?.slice(0, 10) || ''; form.is_active = schedule.is_active ?? true }
     else form.reset()
 }, { immediate: true })
 

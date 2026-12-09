@@ -91,7 +91,7 @@ import { __ } from '@/Composables/useTranslate';
 const props = defineProps({ subjects: Object, courses: Array, filters: Object });
 const search = ref(props.filters?.search || '');
 const courseFilter = ref(props.filters?.course_id || '');
-const courseOptions = computed(() => (props.courses || []).map(c => ({ value: c.id, label: c.name })));
+const courseOptions = computed(() => (props.courses || []).map(course => ({ value: course.id, label: course.name })));
 
 const applyFilters = () => {
     router.get('/admin/subjects', {

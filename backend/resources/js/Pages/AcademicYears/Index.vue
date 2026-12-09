@@ -25,17 +25,17 @@
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        <TableRow v-for="y in academicYears.data" :key="y.id">
+                        <TableRow v-for="academicYear in academicYears.data" :key="academicYear.id">
                             <TableCell class="font-semibold text-slate-900">
-                                {{ y.name }}
-                                <Badge v-if="y.is_current" class="ml-2 border-0 bg-emerald-50 text-emerald-700">{{ __('Current') }}</Badge>
+                                {{ academicYear.name }}
+                                <Badge v-if="academicYear.is_current" class="ml-2 border-0 bg-emerald-50 text-emerald-700">{{ __('Current') }}</Badge>
                             </TableCell>
-                            <TableCell>{{ formatDate(y.start_date) }}</TableCell>
-                            <TableCell>{{ formatDate(y.end_date) }}</TableCell>
-                            <TableCell class="font-mono text-[13px]">{{ y.semesters_count }}</TableCell>
-                            <TableCell class="font-mono text-[13px]">{{ y.classes_count }}</TableCell>
+                            <TableCell>{{ formatDate(academicYear.start_date) }}</TableCell>
+                            <TableCell>{{ formatDate(academicYear.end_date) }}</TableCell>
+                            <TableCell class="font-mono text-[13px]">{{ academicYear.semesters_count }}</TableCell>
+                            <TableCell class="font-mono text-[13px]">{{ academicYear.classes_count }}</TableCell>
                             <TableCell class="text-right">
-                                <RowActions @edit="openEdit(y)" @delete="deleting = y" />
+                                <RowActions @edit="openEdit(academicYear)" @delete="deleting = academicYear" />
                             </TableCell>
                         </TableRow>
                         <TableRow v-if="!academicYears.data?.length">
@@ -122,7 +122,7 @@ import { __ } from '@/Composables/useTranslate';
 
 defineProps({ academicYears: Object });
 
-const formatDate = (d) => d ? new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '-';
+const formatDate = (date) => date ? new Date(date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '-';
 
 const showForm = ref(false);
 const editing = ref(null);
@@ -134,19 +134,19 @@ const openCreate = () => {
     form.clearErrors();
     showForm.value = true;
 };
-const openEdit = (y) => {
-    editing.value = y;
+const openEdit = (academicYear) => {
+    editing.value = academicYear;
     form.clearErrors();
-    form.name = y.name;
-    form.start_date = y.start_date?.slice(0, 10) || '';
-    form.end_date = y.end_date?.slice(0, 10) || '';
-    form.is_current = !!y.is_current;
+    form.name = academicYear.name;
+    form.start_date = academicYear.start_date?.slice(0, 10) || '';
+    form.end_date = academicYear.end_date?.slice(0, 10) || '';
+    form.is_current = !!academicYear.is_current;
     showForm.value = true;
 };
 
 // Typing "2026-2027" pre-fills 1 Sep 2026 – 31 Aug 2027 when the dates are empty
-const suggestDates = (v) => {
-    const m = /^(\d{4})-(\d{4})$/.exec(v || '');
+const suggestDates = (value) => {
+    const m = /^(\d{4})-(\d{4})$/.exec(value || '');
     if (!m || editing.value) return;
     if (!form.start_date) form.start_date = `${m[1]}-09-01`;
     if (!form.end_date) form.end_date = `${m[2]}-08-31`;

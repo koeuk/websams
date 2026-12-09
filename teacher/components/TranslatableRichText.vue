@@ -27,7 +27,7 @@
       <div v-for="loc in locales" :key="loc.code" v-show="active === loc.code">
         <RichTextEditor
           :model-value="modelValue?.[loc.code] ?? ''"
-          @update:model-value="(v) => updateLocale(loc.code, v)"
+          @update:model-value="(value) => updateLocale(loc.code, value)"
           :placeholder="placeholderFor(loc.code)"
         />
       </div>
@@ -56,7 +56,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: Record<string, string>] 
 const active = ref(locales.value[0]?.code ?? 'en')
 
 const activeIndex = computed(() =>
-  Math.max(0, locales.value.findIndex((l) => l.code === active.value))
+  Math.max(0, locales.value.findIndex((locale) => locale.code === active.value))
 )
 
 const placeholderFor = (code: string) => {

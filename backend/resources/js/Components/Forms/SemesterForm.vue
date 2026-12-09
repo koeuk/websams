@@ -122,14 +122,14 @@ const readTranslations = (value) => {
     return { ...emptyTranslations(), ...value }
 }
 
-watch(() => props.semester, (s) => {
+watch(() => props.semester, (semester) => {
     reset()
-    if (s) {
-        form.name = readTranslations(s.name_translations ?? s.name)
-        form.academic_year = s.academic_year || ''
-        form.start_date = s.start_date?.split('T')[0] || ''
-        form.end_date = s.end_date?.split('T')[0] || ''
-        form.is_current = !!s.is_current
+    if (semester) {
+        form.name = readTranslations(semester.name_translations ?? semester.name)
+        form.academic_year = semester.academic_year || ''
+        form.start_date = semester.start_date?.split('T')[0] || ''
+        form.end_date = semester.end_date?.split('T')[0] || ''
+        form.is_current = !!semester.is_current
     } else {
         form.reset()
         form.name = emptyTranslations()

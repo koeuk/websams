@@ -81,7 +81,7 @@
                                 <SelectValue :placeholder="__('Select range')" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem v-for="o in rangeOptions" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
+                                <SelectItem v-for="rangeOption in rangeOptions" :key="rangeOption.value" :value="rangeOption.value">{{ rangeOption.label }}</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -161,11 +161,11 @@ const barGradient = (from, to) => (ctx) => {
 };
 
 const chartData = computed(() => ({
-    labels: props.weeklyChart?.map(d => d.date) || [],
+    labels: props.weeklyChart?.map(day => day.date) || [],
     datasets: [
-        { label: __('Present'), data: props.weeklyChart?.map(d => d.present) || [], backgroundColor: barGradient('rgba(5,150,105,0.85)', 'rgba(52,211,153,0.95)'), borderRadius: 8, borderSkipped: false, maxBarThickness: 26 },
-        { label: __('Absent'), data: props.weeklyChart?.map(d => d.absent) || [], backgroundColor: barGradient('rgba(225,29,72,0.85)', 'rgba(251,113,133,0.95)'), borderRadius: 8, borderSkipped: false, maxBarThickness: 26 },
-        { label: __('Late'), data: props.weeklyChart?.map(d => d.late) || [], backgroundColor: barGradient('rgba(217,119,6,0.85)', 'rgba(251,191,36,0.95)'), borderRadius: 8, borderSkipped: false, maxBarThickness: 26 },
+        { label: __('Present'), data: props.weeklyChart?.map(day => day.present) || [], backgroundColor: barGradient('rgba(5,150,105,0.85)', 'rgba(52,211,153,0.95)'), borderRadius: 8, borderSkipped: false, maxBarThickness: 26 },
+        { label: __('Absent'), data: props.weeklyChart?.map(day => day.absent) || [], backgroundColor: barGradient('rgba(225,29,72,0.85)', 'rgba(251,113,133,0.95)'), borderRadius: 8, borderSkipped: false, maxBarThickness: 26 },
+        { label: __('Late'), data: props.weeklyChart?.map(day => day.late) || [], backgroundColor: barGradient('rgba(217,119,6,0.85)', 'rgba(251,191,36,0.95)'), borderRadius: 8, borderSkipped: false, maxBarThickness: 26 },
     ],
 }));
 
@@ -180,7 +180,7 @@ const rangeOptions = [
     { value: 'all', label: __('All') },
 ];
 const range = ref(props.chartRange || 'this_week');
-const rangeLabel = computed(() => rangeOptions.find(o => o.value === range.value)?.label || '');
+const rangeLabel = computed(() => rangeOptions.find(rangeOption => rangeOption.value === range.value)?.label || '');
 watch(range, (val) => {
     router.get('/admin/dashboard', { range: val }, {
         preserveScroll: true,
@@ -214,7 +214,7 @@ const chartOptions = {
     },
 };
 
-const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '-';
+const formatDate = (date) => date ? new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '-';
 
 const statusVariant = (status) => ({
     present: 'default',

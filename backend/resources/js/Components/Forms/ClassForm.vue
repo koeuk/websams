@@ -34,7 +34,7 @@
                         <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select course')" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem :value="null">{{ __('None') }}</SelectItem>
-                            <SelectItem v-for="c in options.courses || []" :key="c.id" :value="c.id">{{ c.code }} — {{ c.name }}</SelectItem>
+                            <SelectItem v-for="course in options.courses || []" :key="course.id" :value="course.id">{{ course.code }} — {{ course.name }}</SelectItem>
                         </SelectContent>
                     </Select>
                     <p v-if="form.errors.course_id" class="text-[12px] text-rose-500 mt-1">{{ form.errors.course_id }}</p>
@@ -45,7 +45,7 @@
                         <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select year level')" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem :value="null">{{ __('None') }}</SelectItem>
-                            <SelectItem v-for="y in options.yearLevels || []" :key="y.value" :value="Number(y.value)">{{ __(y.label) }}</SelectItem>
+                            <SelectItem v-for="yearLevel in options.yearLevels || []" :key="yearLevel.value" :value="Number(yearLevel.value)">{{ __(yearLevel.label) }}</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
@@ -55,7 +55,7 @@
                         <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select teacher')" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem :value="null">{{ __('None') }}</SelectItem>
-                            <SelectItem v-for="t in options.teachers || []" :key="t.id" :value="t.id">{{ t.name }}</SelectItem>
+                            <SelectItem v-for="teacher in options.teachers || []" :key="teacher.id" :value="teacher.id">{{ teacher.name }}</SelectItem>
                         </SelectContent>
                     </Select>
                     <p v-if="form.errors.homeroom_teacher_id" class="text-[12px] text-rose-500 mt-1">{{ form.errors.homeroom_teacher_id }}</p>
@@ -149,16 +149,16 @@ const readTranslations = (value) => {
     return { ...emptyTranslations(), ...value }
 }
 
-watch(() => props.schoolClass, (c) => {
+watch(() => props.schoolClass, (schoolClass) => {
     reset()
-    if (c) {
-        form.name = readTranslations(c.name_translations ?? c.name)
-        form.section = c.section || ''
-        form.academic_year = c.academic_year || ''
-        form.course_id = c.course_id ?? null
-        form.year_level = c.year_level ?? null
-        form.capacity = c.capacity ?? null
-        form.homeroom_teacher_id = c.homeroom_teacher_id ?? null
+    if (schoolClass) {
+        form.name = readTranslations(schoolClass.name_translations ?? schoolClass.name)
+        form.section = schoolClass.section || ''
+        form.academic_year = schoolClass.academic_year || ''
+        form.course_id = schoolClass.course_id ?? null
+        form.year_level = schoolClass.year_level ?? null
+        form.capacity = schoolClass.capacity ?? null
+        form.homeroom_teacher_id = schoolClass.homeroom_teacher_id ?? null
     } else {
         form.reset()
         form.name = emptyTranslations()

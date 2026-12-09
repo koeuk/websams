@@ -58,7 +58,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: Record<string, string>] 
 const active = ref(locales.value[0]?.code ?? 'en')
 
 const activeIndex = computed(() =>
-  Math.max(0, locales.value.findIndex((l) => l.code === active.value))
+  Math.max(0, locales.value.findIndex((locale) => locale.code === active.value))
 )
 
 const placeholderFor = (code: string) => {

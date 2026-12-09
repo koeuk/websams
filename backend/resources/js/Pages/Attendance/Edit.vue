@@ -35,7 +35,7 @@
                                     <SelectValue :placeholder="__('Select Student')" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem v-for="s in students" :key="s.id" :value="String(s.id)">{{ s.name }} ({{ s.email }})</SelectItem>
+                                    <SelectItem v-for="student in students" :key="student.id" :value="String(student.id)">{{ student.name }} ({{ student.email }})</SelectItem>
                                 </SelectContent>
                             </Select>
                             <p v-if="form.errors.student_id" class="text-[12px] text-rose-500 mt-1">{{ form.errors.student_id }}</p>
@@ -64,7 +64,7 @@
                                     <SelectValue :placeholder="__('Select Status')" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</SelectItem>
+                                    <SelectItem v-for="status in statuses" :key="status.value" :value="status.value">{{ status.label }}</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>

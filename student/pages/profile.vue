@@ -14,16 +14,16 @@
       <aside class="col-span-12 md:col-span-3">
         <nav class="card p-2 md:sticky md:top-24" :aria-label="__('Profile sections')">
           <button
-            v-for="s in sections"
-            :key="s.key"
+            v-for="section in sections"
+            :key="section.key"
             type="button"
             class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors text-left cursor-pointer"
-            :class="active === s.key ? 'bg-[#162d56] text-white' : 'text-slate-600 hover:bg-slate-50'"
-            :aria-current="active === s.key ? 'page' : undefined"
-            @click="setSection(s.key)"
+            :class="active === section.key ? 'bg-[#162d56] text-white' : 'text-slate-600 hover:bg-slate-50'"
+            :aria-current="active === section.key ? 'page' : undefined"
+            @click="setSection(section.key)"
           >
-            <component :is="s.icon" class="w-4 h-4 shrink-0" aria-hidden="true" />
-            {{ s.label }}
+            <component :is="section.icon" class="w-4 h-4 shrink-0" aria-hidden="true" />
+            {{ section.label }}
           </button>
         </nav>
       </aside>
@@ -126,11 +126,11 @@
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="c in profile.enrolled_classes" :key="c.id">
-              <TableCell class="font-semibold text-slate-900">{{ c.name }}</TableCell>
-              <TableCell>{{ c.section || '-' }}</TableCell>
+            <TableRow v-for="enrolledClass in profile.enrolled_classes" :key="enrolledClass.id">
+              <TableCell class="font-semibold text-slate-900">{{ enrolledClass.name }}</TableCell>
+              <TableCell>{{ enrolledClass.section || '-' }}</TableCell>
               <TableCell>
-                <span class="badge badge-neutral">{{ c.academic_year?.name ?? c.academic_year }}</span>
+                <span class="badge badge-neutral">{{ enrolledClass.academic_year?.name ?? enrolledClass.academic_year }}</span>
               </TableCell>
             </TableRow>
             <TableRow v-if="!profile.enrolled_classes?.length">
@@ -142,7 +142,7 @@
 
       </div>
 
-      <AccountSettings v-if="active === 'profile'" role="student" section="profile" :profile="profile" @updated="(u) => Object.assign(profile, u)" />
+      <AccountSettings v-if="active === 'profile'" role="student" section="profile" :profile="profile" @updated="(updatedUser) => Object.assign(profile, updatedUser)" />
       <AccountSettings v-if="active === 'password'" role="student" section="password" :profile="profile" />
       </div>
     </div>
@@ -183,8 +183,8 @@ onMounted(async () => {
 
 const { locale } = useI18n()
 const dateLocale = computed(() => ({ en: 'en-US', km: 'km-KH', zh: 'zh-CN' } as Record<string, string>)[locale.value] ?? 'en-US')
-const formatDate = (d: string) => d
-  ? new Date(d).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'long', day: 'numeric' })
+const formatDate = (date: string) => date
+  ? new Date(date).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'long', day: 'numeric' })
   : '-'
 
 const statusStyles: Record<string, { pill: string; dot: string }> = {
@@ -194,7 +194,7 @@ const statusStyles: Record<string, { pill: string; dot: string }> = {
   suspended: { pill: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',          dot: 'bg-rose-400' },
 }
 
-const status = (s: string) => statusStyles[s] ?? statusStyles.active
+const status = (status: string) => statusStyles[status] ?? statusStyles.active
 
 const personalRows = computed(() => [
   { label: __('Phone'),   value: profile.value?.phone || '-' },

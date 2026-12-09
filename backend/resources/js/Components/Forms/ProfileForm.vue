@@ -89,12 +89,12 @@ import { __ } from '@/Composables/useTranslate';
 const props = defineProps({ user: Object });
 
 const photoPreview = ref(props.user.profile_photo ? `/storage/${props.user.profile_photo}` : null);
-const handlePhoto = (e) => {
-    const file = e.target.files[0];
+const handlePhoto = (event) => {
+    const file = event.target.files[0];
     form.profile_photo = file;
     if (file) {
         const reader = new FileReader();
-        reader.onload = (e) => { photoPreview.value = e.target.result; };
+        reader.onload = (loadEvent) => { photoPreview.value = loadEvent.target.result; };
         reader.readAsDataURL(file);
     }
 };

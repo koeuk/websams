@@ -1,5 +1,5 @@
 <template>
-    <Popover :open="open" @update:open="(v) => open = v">
+    <Popover :open="open" @update:open="(isOpen) => open = isOpen">
         <PopoverTrigger as-child>
             <button
                 type="button"
@@ -29,8 +29,8 @@
 
             <!-- Weekday headers -->
             <div class="grid grid-cols-7 mb-1">
-                <div v-for="d in ['Su','Mo','Tu','We','Th','Fr','Sa']" :key="d"
-                    class="text-center text-[11px] font-semibold text-slate-400 py-1">{{ d }}</div>
+                <div v-for="weekday in ['Su','Mo','Tu','We','Th','Fr','Sa']" :key="weekday"
+                    class="text-center text-[11px] font-semibold text-slate-400 py-1">{{ weekday }}</div>
             </div>
 
             <!-- Day grid -->

@@ -10,22 +10,22 @@
     <div v-if="loading" class="card p-12 text-center text-slate-400 text-sm">{{ __('Loading...') }}</div>
 
     <div v-else class="space-y-3 stagger-children">
-      <div v-for="n in notifications.data" :key="n.id"
+      <div v-for="notification in notifications.data" :key="notification.id"
         class="card card-hover p-5 pl-6 animate-fade-in-up overflow-hidden"
-        :class="n.is_read ? 'opacity-65' : ''"
+        :class="notification.is_read ? 'opacity-65' : ''"
       >
-        <span v-if="!n.is_read" class="absolute left-0 top-0 bottom-0 w-1" style="background: linear-gradient(180deg, #d8b53a, #a8870f);"></span>
+        <span v-if="!notification.is_read" class="absolute left-0 top-0 bottom-0 w-1" style="background: linear-gradient(180deg, #d8b53a, #a8870f);"></span>
         <div class="flex items-start justify-between gap-3">
           <div>
             <div class="flex items-center gap-2 mb-1.5">
-              <span class="badge" :class="typeBadgeClass(n.type)">{{ __(n.type) }}</span>
-              <h3 class="text-[13px] font-semibold text-slate-900">{{ n.title }}</h3>
-              <span v-if="!n.is_read" class="w-1.5 h-1.5 rounded-full bg-beltei-gold"></span>
+              <span class="badge" :class="typeBadgeClass(notification.type)">{{ __(notification.type) }}</span>
+              <h3 class="text-[13px] font-semibold text-slate-900">{{ notification.title }}</h3>
+              <span v-if="!notification.is_read" class="w-1.5 h-1.5 rounded-full bg-beltei-gold"></span>
             </div>
-            <p class="text-[13px] text-slate-600">{{ n.message }}</p>
-            <p class="text-[12px] text-slate-400 mt-1.5">{{ formatDate(n.created_at) }}</p>
+            <p class="text-[13px] text-slate-600">{{ notification.message }}</p>
+            <p class="text-[12px] text-slate-400 mt-1.5">{{ formatDate(notification.created_at) }}</p>
           </div>
-          <button v-if="!n.is_read" @click="markAsRead(n.id)" class="cursor-pointer px-3 py-1.5 text-[12px] font-semibold text-beltei hover:bg-accent rounded-lg transition-colors whitespace-nowrap">
+          <button v-if="!notification.is_read" @click="markAsRead(notification.id)" class="cursor-pointer px-3 py-1.5 text-[12px] font-semibold text-beltei hover:bg-accent rounded-lg transition-colors whitespace-nowrap">
             {{ __('Mark read') }}
           </button>
         </div>
@@ -61,14 +61,14 @@ onMounted(async () => {
 const markAsRead = async (id: number) => {
   try {
     await apiFetch(`/student/notifications/${id}/read`, { method: 'PUT' })
-    const n = notifications.value.data.find((n: any) => n.id === id)
+    const n = notifications.value.data.find((notification: any) => notification.id === id)
     if (n) n.is_read = true
   } catch {}
 }
 
 const { locale } = useI18n()
 const dateLocale = computed(() => ({ en: 'en-US', km: 'km-KH', zh: 'zh-CN' } as Record<string, string>)[locale.value] ?? 'en-US')
-const formatDate = (d: string) => d ? new Date(d).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-'
+const formatDate = (date: string) => date ? new Date(date).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-'
 
 const typeBadgeClass = (type: string) => ({
   'bg-rose-50 text-rose-700 ring-1 ring-rose-200': type === 'absence',

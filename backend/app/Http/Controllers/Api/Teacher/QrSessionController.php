@@ -41,7 +41,7 @@ class QrSessionController extends Controller
             'class_subject_id' => $cs->id,
             'teacher_id'       => $teacherId,
             'time_slot_id'     => $data['time_slot_id'] ?? null,
-            'token'            => Str::random(48),
+            'token'            => QrSession::generateToken(),
             'date'             => $data['date'],
             'expires_at'       => now()->addMinutes($duration),
             'is_active'        => true,

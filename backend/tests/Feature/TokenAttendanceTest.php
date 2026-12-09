@@ -17,12 +17,14 @@ class TokenAttendanceTest extends TestCase
         $cs = $this->makeClassSubject();
         $student = $this->makeUser('student');
         $this->enroll($student, $cs);
+        $this->travelTo(now()->setTime(8, 5)); // 5 minutes after the 08:00 slot starts
         $session = $this->makeSession($cs);
 
         Sanctum::actingAs($student);
         $this->postJson('/api/student/attend', ['token' => $session->token])->assertOk();
 
         $this->assertDatabaseHas('attendances', [
+            'method' => 'qr',
             'student_id' => $student->id,
             'class_subject_id' => $cs->id,
             'status' => 'present',
@@ -70,7 +72,7 @@ class TokenAttendanceTest extends TestCase
 
         Sanctum::actingAs($student);
         $this->postJson('/api/student/attend', ['token' => $session->token])->assertOk();
-        $this->postJson('/api/student/attend', ['token' => $session->token])->assertOk();
+        $this->postJson('/api/student/attend', ['token' => $session->token])->assertStatus(409);
 
         $this->assertSame(1, Attendance::count());
     }

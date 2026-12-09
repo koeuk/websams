@@ -35,16 +35,16 @@
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        <TableRow v-for="n in notifications.data" :key="n.id">
-                            <TableCell class="whitespace-nowrap font-medium text-slate-900">{{ formatDate(n.created_at) }}</TableCell>
-                            <TableCell class="font-semibold text-slate-900">{{ n.user?.name }}</TableCell>
+                        <TableRow v-for="notification in notifications.data" :key="notification.id">
+                            <TableCell class="whitespace-nowrap font-medium text-slate-900">{{ formatDate(notification.created_at) }}</TableCell>
+                            <TableCell class="font-semibold text-slate-900">{{ notification.user?.name }}</TableCell>
                             <TableCell>
-                                <Badge variant="outline" :class="typeBadgeClass(n.type)">{{ n.type }}</Badge>
+                                <Badge variant="outline" :class="typeBadgeClass(notification.type)">{{ notification.type }}</Badge>
                             </TableCell>
-                            <TableCell class="font-medium text-slate-900">{{ n.title }}</TableCell>
-                            <TableCell class="max-w-[250px] truncate">{{ n.message }}</TableCell>
+                            <TableCell class="font-medium text-slate-900">{{ notification.title }}</TableCell>
+                            <TableCell class="max-w-[250px] truncate">{{ notification.message }}</TableCell>
                             <TableCell class="text-center">
-                                <Badge v-if="n.is_read" variant="outline" class="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">{{ __('Yes') }}</Badge>
+                                <Badge v-if="notification.is_read" variant="outline" class="bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">{{ __('Yes') }}</Badge>
                                 <Badge v-else variant="outline" class="bg-slate-100 text-slate-500 ring-1 ring-slate-200">{{ __('No') }}</Badge>
                             </TableCell>
                         </TableRow>
@@ -94,7 +94,7 @@ const clearFilters = () => {
     router.get('/admin/notifications', {}, { preserveState: false });
 };
 
-const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+const formatDate = (date) => date ? new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
 
 const typeBadgeClass = (type) => ({
     'bg-rose-50 text-rose-700 ring-1 ring-rose-200': type === 'absence',

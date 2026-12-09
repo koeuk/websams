@@ -67,9 +67,9 @@
                             <TableCell class="font-semibold text-slate-900">{{ student.name }}</TableCell>
                             <TableCell>
                                 <RadioGroup v-model="attendances[student.id].status" class="flex gap-4">
-                                    <div v-for="s in statusList" :key="s.value" class="flex items-center gap-1.5">
-                                        <RadioGroupItem :value="s.value" :id="`${s.value}-${student.id}`" :class="s.radioClass" />
-                                        <Label :for="`${s.value}-${student.id}`" class="text-[13px] cursor-pointer" :class="s.labelClass">{{ s.label }}</Label>
+                                    <div v-for="status in statusList" :key="status.value" class="flex items-center gap-1.5">
+                                        <RadioGroupItem :value="status.value" :id="`${status.value}-${student.id}`" :class="status.radioClass" />
+                                        <Label :for="`${status.value}-${student.id}`" class="text-[13px] cursor-pointer" :class="status.labelClass">{{ status.label }}</Label>
                                     </div>
                                 </RadioGroup>
                             </TableCell>
@@ -137,8 +137,8 @@ const loadStudents = async () => {
         });
         students.value = await res.json();
         attendances.value = {};
-        students.value.forEach(s => {
-            attendances.value[s.id] = { status: 'present', remarks: '' };
+        students.value.forEach(student => {
+            attendances.value[student.id] = { status: 'present', remarks: '' };
         });
     } catch {}
     loadingStudents.value = false;

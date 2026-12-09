@@ -46,6 +46,7 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->grou
     Route::delete('/class-students/{classStudent}', [ClassStudentController::class, 'destroy'])->name('class-students.destroy');
     Route::get('/attendance/export', [AttendanceController::class, 'export'])->name('attendance.export');
     Route::resource('attendance', AttendanceController::class);
+    Route::post('/attendance/{attendance}/lock', [AttendanceController::class, 'lock'])->name('attendance.lock');
     Route::get('/bulk-attendance/students', [BulkAttendanceController::class, 'loadStudents'])->name('bulk-attendance.students');
     Route::get('/bulk-attendance', [BulkAttendanceController::class, 'create'])->name('bulk-attendance.create');
     Route::post('/bulk-attendance', [BulkAttendanceController::class, 'store'])->name('bulk-attendance.store');

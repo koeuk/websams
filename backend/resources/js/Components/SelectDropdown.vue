@@ -50,7 +50,7 @@ const emit = defineEmits(['update:modelValue', 'change']);
 const open = ref(false);
 
 const selectedLabel = computed(() => {
-    const found = props.options?.find(o => String(o.value) === String(props.modelValue));
+    const found = props.options?.find(option => String(option.value) === String(props.modelValue));
     return found ? found.label : props.placeholder;
 });
 

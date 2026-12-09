@@ -12,16 +12,16 @@
       <aside class="col-span-12 md:col-span-3">
         <nav class="card p-2 md:sticky md:top-24" :aria-label="__('Profile sections')">
           <button
-            v-for="s in sections"
-            :key="s.key"
+            v-for="section in sections"
+            :key="section.key"
             type="button"
             class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors text-left cursor-pointer"
-            :class="active === s.key ? 'bg-[#162d56] text-white' : 'text-slate-600 hover:bg-slate-50'"
-            :aria-current="active === s.key ? 'page' : undefined"
-            @click="setSection(s.key)"
+            :class="active === section.key ? 'bg-[#162d56] text-white' : 'text-slate-600 hover:bg-slate-50'"
+            :aria-current="active === section.key ? 'page' : undefined"
+            @click="setSection(section.key)"
           >
-            <component :is="s.icon" class="w-4 h-4 shrink-0" aria-hidden="true" />
-            {{ s.label }}
+            <component :is="section.icon" class="w-4 h-4 shrink-0" aria-hidden="true" />
+            {{ section.label }}
           </button>
         </nav>
       </aside>
@@ -95,9 +95,9 @@
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="c in profile.teaching_classes" :key="c.id">
-              <TableCell class="font-semibold text-slate-900">{{ c.class_name || '-' }}</TableCell>
-              <TableCell class="text-slate-600">{{ c.subject_name || '-' }}</TableCell>
+            <TableRow v-for="teachingClass in profile.teaching_classes" :key="teachingClass.id">
+              <TableCell class="font-semibold text-slate-900">{{ teachingClass.class_name || '-' }}</TableCell>
+              <TableCell class="text-slate-600">{{ teachingClass.subject_name || '-' }}</TableCell>
             </TableRow>
             <TableRow v-if="!profile.teaching_classes?.length">
               <TableCell colspan="2" class="text-center py-8 text-slate-400">{{ __('No classes assigned.') }}</TableCell>
@@ -108,7 +108,7 @@
 
       </div>
 
-      <AccountSettings v-if="active === 'profile'" role="teacher" section="profile" :profile="profile" @updated="(u) => Object.assign(profile, u)" />
+      <AccountSettings v-if="active === 'profile'" role="teacher" section="profile" :profile="profile" @updated="(updatedUser) => Object.assign(profile, updatedUser)" />
       <AccountSettings v-if="active === 'password'" role="teacher" section="password" :profile="profile" />
       </div>
     </div>
@@ -150,8 +150,8 @@ onMounted(async () => {
   loading.value = false
 })
 
-const formatDate = (d: string) => d
-  ? new Date(d).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'long', day: 'numeric' })
+const formatDate = (date: string) => date
+  ? new Date(date).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'long', day: 'numeric' })
   : '-'
 
 const personalRows = computed(() => [

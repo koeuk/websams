@@ -22,27 +22,27 @@
 
       <div class="space-y-4 stagger-children">
         <div
-          v-for="a in announcements" :key="a.id"
+          v-for="announcement in announcements" :key="announcement.id"
           class="card card-hover p-5 pl-6 cursor-pointer animate-fade-in-up overflow-hidden"
-          @click="expanded = expanded === a.id ? null : a.id"
+          @click="expanded = expanded === announcement.id ? null : announcement.id"
         >
           <span class="absolute left-0 top-0 bottom-0 w-1" style="background: linear-gradient(180deg, #d8b53a, #a8870f);"></span>
           <div class="flex items-start justify-between gap-4">
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 mb-1 flex-wrap">
-                <h3 class="font-display text-[16px] font-semibold text-slate-900">{{ a.title }}</h3>
-                <span class="badge" :class="audienceConfig[a.audience] ?? ''">{{ __(a.audience) }}</span>
+                <h3 class="font-display text-[16px] font-semibold text-slate-900">{{ announcement.title }}</h3>
+                <span class="badge" :class="audienceConfig[announcement.audience] ?? ''">{{ __(announcement.audience) }}</span>
               </div>
               <p class="text-[12px] text-slate-400">
-                {{ a.author?.name }} · {{ formatDate(a.published_at) }}
-                <span v-if="a.school_class"> · {{ a.school_class?.name }}</span>
+                {{ announcement.author?.name }} · {{ formatDate(announcement.published_at) }}
+                <span v-if="announcement.school_class"> · {{ announcement.school_class?.name }}</span>
               </p>
-              <div v-if="expanded !== a.id" class="text-[13px] text-slate-500 mt-2 line-clamp-2 prose prose-sm max-w-none" v-html="a.body"></div>
-              <div v-else class="text-[13px] text-slate-600 mt-2 prose prose-sm max-w-none" v-html="a.body"></div>
+              <div v-if="expanded !== announcement.id" class="text-[13px] text-slate-500 mt-2 line-clamp-2 prose prose-sm max-w-none" v-html="announcement.body"></div>
+              <div v-else class="text-[13px] text-slate-600 mt-2 prose prose-sm max-w-none" v-html="announcement.body"></div>
             </div>
             <svg
               class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200"
-              :class="expanded === a.id ? 'rotate-180' : ''"
+              :class="expanded === announcement.id ? 'rotate-180' : ''"
               fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
             ><path d="M19 9l-7 7-7-7"/></svg>
           </div>
@@ -78,7 +78,7 @@ const audienceConfig: Record<string, string> = {
 
 const { locale } = useI18n()
 const dateLocale = computed(() => ({ en: 'en-US', km: 'km-KH', zh: 'zh-CN' } as Record<string, string>)[locale.value] ?? 'en-US')
-const formatDate = (d: string) => d
-  ? new Date(d).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'long', day: 'numeric' })
+const formatDate = (date: string) => date
+  ? new Date(date).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'long', day: 'numeric' })
   : ''
 </script>

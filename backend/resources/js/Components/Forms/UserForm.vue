@@ -66,8 +66,8 @@
                             <Select v-model="form.role">
                                 <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select role')" /></SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem v-for="r in roles" :key="r" :value="r">
-                                        {{ r.charAt(0).toUpperCase() + r.slice(1) }}
+                                    <SelectItem v-for="role in roles" :key="role" :value="role">
+                                        {{ role.charAt(0).toUpperCase() + role.slice(1) }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
@@ -84,8 +84,8 @@
                             <Select v-model="form.gender">
                                 <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select')" /></SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem v-for="g in genders" :key="g" :value="g">
-                                        {{ g.charAt(0).toUpperCase() + g.slice(1).toLowerCase() }}
+                                    <SelectItem v-for="gender in genders" :key="gender" :value="gender">
+                                        {{ gender.charAt(0).toUpperCase() + gender.slice(1).toLowerCase() }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
@@ -95,8 +95,8 @@
                             <Select v-model="form.status">
                                 <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select status')" /></SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem v-for="s in statuses" :key="s" :value="s">
-                                        {{ s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() }}
+                                    <SelectItem v-for="status in statuses" :key="status" :value="status">
+                                        {{ status.charAt(0).toUpperCase() + status.slice(1).toLowerCase() }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
@@ -231,8 +231,8 @@ const form = useForm({
 const photoInput = ref(null)
 const photoPreview = ref(null)
 const existingPhotoUrl = () => props.user?.profile_photo ? `/storage/${props.user.profile_photo}` : null
-const onPhotoChange = (e) => {
-    const file = e.target.files?.[0]
+const onPhotoChange = (event) => {
+    const file = event.target.files?.[0]
     if (!file) return
     form.profile_photo = file
     photoPreview.value = URL.createObjectURL(file)
@@ -255,19 +255,19 @@ const { touch, markAllTouched, reset, error } = useFormValidation({
     password: () => (!isEdit.value && !form.password) ? __('Password is required') : null,
 })
 
-watch(() => props.user, (u) => {
+watch(() => props.user, (user) => {
     reset()
-    if (u) {
-        form.name = u.name; form.email = u.email; form.password = ''; form.role = u.role
-        form.phone = u.phone || ''; form.id_number = u.id_number || ''
-        form.gender = u.gender ?? ''
-        form.date_of_birth = u.date_of_birth?.split('T')[0] || ''
-        form.address = u.address || ''
-        form.status = u.status ?? 'active'
-        form.guardian_name = u.guardian_name || ''; form.guardian_phone = u.guardian_phone || ''
-        form.enrollment_date = u.enrollment_date?.split('T')[0] || ''
-        form.department = u.department || ''; form.qualification = u.qualification || ''
-        form.hire_date = u.hire_date?.split('T')[0] || ''
+    if (user) {
+        form.name = user.name; form.email = user.email; form.password = ''; form.role = user.role
+        form.phone = user.phone || ''; form.id_number = user.id_number || ''
+        form.gender = user.gender ?? ''
+        form.date_of_birth = user.date_of_birth?.split('T')[0] || ''
+        form.address = user.address || ''
+        form.status = user.status ?? 'active'
+        form.guardian_name = user.guardian_name || ''; form.guardian_phone = user.guardian_phone || ''
+        form.enrollment_date = user.enrollment_date?.split('T')[0] || ''
+        form.department = user.department || ''; form.qualification = user.qualification || ''
+        form.hire_date = user.hire_date?.split('T')[0] || ''
     } else {
         form.reset(); form.role = 'student'; form.status = 'active'
     }

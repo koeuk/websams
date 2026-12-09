@@ -33,13 +33,13 @@
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    <TableRow v-for="s in semesters.data" :key="s.id">
-                        <TableCell class="font-medium text-gray-900">{{ s.name }}</TableCell>
-                        <TableCell class="text-gray-600">{{ s.academic_year }}</TableCell>
-                        <TableCell class="text-gray-600">{{ formatDate(s.start_date) }}</TableCell>
-                        <TableCell class="text-gray-600">{{ formatDate(s.end_date) }}</TableCell>
+                    <TableRow v-for="semester in semesters.data" :key="semester.id">
+                        <TableCell class="font-medium text-gray-900">{{ semester.name }}</TableCell>
+                        <TableCell class="text-gray-600">{{ semester.academic_year }}</TableCell>
+                        <TableCell class="text-gray-600">{{ formatDate(semester.start_date) }}</TableCell>
+                        <TableCell class="text-gray-600">{{ formatDate(semester.end_date) }}</TableCell>
                         <TableCell class="text-right">
-                            <RowActions @edit="openEdit(s)" @delete="router.visit(`/admin/semesters/${s.id}/delete`, { preserveState: true, preserveScroll: true })" />
+                            <RowActions @edit="openEdit(semester)" @delete="router.visit(`/admin/semesters/${semester.id}/delete`, { preserveState: true, preserveScroll: true })" />
                         </TableCell>
                     </TableRow>
                     <TableRow v-if="!semesters.data?.length">
@@ -90,7 +90,7 @@ const clearFilters = () => {
 const showForm = ref(false);
 const editingSemester = ref(null);
 const openCreate = () => { editingSemester.value = null; showForm.value = true; };
-const openEdit = (s) => { editingSemester.value = s; showForm.value = true; };
+const openEdit = (semester) => { editingSemester.value = semester; showForm.value = true; };
 
-const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '-';
+const formatDate = (date) => date ? new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '-';
 </script>

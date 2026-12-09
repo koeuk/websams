@@ -39,19 +39,19 @@
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        <TableRow v-for="c in classes.data" :key="c.id">
+                        <TableRow v-for="schoolClass in classes.data" :key="schoolClass.id">
                             <TableCell class="font-semibold text-slate-900">
-                                <Link :href="`/admin/classes/${c.id}`" class="hover:text-beltei transition-colors">{{ c.name }}</Link>
+                                <Link :href="`/admin/classes/${schoolClass.id}`" class="hover:text-beltei transition-colors">{{ schoolClass.name }}</Link>
                             </TableCell>
-                            <TableCell>{{ c.section || '-' }}</TableCell>
-                            <TableCell>{{ c.course?.name || '-' }}</TableCell>
+                            <TableCell>{{ schoolClass.section || '-' }}</TableCell>
+                            <TableCell>{{ schoolClass.course?.name || '-' }}</TableCell>
                             <TableCell>
-                                <Badge variant="secondary">{{ c.academic_year }}</Badge>
+                                <Badge variant="secondary">{{ schoolClass.academic_year }}</Badge>
                             </TableCell>
-                            <TableCell class="font-mono text-[13px]">{{ c.subjects_count }}</TableCell>
-                            <TableCell class="font-mono text-[13px]" :class="c.capacity && c.students_count >= c.capacity ? 'text-rose-600' : ''">{{ c.students_count }}<span v-if="c.capacity" class="text-slate-400"> / {{ c.capacity }}</span></TableCell>
+                            <TableCell class="font-mono text-[13px]">{{ schoolClass.subjects_count }}</TableCell>
+                            <TableCell class="font-mono text-[13px]" :class="schoolClass.capacity && schoolClass.students_count >= schoolClass.capacity ? 'text-rose-600' : ''">{{ schoolClass.students_count }}<span v-if="schoolClass.capacity" class="text-slate-400"> / {{ schoolClass.capacity }}</span></TableCell>
                             <TableCell class="text-right">
-                                <RowActions :view-href="`/admin/classes/${c.id}`" @edit="openEdit(c)" @delete="router.visit(`/admin/classes/${c.id}/delete`, { preserveState: true, preserveScroll: true })" />
+                                <RowActions :view-href="`/admin/classes/${schoolClass.id}`" @edit="openEdit(schoolClass)" @delete="router.visit(`/admin/classes/${schoolClass.id}/delete`, { preserveState: true, preserveScroll: true })" />
                             </TableCell>
                         </TableRow>
                         <TableRow v-if="!classes.data?.length">
@@ -108,6 +108,6 @@ const showForm = ref(false);
 const editingClass = ref(null);
 
 const openCreate = () => { editingClass.value = null; showForm.value = true; };
-const openEdit = (c) => { editingClass.value = c; showForm.value = true; };
+const openEdit = (schoolClass) => { editingClass.value = schoolClass; showForm.value = true; };
 
 </script>

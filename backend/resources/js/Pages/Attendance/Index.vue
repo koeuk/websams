@@ -200,9 +200,9 @@ const classFilter = ref(props.filters?.class_id || '');
 const subjectFilter = ref(props.filters?.subject_id || '');
 const statusFilter = ref(props.filters?.status || '');
 
-const courseOptions = computed(() => (props.courses || []).map(c => ({ value: c.id, label: c.name })));
-const classOptions = computed(() => (props.classes || []).map(c => ({ value: c.id, label: c.name })));
-const subjectOptions = computed(() => (props.subjects || []).map(s => ({ value: s.id, label: s.name })));
+const courseOptions = computed(() => (props.courses || []).map(course => ({ value: course.id, label: course.name })));
+const classOptions = computed(() => (props.classes || []).map(schoolClass => ({ value: schoolClass.id, label: schoolClass.name })));
+const subjectOptions = computed(() => (props.subjects || []).map(subject => ({ value: subject.id, label: subject.name })));
 const statusOptions = computed(() => props.statuses || []);
 const dateFrom = ref(props.filters?.date_from || '');
 const dateTo = ref(props.filters?.date_to || '');
@@ -230,7 +230,7 @@ const exportUrl = (format) => {
         course_id: courseFilter.value, class_id: classFilter.value, subject_id: subjectFilter.value,
         status: statusFilter.value, date_from: dateFrom.value, date_to: dateTo.value,
     };
-    Object.entries(current).forEach(([k, v]) => { if (v) params.append(`filter[${k}]`, v); });
+    Object.entries(current).forEach(([key, value]) => { if (value) params.append(`filter[${key}]`, value); });
     return `/admin/attendance/export?${params}`;
 };
 

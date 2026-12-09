@@ -151,7 +151,7 @@ class AttendanceController extends Controller
         $attendance->load(['student', 'classSubject.subject.course', 'classSubject.schoolClass', 'recorder', 'updater', 'timeSlot', 'qrSession']);
 
         return Inertia::render('Attendance/Show', [
-            'record' => $attendance,
+            'record' => $attendance->setAttribute('is_locked', $attendance->isLocked()),
         ]);
     }
 
@@ -189,6 +189,17 @@ class AttendanceController extends Controller
         $attendance->update($validated);
 
         return redirect()->route('admin.attendance.index')->with('success', 'Attendance updated successfully.');
+    }
+
+    /** Lock or unlock a record against teacher edits. */
+    public function lock(Attendance $attendance)
+    {
+        $attendance->update([
+            'locked_at'  => $attendance->locked_at ? null : now(),
+            'updated_by' => auth()->id(),
+        ]);
+
+        return back()->with('success', $attendance->locked_at ? 'Record locked.' : 'Record unlocked.');
     }
 
     public function destroy(Attendance $attendance)

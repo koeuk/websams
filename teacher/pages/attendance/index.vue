@@ -93,7 +93,7 @@ definePageMeta({ middleware: 'auth' })
 const { apiFetch } = useApi()
 const { locale } = useI18n()
 const dateLocale = computed(() => ({ en: 'en-US', km: 'km-KH', zh: 'zh-CN' } as Record<string, string>)[locale.value] ?? 'en-US')
-const formatDate = (d: string) => d ? new Date(d).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric' }) : '-'
+const formatDate = (date: string) => date ? new Date(date).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric' }) : '-'
 
 const classes = ref<any[]>([])
 const attendance = ref<any>({ data: [] })
@@ -104,22 +104,22 @@ const loading = ref(true)
 const page = ref(1)
 const rows = computed(() => attendance.value?.data ?? [])
 const search = useDebouncedSearch(() => { page.value = 1; loadAttendance() })
-const goToPage = (p: number) => { page.value = p; loadAttendance() }
+const goToPage = (pageNumber: number) => { page.value = pageNumber; loadAttendance() }
 
 const classOptions = computed(() => [
   { value: '', label: __('All Classes') },
-  ...classes.value.map((c: any) => ({
-    value: String(c.id),
-    label: `${c.school_class?.name} - ${c.subject?.name}`,
+  ...classes.value.map((schoolClass: any) => ({
+    value: String(schoolClass.id),
+    label: `${schoolClass.school_class?.name} - ${schoolClass.subject?.name}`,
   })),
 ])
 
-const statusLabel = (s: string) => ({
+const statusLabel = (status: string) => ({
   present: 'Present',
   absent:  'Absent',
   late:    'Late',
   excused: 'Excused',
-} as Record<string, string>)[s] ?? s
+} as Record<string, string>)[status] ?? status
 
 onMounted(async () => {
   try {

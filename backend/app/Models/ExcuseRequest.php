@@ -8,13 +8,37 @@ class ExcuseRequest extends Model
 {
     protected $fillable = [
         'student_id', 'attendance_id', 'reason',
-        'type', 'date_from', 'date_to', 'attachment_path',
+        'class_subject_id', 'type', 'date_from', 'date_to', 'attachment_path',
         'status', 'reviewed_by', 'reviewed_at', 'reviewer_note',
     ];
 
     protected $casts = ['reviewed_at' => 'datetime', 'date_from' => 'date', 'date_to' => 'date'];
 
     public const TYPES = ['sick', 'family', 'official', 'other'];
+
+    /** A request for an existing record inherits its class and date. */
+    protected static function booted(): void
+    {
+        static::creating(function (self $excuse) {
+            if ($excuse->attendance_id && (!$excuse->class_subject_id || !$excuse->date_from)) {
+                $attendance = Attendance::find($excuse->attendance_id);
+                $excuse->class_subject_id ??= $attendance?->class_subject_id;
+                $excuse->date_from ??= $attendance?->date;
+                $excuse->date_to ??= $attendance?->date;
+            }
+        });
+    }
+
+    /** Is there an approved excuse covering this student, class and date? */
+    public static function covers(int $studentId, int $classSubjectId, string $date): bool
+    {
+        return static::where('student_id', $studentId)
+            ->where('class_subject_id', $classSubjectId)
+            ->where('status', 'approved')
+            ->whereDate('date_from', '<=', $date)
+            ->whereDate('date_to', '>=', $date)
+            ->exists();
+    }
 
     protected $appends = ['attachment_url'];
 
@@ -25,5 +49,6 @@ class ExcuseRequest extends Model
 
     public function student()    { return $this->belongsTo(User::class, 'student_id')->withTrashed(); }
     public function attendance() { return $this->belongsTo(Attendance::class); }
+    public function classSubject() { return $this->belongsTo(ClassSubject::class)->withTrashed(); }
     public function reviewer()   { return $this->belongsTo(User::class, 'reviewed_by')->withTrashed(); }
 }

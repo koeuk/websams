@@ -21,7 +21,7 @@ const fetchLocaleSettings = async (
 
     // English is always available as the fallback locale, even if not explicitly listed.
     if (Array.isArray(res?.enabled_languages) && res.enabled_languages.length) {
-      const list = res.enabled_languages.filter((c) => messages[c])
+      const list = res.enabled_languages.filter((languageCode) => messages[languageCode])
       enabled.value = list.includes('en') ? list : ['en', ...list]
     }
     if (res?.default_language && messages[res.default_language]) {
@@ -45,7 +45,7 @@ export const useI18n = () => {
       fetchLocaleSettings(enabled, defaultLang)
     }
   }
-  const locales = computed(() => ALL_LOCALES.filter((l) => enabled.value.includes(l.code)))
+  const locales = computed(() => ALL_LOCALES.filter((localeOption) => enabled.value.includes(localeOption.code)))
   watch(enabled, (list) => {
     if (!list.includes(locale.value)) locale.value = list.includes(defaultLang.value) ? defaultLang.value : (list[0] ?? 'en')
   })

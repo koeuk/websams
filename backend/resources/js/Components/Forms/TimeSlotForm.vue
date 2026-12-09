@@ -42,8 +42,8 @@
                         <SelectValue :placeholder="__('Select type…')" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem v-for="t in types" :key="t.value" :value="t.value">
-                            {{ t.label }}
+                        <SelectItem v-for="type in types" :key="type.value" :value="type.value">
+                            {{ type.label }}
                         </SelectItem>
                     </SelectContent>
                 </Select>

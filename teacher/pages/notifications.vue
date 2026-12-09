@@ -21,19 +21,19 @@
         </EmptyHeader>
       </Empty>
       <div
-        v-for="n in notifications" :key="n.id"
+        v-for="notification in notifications" :key="notification.id"
         class="flex items-start gap-4 px-5 py-4 border-b border-slate-50 last:border-0 cursor-pointer hover:bg-slate-50/70 transition-colors"
-        :class="!n.is_read ? 'bg-blue-50/30' : ''"
-        @click="markRead(n)"
+        :class="!notification.is_read ? 'bg-blue-50/30' : ''"
+        @click="markRead(notification)"
       >
         <div class="shrink-0 mt-0.5">
-          <span class="w-2 h-2 rounded-full mt-1.5 block" :class="n.is_read ? 'bg-slate-200' : 'bg-blue-500'"></span>
+          <span class="w-2 h-2 rounded-full mt-1.5 block" :class="notification.is_read ? 'bg-slate-200' : 'bg-blue-500'"></span>
         </div>
         <div class="flex-1 min-w-0">
-          <p class="text-[13px] text-slate-800 font-medium leading-snug">{{ n.message }}</p>
-          <p class="text-[11px] text-slate-400 mt-1">{{ formatDate(n.created_at) }}</p>
+          <p class="text-[13px] text-slate-800 font-medium leading-snug">{{ notification.message }}</p>
+          <p class="text-[11px] text-slate-400 mt-1">{{ formatDate(notification.created_at) }}</p>
         </div>
-        <span v-if="n.type" class="badge shrink-0" :class="typeConfig[n.type] ?? typeConfig.info">{{ n.type }}</span>
+        <span v-if="notification.type" class="badge shrink-0" :class="typeConfig[notification.type] ?? typeConfig.info">{{ notification.type }}</span>
       </div>
     </div>
   </div>
@@ -55,20 +55,20 @@ onMounted(async () => {
 })
 
 const notifications = computed(() => data.value?.data ?? [])
-const unreadCount = computed(() => notifications.value.filter((n: any) => !n.is_read).length)
+const unreadCount = computed(() => notifications.value.filter((notification: any) => !notification.is_read).length)
 
-const markRead = async (n: any) => {
-  if (n.is_read) return
+const markRead = async (notification: any) => {
+  if (notification.is_read) return
   try {
-    await apiFetch(`/teacher/notifications/${n.id}/read`, { method: 'PUT' })
-    n.is_read = true
+    await apiFetch(`/teacher/notifications/${notification.id}/read`, { method: 'PUT' })
+    notification.is_read = true
   } catch {}
 }
 
 const markAllRead = async () => {
   try {
     await apiFetch('/teacher/notifications/read-all', { method: 'POST' })
-    notifications.value.forEach((n: any) => { n.is_read = true })
+    notifications.value.forEach((notification: any) => { notification.is_read = true })
   } catch {}
 }
 
@@ -81,5 +81,5 @@ const typeConfig: Record<string, string> = {
 
 const { locale } = useI18n()
 const dateLocale = computed(() => ({ en: 'en-US', km: 'km-KH', zh: 'zh-CN' } as Record<string, string>)[locale.value] ?? 'en-US')
-const formatDate = (d: string) => d ? new Date(d).toLocaleDateString(dateLocale.value, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
+const formatDate = (date: string) => date ? new Date(date).toLocaleDateString(dateLocale.value, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''
 </script>

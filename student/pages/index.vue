@@ -185,10 +185,10 @@
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="c in dashboard.enrolledClasses" :key="c.id">
-              <TableCell class="font-semibold text-slate-900">{{ c.name }}</TableCell>
-              <TableCell>{{ c.section || '-' }}</TableCell>
-              <TableCell><span class="badge badge-neutral">{{ c.academic_year?.name ?? c.academic_year }}</span></TableCell>
+            <TableRow v-for="enrolledClass in dashboard.enrolledClasses" :key="enrolledClass.id">
+              <TableCell class="font-semibold text-slate-900">{{ enrolledClass.name }}</TableCell>
+              <TableCell>{{ enrolledClass.section || '-' }}</TableCell>
+              <TableCell><span class="badge badge-neutral">{{ enrolledClass.academic_year?.name ?? enrolledClass.academic_year }}</span></TableCell>
             </TableRow>
             <TableRow v-if="!dashboard.enrolledClasses?.length">
               <TableCell colspan="3" class="text-center py-8 text-slate-400">{{ __('Not enrolled in any classes.') }}</TableCell>

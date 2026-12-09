@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('student_id')->constrained('users')->restrictOnDelete();
             $table->foreignId('attendance_id')->nullable()->constrained('attendances')->cascadeOnDelete(); // null = requested in advance
+            $table->foreignId('class_subject_id')->nullable()->constrained('class_subject')->cascadeOnDelete();
             $table->string('type', 20)->default('other');   // sick, family, official, other
             $table->date('date_from')->nullable();
             $table->date('date_to')->nullable();

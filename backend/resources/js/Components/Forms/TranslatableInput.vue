@@ -65,11 +65,11 @@ const locales = computed(() => props.locales ?? enabledLocales.value)
 const active = ref(locales.value[0]?.code ?? 'en')
 
 watch(locales, (list) => {
-    if (!list.find((l) => l.code === active.value)) active.value = list[0]?.code ?? 'en'
+    if (!list.find((localeOption) => localeOption.code === active.value)) active.value = list[0]?.code ?? 'en'
 })
 
 const activeIndex = computed(() =>
-    Math.max(0, locales.value.findIndex((l) => l.code === active.value))
+    Math.max(0, locales.value.findIndex((locale) => locale.code === active.value))
 )
 
 const placeholderFor = (code) => {

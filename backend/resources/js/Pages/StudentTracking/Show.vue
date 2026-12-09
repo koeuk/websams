@@ -113,10 +113,10 @@
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            <TableRow v-for="c in student.enrolled_classes" :key="c.id">
-                                <TableCell class="font-semibold text-slate-900">{{ c.name }}</TableCell>
-                                <TableCell>{{ c.section || '-' }}</TableCell>
-                                <TableCell>{{ c.academic_year }}</TableCell>
+                            <TableRow v-for="enrolledClass in student.enrolled_classes" :key="enrolledClass.id">
+                                <TableCell class="font-semibold text-slate-900">{{ enrolledClass.name }}</TableCell>
+                                <TableCell>{{ enrolledClass.section || '-' }}</TableCell>
+                                <TableCell>{{ enrolledClass.academic_year }}</TableCell>
                             </TableRow>
                         </TableBody>
                     </Table>
@@ -147,18 +147,18 @@
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            <TableRow v-for="r in recentRecords" :key="r.id">
-                                <TableCell class="whitespace-nowrap font-medium text-slate-900">{{ formatDate(r.date) }}</TableCell>
-                                <TableCell class="font-semibold text-slate-900">{{ r.student_name }}</TableCell>
-                                <TableCell>{{ r.academic_year || '-' }}</TableCell>
-                                <TableCell>{{ r.semester || '-' }}</TableCell>
-                                <TableCell>{{ r.course }}</TableCell>
-                                <TableCell>{{ r.subject }}</TableCell>
-                                <TableCell>{{ r.class }}</TableCell>
+                            <TableRow v-for="record in recentRecords" :key="record.id">
+                                <TableCell class="whitespace-nowrap font-medium text-slate-900">{{ formatDate(record.date) }}</TableCell>
+                                <TableCell class="font-semibold text-slate-900">{{ record.student_name }}</TableCell>
+                                <TableCell>{{ record.academic_year || '-' }}</TableCell>
+                                <TableCell>{{ record.semester || '-' }}</TableCell>
+                                <TableCell>{{ record.course }}</TableCell>
+                                <TableCell>{{ record.subject }}</TableCell>
+                                <TableCell>{{ record.class }}</TableCell>
                                 <TableCell>
-                                    <Badge variant="outline" :class="statusClass(r.status)">{{ r.status }}</Badge>
+                                    <Badge variant="outline" :class="statusClass(record.status)">{{ record.status }}</Badge>
                                 </TableCell>
-                                <TableCell>{{ stripHtml(r.remarks) || '-' }}</TableCell>
+                                <TableCell>{{ stripHtml(record.remarks) || '-' }}</TableCell>
                             </TableRow>
                             <TableRow v-if="!recentRecords?.length">
                                 <TableCell colspan="9" class="text-center py-8 text-slate-400">{{ __('No records.') }}</TableCell>
@@ -185,13 +185,13 @@ import { stripHtml } from '@/lib/utils';
 const props = defineProps({ student: Object, bySubject: Array, overall: Object, recentRecords: Array, semester: Object, semesters: Array, filters: Object });
 
 const semesterFilter = ref(props.filters?.semester_id || '');
-const semesterOptions = computed(() => (props.semesters || []).map(s => ({ value: s.id, label: `${s.name} (${s.academic_year})` })));
+const semesterOptions = computed(() => (props.semesters || []).map(semester => ({ value: semester.id, label: `${semester.name} (${semester.academic_year})` })));
 
 const changeSemester = () => {
     router.get(`/admin/student-tracking/${props.student.id}`, { filter: { semester_id: semesterFilter.value || undefined } }, { preserveState: true });
 };
 
-const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '-';
+const formatDate = (date) => date ? new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '-';
 
 const statusClass = (status) => ({
     'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200': status === 'present',

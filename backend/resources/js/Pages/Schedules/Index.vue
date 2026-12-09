@@ -71,14 +71,14 @@
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                <TableRow v-for="s in daySchedules" :key="s.id">
-                                    <TableCell class="font-medium text-slate-900 whitespace-nowrap">{{ s.time_slot?.name }} ({{ s.time_slot?.start_time?.slice(0,5) }} - {{ s.time_slot?.end_time?.slice(0,5) }})</TableCell>
-                                    <TableCell>{{ s.class_subject?.school_class?.name }}</TableCell>
-                                    <TableCell>{{ s.class_subject?.subject?.name }}</TableCell>
-                                    <TableCell>{{ s.class_subject?.teacher?.name }}</TableCell>
-                                    <TableCell>{{ s.room || '-' }}</TableCell>
+                                <TableRow v-for="schedule in daySchedules" :key="schedule.id">
+                                    <TableCell class="font-medium text-slate-900 whitespace-nowrap">{{ schedule.time_slot?.name }} ({{ schedule.time_slot?.start_time?.slice(0,5) }} - {{ schedule.time_slot?.end_time?.slice(0,5) }})</TableCell>
+                                    <TableCell>{{ schedule.class_subject?.school_class?.name }}</TableCell>
+                                    <TableCell>{{ schedule.class_subject?.subject?.name }}</TableCell>
+                                    <TableCell>{{ schedule.class_subject?.teacher?.name }}</TableCell>
+                                    <TableCell>{{ schedule.room || '-' }}</TableCell>
                                     <TableCell class="text-right">
-                                        <RowActions @edit="openEdit(s)" @delete="router.visit(`/admin/schedules/${s.id}/delete`, { preserveState: true, preserveScroll: true })" />
+                                        <RowActions @edit="openEdit(schedule)" @delete="router.visit(`/admin/schedules/${schedule.id}/delete`, { preserveState: true, preserveScroll: true })" />
                                     </TableCell>
                                 </TableRow>
                             </TableBody>
@@ -126,10 +126,10 @@ const filteredSchedules = computed(() => {
     if (!q) return props.schedules || {};
     const out = {};
     for (const [day, items] of Object.entries(props.schedules || {})) {
-        const hits = items.filter(s => [
-            s.class_subject?.school_class?.name, s.class_subject?.subject?.name, s.class_subject?.subject?.code,
-            s.class_subject?.teacher?.name, s.time_slot?.name, s.room,
-        ].some(v => String(v ?? '').toLowerCase().includes(q)));
+        const hits = items.filter(schedule => [
+            schedule.class_subject?.school_class?.name, schedule.class_subject?.subject?.name, schedule.class_subject?.subject?.code,
+            schedule.class_subject?.teacher?.name, schedule.time_slot?.name, schedule.room,
+        ].some(value => String(value ?? '').toLowerCase().includes(q)));
         if (hits.length) out[day] = hits;
     }
     return out;
@@ -150,11 +150,11 @@ const setDay = (key) => {
     window.history.replaceState(window.history.state, '', url);
 };
 const dayTabs = computed(() => {
-    const counts = Object.fromEntries(Object.entries(filteredSchedules.value).map(([d, items]) => [d, items.length]));
-    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+    const counts = Object.fromEntries(Object.entries(filteredSchedules.value).map(([day, items]) => [day, items.length]));
+    const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
     return [
         { key: 'all', label: __('All'), count: total },
-        ...dayOrder.map((d) => ({ key: d, label: dayLabels[d], count: counts[d] || 0 })),
+        ...dayOrder.map((day) => ({ key: day, label: dayLabels[day], count: counts[day] || 0 })),
     ];
 });
 const visibleSchedules = computed(() => {
@@ -171,6 +171,6 @@ const showForm = ref(false);
 const editingSchedule = ref(null);
 
 const openCreate = () => { editingSchedule.value = null; showForm.value = true; };
-const openEdit = (s) => { editingSchedule.value = s; showForm.value = true; };
+const openEdit = (schedule) => { editingSchedule.value = schedule; showForm.value = true; };
 
 </script>

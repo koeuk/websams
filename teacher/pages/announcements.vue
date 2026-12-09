@@ -23,20 +23,20 @@
           </EmptyHeader>
         </Empty>
       </div>
-      <div v-for="a in announcements" :key="a.id" class="card p-5 animate-fade-in-up">
+      <div v-for="announcement in announcements" :key="announcement.id" class="card p-5 animate-fade-in-up">
         <div class="flex items-start justify-between gap-4">
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 mb-1 flex-wrap">
-              <h3 class="font-semibold text-slate-900">{{ a.title }}</h3>
-              <span class="badge" :class="audienceConfig[a.audience] ?? ''">{{ __(audienceLabel(a.audience)) }}</span>
+              <h3 class="font-semibold text-slate-900">{{ announcement.title }}</h3>
+              <span class="badge" :class="audienceConfig[announcement.audience] ?? ''">{{ __(audienceLabel(announcement.audience)) }}</span>
             </div>
-            <div class="text-[13px] text-slate-500 line-clamp-2 prose prose-sm max-w-none" v-html="a.body"></div>
-            <p class="text-[11px] text-slate-400 mt-2">{{ __('Published {date}', { date: formatDate(a.published_at) }) }}</p>
+            <div class="text-[13px] text-slate-500 line-clamp-2 prose prose-sm max-w-none" v-html="announcement.body"></div>
+            <p class="text-[11px] text-slate-400 mt-2">{{ __('Published {date}', { date: formatDate(announcement.published_at) }) }}</p>
           </div>
           <div class="shrink-0">
             <RowActions :items="[
-              { label: __('Edit'), icon: Pencil, iconClass: 'text-blue-500', onSelect: () => openEdit(a) },
-              { label: __('Delete'), icon: Trash2, danger: true, onSelect: () => remove(a) },
+              { label: __('Edit'), icon: Pencil, iconClass: 'text-blue-500', onSelect: () => openEdit(announcement) },
+              { label: __('Delete'), icon: Trash2, danger: true, onSelect: () => remove(announcement) },
             ]" />
           </div>
         </div>
@@ -44,7 +44,7 @@
     </div>
 
     <!-- Form dialog -->
-    <Dialog :open="showForm" @update:open="(v) => !v && (showForm = false)">
+    <Dialog :open="showForm" @update:open="(isOpen) => !isOpen && (showForm = false)">
       <DialogContent class="max-w-lg">
         <DialogHeader>
           <DialogTitle>{{ editing ? __('Edit Announcement') : __('New Announcement') }}</DialogTitle>
@@ -94,9 +94,9 @@ const loading = ref(true)
 const showForm = ref(false)
 
 const emptyTr = () => ({ en: '', km: '', zh: '' })
-const readTr = (v: any) => {
-  if (!v) return emptyTr()
-  if (typeof v === 'string') return { ...emptyTr(), en: v }
+const readTr = (value: any) => {
+  if (!value) return emptyTr()
+  if (typeof value === 'string') return { ...emptyTr(), en: value }
   return { ...emptyTr(), ...v }
 }
 
@@ -121,13 +121,13 @@ const openNew = () => {
   form.value = { title: emptyTr(), body: emptyTr(), audience: 'students', class_id: '' }
   showForm.value = true
 }
-const openEdit = (a: any) => {
-  editing.value = a
+const openEdit = (announcement: any) => {
+  editing.value = announcement
   form.value = {
-    title: readTr(a.title_translations ?? a.title),
-    body: readTr(a.body_translations ?? a.body),
-    audience: a.audience,
-    class_id: a.class_id ?? '',
+    title: readTr(announcement.title_translations ?? announcement.title),
+    body: readTr(announcement.body_translations ?? announcement.body),
+    audience: announcement.audience,
+    class_id: announcement.class_id ?? '',
   }
   showForm.value = true
 }
@@ -146,11 +146,11 @@ const save = async () => {
   saving.value = false
 }
 
-const remove = async (a: any) => {
+const remove = async (announcement: any) => {
   if (!confirm(__('Delete this announcement?'))) return
   try {
-    await apiFetch(`/teacher/announcements/${a.id}`, { method: 'DELETE' })
-    data.value.data = data.value.data.filter((x: any) => x.id !== a.id)
+    await apiFetch(`/teacher/announcements/${announcement.id}`, { method: 'DELETE' })
+    data.value.data = data.value.data.filter((existing: any) => existing.id !== announcement.id)
   } catch {}
 }
 
@@ -166,13 +166,13 @@ const audienceConfig: Record<string, string> = {
   teachers: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
 }
 
-const audienceLabel = (a: string) => ({
+const audienceLabel = (audience: string) => ({
   all:      'Everyone',
   students: 'Students only',
   teachers: 'Teachers only',
-} as Record<string, string>)[a] ?? a
+} as Record<string, string>)[audience] ?? audience
 
 const { locale } = useI18n()
 const dateLocale = computed(() => ({ en: 'en-US', km: 'km-KH', zh: 'zh-CN' } as Record<string, string>)[locale.value] ?? 'en-US')
-const formatDate = (d: string) => d ? new Date(d).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric' }) : '—'
+const formatDate = (date: string) => date ? new Date(date).toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric' }) : '—'
 </script>

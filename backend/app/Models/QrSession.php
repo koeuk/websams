@@ -33,6 +33,20 @@ class QrSession extends Model
     public function teacher()      { return $this->belongsTo(User::class, 'teacher_id')->withTrashed(); }
     public function timeSlot()     { return $this->belongsTo(TimeSlot::class)->withTrashed(); }
 
+    /** A short, easy-to-type code (no 0/O or 1/I), unique among sessions. */
+    public static function generateToken(int $length = 8): string
+    {
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        do {
+            $token = '';
+            for ($i = 0; $i < $length; $i++) {
+                $token .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+            }
+        } while (static::where('token', $token)->exists());
+
+        return $token;
+    }
+
     public function scopeOpen($query)
     {
         return $query->where('is_active', true)->where('expires_at', '>', now());

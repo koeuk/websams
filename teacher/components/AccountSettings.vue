@@ -83,9 +83,9 @@ const { apiFetch } = useApi()
 const { fetchUser } = useAuth()
 
 // First validation message from a Laravel 422, or a generic fallback
-const errorText = (e: any) => {
-  const errors = e?.data?.errors
-  return (errors && (Object.values(errors)[0] as string[])[0]) || e?.data?.message || __('Something went wrong.')
+const errorText = (error: any) => {
+  const errors = error?.data?.errors
+  return (errors && (Object.values(errors)[0] as string[])[0]) || error?.data?.message || __('Something went wrong.')
 }
 
 const form = reactive({ phone: props.profile?.phone ?? '', address: props.profile?.address ?? '' })
@@ -98,8 +98,8 @@ const config = useRuntimeConfig()
 const storageBase = (config.public.apiBase as string).replace(/\/api\/?$/, '/storage')
 const photoPreview = ref<string | null>(props.profile?.profile_photo ? `${storageBase}/${props.profile.profile_photo}` : null)
 
-const onPhoto = (e: Event) => {
-  photo.value = (e.target as HTMLInputElement).files?.[0] ?? null
+const onPhoto = (event: Event) => {
+  photo.value = (event.target as HTMLInputElement).files?.[0] ?? null
   if (photo.value) photoPreview.value = URL.createObjectURL(photo.value)
 }
 

@@ -90,7 +90,7 @@ class QrAttendController extends Controller
     /** A static token matches directly; a rotating code is checked against the student's open sessions. */
     private function findSession(string $code, int $studentId): ?QrSession
     {
-        $static = QrSession::open()->where('rotate_seconds', 0)->where('token', $code)->first();
+        $static = QrSession::open()->where('rotate_seconds', 0)->where('token', strtoupper(trim($code)))->first();
         if ($static) {
             return $static;
         }

@@ -355,7 +355,7 @@ const toggleGroup = (key) => {
     groupState.value = { ...groupState.value, [key]: !isGroupOpen(key) };
     if (typeof window !== 'undefined') localStorage.setItem(GROUPS_KEY, JSON.stringify(groupState.value));
 };
-const groupHasActive = (group) => group.items.some((i) => isActive(i.href));
+const groupHasActive = (group) => group.items.some((item) => isActive(item.href));
 watch(
     () => page.url,
     () => {
@@ -373,7 +373,7 @@ function isActive(href) {
 
 const vClickOutside = {
     beforeMount(el, binding) {
-        el.__clickOutside = (e) => { if (!(el === e.target || el.contains(e.target))) binding.value(e); };
+        el.__clickOutside = (event) => { if (!(el === event.target || el.contains(event.target))) binding.value(event); };
         document.addEventListener('click', el.__clickOutside);
     },
     unmounted(el) { document.removeEventListener('click', el.__clickOutside); },

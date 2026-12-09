@@ -246,7 +246,7 @@ const navigation = computed<NavGroup[]>(() => [
 ])
 
 const currentLocaleName = computed(() => {
-  const found = (locales.value as any[]).find((l) => l.code === locale.value)
+  const found = (locales.value as any[]).find((localeOption) => localeOption.code === locale.value)
   return found?.name ?? locale.value
 })
 

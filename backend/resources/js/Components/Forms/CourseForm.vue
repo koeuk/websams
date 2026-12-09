@@ -94,12 +94,12 @@ const readTranslations = (value) => {
     return { ...emptyTranslations(), ...value }
 }
 
-watch(() => props.course, (c) => {
+watch(() => props.course, (course) => {
     reset()
-    if (c) {
-        form.name = readTranslations(c.name_translations ?? c.name)
-        form.code = c.code
-        form.description = readTranslations(c.description_translations ?? c.description)
+    if (course) {
+        form.name = readTranslations(course.name_translations ?? course.name)
+        form.code = course.code
+        form.description = readTranslations(course.description_translations ?? course.description)
     } else {
         form.reset()
         form.name = emptyTranslations()

@@ -34,8 +34,8 @@
           <Input
             v-model="token"
             type="text"
-            class="font-mono text-[13px]"
-            :placeholder="__('Paste or type the QR token...')"
+            class="font-mono text-[15px] tracking-[0.2em] uppercase text-center"
+            :placeholder="__('Type the code shown by your teacher...')"
             @keyup.enter="attend"
           />
         </div>
@@ -72,17 +72,57 @@ const loading = ref(false)
 const success = ref('')
 const error = ref('')
 
+// Stable per-browser id, sent with each check-in so staff can spot one device used for many students
+const deviceId = () => {
+  if (!import.meta.client) return undefined
+  let id = localStorage.getItem('websams_device_id')
+  if (!id) {
+    id = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
+    localStorage.setItem('websams_device_id', id)
+  }
+  return id
+}
+
+const getLocation = () => new Promise<{ latitude: number; longitude: number } | null>((resolve) => {
+  if (!navigator.geolocation) return resolve(null)
+  navigator.geolocation.getCurrentPosition(
+    (p) => resolve({ latitude: p.coords.latitude, longitude: p.coords.longitude }),
+    () => resolve(null),
+    { enableHighAccuracy: true, timeout: 15000 },
+  )
+})
+
+const submit = (location?: { latitude: number; longitude: number } | null) =>
+  apiFetch('/student/attend', {
+    method: 'POST',
+    body: { token: token.value.trim(), device_id: deviceId(), ...(location ?? {}) },
+  })
+
 const attend = async () => {
   if (!token.value.trim()) return
   loading.value = true
   success.value = ''
   error.value = ''
   try {
-    const res = await apiFetch('/student/attend', { method: 'POST', body: { token: token.value.trim() } })
-    success.value = (res as any).message ?? __('Attendance recorded!')
+    let res: any
+    try {
+      res = await submit()
+    } catch (e: any) {
+      // The class requires a location: ask for it once and retry
+      if (e?.data?.code !== 'location_required') throw e
+      const location = await getLocation()
+      if (!location) throw { data: { message: __('This class requires your location. Please allow location access and try again.') } }
+      res = await submit(location)
+    }
+    success.value = res?.message ? __(res.message) : __('Attendance recorded!')
     token.value = ''
   } catch (e: any) {
-    error.value = e?.data?.message ?? __('Failed to record attendance. The QR code may be invalid or expired.')
+    const data = e?.data
+    if (data?.code === 'too_far') {
+      error.value = __('You are too far from the classroom ({m} m away).', { m: data.distance })
+    } else {
+      error.value = data?.message ? __(data.message) : __('Failed to record attendance. The QR code may be invalid or expired.')
+    }
   }
   loading.value = false
 }

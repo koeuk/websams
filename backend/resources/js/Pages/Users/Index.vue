@@ -137,9 +137,9 @@ const props = defineProps({
     yearLevels: Array,
 });
 
-const roleOptions   = computed(() => (props.roles   || []).map(r => ({ value: r, label: r.charAt(0).toUpperCase() + r.slice(1) })));
+const roleOptions   = computed(() => (props.roles   || []).map(role => ({ value: role, label: role.charAt(0).toUpperCase() + role.slice(1) })));
 const yearOptions   = computed(() => props.yearLevels || []);
-const statusOptions = computed(() => (props.statuses || []).map(s => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1) })));
+const statusOptions = computed(() => (props.statuses || []).map(status => ({ value: status, label: status.charAt(0).toUpperCase() + status.slice(1) })));
 
 const search = ref(props.filters?.search || '');
 const roleFilter = ref(props.filters?.role || '');
@@ -180,7 +180,7 @@ const openEdit = (user) => {
 };
 
 // ── Avatar fallback initials ─────────────────────────────────────────────────
-const initials = (name) => (name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const initials = (name) => (name || '?').trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
 
 // ── Badges ───────────────────────────────────────────────────────────────────
 const roleBadgeVariant = (role) => {

@@ -20,8 +20,8 @@
                         <SelectValue :placeholder="__('Select a course')" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem v-for="c in courses" :key="c.id" :value="String(c.id)">
-                            {{ c.name }} ({{ c.code }})
+                        <SelectItem v-for="course in courses" :key="course.id" :value="String(course.id)">
+                            {{ course.name }} ({{ course.code }})
                         </SelectItem>
                     </SelectContent>
                 </Select>
@@ -123,15 +123,15 @@ const readTranslations = (value) => {
     return { ...emptyTranslations(), ...value }
 }
 
-watch(() => props.subject, (s) => {
+watch(() => props.subject, (subject) => {
     reset()
-    if (s) {
-        form.course_id = String(s.course_id)
-        form.name = readTranslations(s.name_translations ?? s.name)
-        form.code = s.code
-        form.description = s.description || ''
-        form.credits = s.credits ?? null
-        form.min_attendance_percent = s.min_attendance_percent ?? null
+    if (subject) {
+        form.course_id = String(subject.course_id)
+        form.name = readTranslations(subject.name_translations ?? subject.name)
+        form.code = subject.code
+        form.description = subject.description || ''
+        form.credits = subject.credits ?? null
+        form.min_attendance_percent = subject.min_attendance_percent ?? null
     } else {
         form.reset()
         form.name = emptyTranslations()

@@ -60,9 +60,9 @@
             <TableCell class="font-semibold text-slate-900">{{ student.name }}</TableCell>
             <TableCell>
               <RadioGroup v-model="attendances[student.id].status" class="flex gap-4">
-                <div v-for="s in statusList" :key="s.value" class="flex items-center gap-1.5">
-                  <RadioGroupItem :value="s.value" :id="`${s.value}-${student.id}`" :class="s.radioClass" />
-                  <Label :for="`${s.value}-${student.id}`" class="text-[13px] cursor-pointer" :class="s.labelClass">{{ __(s.label) }}</Label>
+                <div v-for="status in statusList" :key="status.value" class="flex items-center gap-1.5">
+                  <RadioGroupItem :value="status.value" :id="`${status.value}-${student.id}`" :class="status.radioClass" />
+                  <Label :for="`${status.value}-${student.id}`" class="text-[13px] cursor-pointer" :class="status.labelClass">{{ __(status.label) }}</Label>
                 </div>
               </RadioGroup>
             </TableCell>
@@ -100,9 +100,9 @@ const selectedClass = ref('')
 const selectedTimeSlot = ref('')
 
 const classOptions = computed(() =>
-  classes.value.map((c: any) => ({
-    value: String(c.id),
-    label: `${c.school_class?.name} - ${c.subject?.name}`,
+  classes.value.map((schoolClass: any) => ({
+    value: String(schoolClass.id),
+    label: `${schoolClass.school_class?.name} - ${schoolClass.subject?.name}`,
   }))
 )
 const timeSlotOptions = computed(() =>
@@ -132,8 +132,8 @@ const loadStudents = async () => {
   try {
     students.value = await apiFetch(`/teacher/classes/${selectedClass.value}/students`)
     attendances.value = {}
-    students.value.forEach((s: any) => {
-      attendances.value[s.id] = { status: 'present', remarks: '' }
+    students.value.forEach((student: any) => {
+      attendances.value[student.id] = { status: 'present', remarks: '' }
     })
   } catch {}
 }

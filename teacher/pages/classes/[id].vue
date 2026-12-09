@@ -106,8 +106,8 @@ onMounted(async () => {
 
 const filtered = computed(() =>
   search.value
-    ? students.value.filter((s: any) =>
-        s.name?.toLowerCase().includes(search.value.toLowerCase()) ||
+    ? students.value.filter((student: any) =>
+        student.name?.toLowerCase().includes(search.value.toLowerCase()) ||
         s.email?.toLowerCase().includes(search.value.toLowerCase())
       )
     : students.value

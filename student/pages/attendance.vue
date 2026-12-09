@@ -115,7 +115,7 @@ const dateTo = ref('')
 const loading = ref(true)
 const page = ref(1)
 const search = useDebouncedSearch(() => { page.value = 1; loadAttendance() })
-const goToPage = (p: number) => { page.value = p; loadAttendance() }
+const goToPage = (pageNumber: number) => { page.value = pageNumber; loadAttendance() }
 
 onMounted(async () => {
   await loadAttendance()
@@ -136,9 +136,9 @@ const records = computed(() => attendance.value?.data ?? [])
 const stats = computed(() => {
   const data = records.value
   const total = data.length
-  const present = data.filter((r: any) => r.status === 'present').length
-  const absent = data.filter((r: any) => r.status === 'absent').length
-  const late = data.filter((r: any) => r.status === 'late').length
+  const present = data.filter((record: any) => record.status === 'present').length
+  const absent = data.filter((record: any) => record.status === 'absent').length
+  const late = data.filter((record: any) => record.status === 'late').length
   const rate = total ? Math.round((present / total) * 100) : 0
   return { total, present, absent, late, rate }
 })
@@ -152,10 +152,10 @@ const statusConfig: Record<string, string> = {
 
 const { locale } = useI18n()
 const dateLocale = computed(() => ({ en: 'en-US', km: 'km-KH', zh: 'zh-CN' } as Record<string, string>)[locale.value] ?? 'en-US')
-const formatDate = (d: string | null | undefined) => {
-  if (!d) return '-'
-  const date = new Date(d)
-  if (isNaN(date.getTime())) return d
+const formatDate = (value: string | null | undefined) => {
+  if (!value) return '-'
+  const date = new Date(value)
+  if (isNaN(date.getTime())) return value
   return date.toLocaleDateString(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric' })
 }
 </script>

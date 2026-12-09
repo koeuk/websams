@@ -34,24 +34,45 @@ class AttendanceController extends Controller
 
         DB::beginTransaction();
         try {
+            $written = [];
+            $locked = 0;
             foreach ($validated['attendances'] as $record) {
-                Attendance::updateOrCreate(
-                    [
-                        'class_subject_id' => $validated['class_subject_id'],
-                        'student_id'       => $record['student_id'],
-                        'date'             => $validated['date'],
-                        'time_slot_id'     => $validated['time_slot_id'],
-                    ],
-                    [
-                        'status'      => $record['status'],
-                        'remarks'     => $record['remarks'] ?? null,
-                        'recorded_by' => $request->user()->id,
-                    ]
-                );
+                $key = [
+                    'class_subject_id' => $validated['class_subject_id'],
+                    'student_id'       => $record['student_id'],
+                    'date'             => $validated['date'],
+                    'time_slot_id'     => $validated['time_slot_id'],
+                ];
+                $existing = Attendance::where($key)->first();
+
+                if ($existing) {
+                    if ($existing->isLocked()) {
+                        $locked++;
+                        continue;
+                    }
+                    if ($existing->status !== $record['status'] || $existing->remarks !== ($record['remarks'] ?? null)) {
+                        $existing->update([
+                            'status'     => $record['status'],
+                            'remarks'    => $record['remarks'] ?? null,
+                            'updated_by' => $request->user()->id,
+                        ]);
+                        $written[] = $record;
+                    }
+                    continue;
+                }
+
+                Attendance::create($key + [
+                    'status'      => $record['status'],
+                    'remarks'     => $record['remarks'] ?? null,
+                    'method'      => 'manual',
+                    'recorded_by' => $request->user()->id,
+                ]);
+                $written[] = $record;
             }
 
+            // Notify only students whose record was created or changed
             $notifications = [];
-            foreach ($validated['attendances'] as $record) {
+            foreach ($written as $record) {
                 if (in_array($record['status'], ['absent', 'late'])) {
                     $notifications[] = [
                         'user_id'    => $record['student_id'],
@@ -74,7 +95,12 @@ class AttendanceController extends Controller
             throw $e;
         }
 
-        return response()->json(['message' => 'Attendance recorded successfully.']);
+        return response()->json([
+            'message' => $locked
+                ? "Attendance saved. {$locked} locked record(s) were not changed; ask an administrator to edit them."
+                : 'Attendance recorded successfully.',
+            'locked'  => $locked,
+        ]);
     }
 
     public function index(Request $request)

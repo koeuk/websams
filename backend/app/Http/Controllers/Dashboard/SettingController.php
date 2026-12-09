@@ -22,6 +22,7 @@ class SettingController extends Controller
                 'university_logo'        => Setting::get('university_logo', ''),
                 'late_threshold_minutes' => (int) Setting::get('late_threshold_minutes', 10),
                 'token_expiry_minutes'   => (int) Setting::get('token_expiry_minutes', 30),
+                'attendance_lock_days'   => (int) Setting::get('attendance_lock_days', 0),
                 'default_language'           => Setting::get('default_language', 'en'),
                 'enabled_languages'          => $this->readEnabledLanguages(),
                 'teacher_default_language'   => Setting::get('teacher_default_language', Setting::get('default_language', 'en')),
@@ -55,6 +56,7 @@ class SettingController extends Controller
             'favicon'                => 'nullable|image|max:1024',
             'late_threshold_minutes' => 'nullable|integer|min:0|max:120',
             'token_expiry_minutes'   => 'nullable|integer|min:1|max:1440',
+            'attendance_lock_days'   => 'nullable|integer|min:0|max:365',
             'default_language'             => 'nullable|in:en,km,zh',
             'enabled_languages'            => 'nullable|array',
             'enabled_languages.*'          => 'in:en,km,zh',
@@ -78,7 +80,7 @@ class SettingController extends Controller
 
         foreach ([
             'university_phone', 'university_email', 'university_website',
-            'late_threshold_minutes', 'token_expiry_minutes',
+            'late_threshold_minutes', 'token_expiry_minutes', 'attendance_lock_days',
             'default_language', 'teacher_default_language', 'student_default_language',
             'timezone', 'date_format', 'theme_primary_color',
         ] as $key) {

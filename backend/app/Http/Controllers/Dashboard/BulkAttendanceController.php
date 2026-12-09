@@ -48,19 +48,19 @@ class BulkAttendanceController extends Controller
         DB::beginTransaction();
         try {
             foreach ($validated['attendances'] as $record) {
-                Attendance::updateOrCreate(
-                    [
-                        'class_subject_id' => $validated['class_subject_id'],
-                        'student_id'       => $record['student_id'],
-                        'date'             => $validated['date'],
-                        'time_slot_id'     => $validated['time_slot_id'],
-                    ],
-                    [
-                        'status'      => $record['status'],
-                        'remarks'     => $record['remarks'] ?? null,
-                        'recorded_by' => auth()->id(),
-                    ]
-                );
+                $row = Attendance::firstOrNew([
+                    'class_subject_id' => $validated['class_subject_id'],
+                    'student_id'       => $record['student_id'],
+                    'date'             => $validated['date'],
+                    'time_slot_id'     => $validated['time_slot_id'],
+                ]);
+                $row->fill(['status' => $record['status'], 'remarks' => $record['remarks'] ?? null]);
+                if ($row->exists) {
+                    $row->updated_by = auth()->id();
+                } else {
+                    $row->fill(['method' => 'bulk', 'recorded_by' => auth()->id()]);
+                }
+                $row->save();
             }
 
             $notifications = [];

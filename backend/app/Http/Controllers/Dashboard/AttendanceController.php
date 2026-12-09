@@ -129,28 +129,26 @@ class AttendanceController extends Controller
             'remarks' => 'nullable|string',
         ]);
 
-        $validated['recorded_by'] = auth()->id();
-
-        Attendance::updateOrCreate(
-            [
-                'class_subject_id' => $validated['class_subject_id'],
-                'student_id' => $validated['student_id'],
-                'date' => $validated['date'],
-                'time_slot_id' => $validated['time_slot_id'],
-            ],
-            [
-                'status' => $validated['status'],
-                'remarks' => $validated['remarks'],
-                'recorded_by' => $validated['recorded_by'],
-            ]
-        );
+        $record = Attendance::firstOrNew([
+            'class_subject_id' => $validated['class_subject_id'],
+            'student_id'       => $validated['student_id'],
+            'date'             => $validated['date'],
+            'time_slot_id'     => $validated['time_slot_id'],
+        ]);
+        $record->fill(['status' => $validated['status'], 'remarks' => $validated['remarks']]);
+        if ($record->exists) {
+            $record->updated_by = auth()->id();
+        } else {
+            $record->fill(['method' => 'admin', 'recorded_by' => auth()->id()]);
+        }
+        $record->save();
 
         return redirect()->route('admin.attendance.index')->with('success', 'Attendance recorded successfully.');
     }
 
     public function show(Attendance $attendance)
     {
-        $attendance->load(['student', 'classSubject.subject.course', 'classSubject.schoolClass', 'recorder', 'timeSlot']);
+        $attendance->load(['student', 'classSubject.subject.course', 'classSubject.schoolClass', 'recorder', 'updater', 'timeSlot', 'qrSession']);
 
         return Inertia::render('Attendance/Show', [
             'record' => $attendance,
@@ -179,9 +177,15 @@ class AttendanceController extends Controller
             'time_slot_id' => 'required|exists:time_slots,id',
             'status' => 'required|in:present,absent,late,excused',
             'remarks' => 'nullable|string',
+            'locked'  => 'sometimes|boolean',
         ]);
 
-        $validated['recorded_by'] = auth()->id();
+        // Admins may edit locked records, and can lock / unlock them
+        if (array_key_exists('locked', $validated)) {
+            $validated['locked_at'] = $validated['locked'] ? ($attendance->locked_at ?? now()) : null;
+            unset($validated['locked']);
+        }
+        $validated['updated_by'] = auth()->id();
         $attendance->update($validated);
 
         return redirect()->route('admin.attendance.index')->with('success', 'Attendance updated successfully.');

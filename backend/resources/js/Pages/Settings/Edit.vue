@@ -98,6 +98,11 @@
                                     <Input v-model.number="form.token_expiry_minutes" type="number" min="1" max="1440" />
                                     <p class="text-[12px] text-slate-400 mt-1">{{ __('Default validity for teacher-generated attendance tokens.') }}</p>
                                 </div>
+                                <div>
+                                    <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Lock Attendance After (days)') }}</Label>
+                                    <Input v-model.number="form.attendance_lock_days" type="number" min="0" max="365" />
+                                    <p class="text-[12px] text-slate-400 mt-1">{{ __('Teachers cannot change records older than this. Admins can still edit them. 0 = never lock.') }}</p>
+                                </div>
                             </CardContent>
                         </Card>
 
@@ -412,6 +417,7 @@ const form = useForm({
     favicon:                null,
     late_threshold_minutes: props.settings.late_threshold_minutes ?? 10,
     token_expiry_minutes:   props.settings.token_expiry_minutes ?? 30,
+    attendance_lock_days:   props.settings.attendance_lock_days ?? 0,
     default_language:       props.settings.default_language || 'en',
     enabled_languages:      Array.isArray(props.settings.enabled_languages) && props.settings.enabled_languages.length ? [...props.settings.enabled_languages] : ['en', 'km', 'zh'],
     teacher_default_language: props.settings.teacher_default_language || props.settings.default_language || 'en',

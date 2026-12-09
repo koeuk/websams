@@ -33,7 +33,12 @@ class YearLevel extends Model
     /** All year levels keyed by level number, cached. */
     public static function cached(): Collection
     {
-        return Cache::rememberForever('year_levels', fn () => static::query()->orderBy('sort_order')->orderBy('level')->get()->keyBy('level'));
+        // Cache plain attribute arrays, not models: the cache store refuses to unserialize
+        // objects (cache.serializable_classes = false), which would return __PHP_Incomplete_Class
+        $rows = Cache::rememberForever('year_levels', fn () => static::query()->orderBy('sort_order')->orderBy('level')->get()
+            ->map(fn (self $model) => $model->getAttributes())->all());
+
+        return static::hydrate($rows)->keyBy('level');
     }
 
     /** Level numbers that may be chosen for a student or class. */

@@ -33,7 +33,12 @@ class Gender extends Model
     /** All genders keyed by code, cached. */
     public static function cached(): Collection
     {
-        return Cache::rememberForever('genders', fn () => static::query()->orderBy('sort_order')->get()->keyBy('code'));
+        // Cache plain attribute arrays, not models: the cache store refuses to unserialize
+        // objects (cache.serializable_classes = false), which would return __PHP_Incomplete_Class
+        $rows = Cache::rememberForever('genders', fn () => static::query()->orderBy('sort_order')->get()
+            ->map(fn (self $model) => $model->getAttributes())->all());
+
+        return static::hydrate($rows)->keyBy('code');
     }
 
     /** Codes that may be chosen for a user. */

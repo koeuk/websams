@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Support\AttendanceRate;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\SchoolClass;
@@ -16,11 +17,10 @@ class DashboardController extends Controller
     {
         $today = now()->toDateString();
 
-        $todayTotal = Attendance::where('date', $today)->count();
-        $todayPresent = Attendance::where('date', $today)
-            ->whereIn('status', ['present', 'late'])
-            ->count();
-        $todayRate = $todayTotal > 0 ? round(($todayPresent / $todayTotal) * 100) : 0;
+        $todaySummary = AttendanceRate::summarize(Attendance::where('date', $today)->get(['status']));
+        $todayTotal = $todaySummary['total'];
+        $todayPresent = Attendance::where('date', $today)->whereIn('status', AttendanceRate::attendedCodes())->count();
+        $todayRate = $todaySummary['rate'];
 
         $recentAttendance = Attendance::with(['student', 'classSubject.subject', 'classSubject.schoolClass'])
             ->latest()
@@ -80,8 +80,9 @@ class DashboardController extends Controller
         foreach ($records as $record) {
             $date = $record->date instanceof Carbon ? $record->date : Carbon::parse($record->date);
             $key = $granularity === 'month' ? $date->format('Y-m') : $date->toDateString();
-            $buckets[$key] ??= ['present' => 0, 'absent' => 0, 'late' => 0, 'total' => 0];
+            $buckets[$key] ??= ['present' => 0, 'absent' => 0, 'late' => 0, 'total' => 0, 'records' => []];
             $buckets[$key]['total']++;
+            $buckets[$key]['records'][] = ['status' => $record->status];
             if (in_array($record->status, ['present', 'absent', 'late'], true)) {
                 $buckets[$key][$record->status]++;
             }
@@ -105,7 +106,7 @@ class DashboardController extends Controller
                 'present' => $b['present'],
                 'absent' => $b['absent'],
                 'late' => $b['late'],
-                'rate' => $b['total'] > 0 ? round(($b['present'] + $b['late']) / $b['total'] * 100) : 0,
+                'rate' => AttendanceRate::rate($b['records'] ?? []),
             ];
             $cursor = $next;
         }

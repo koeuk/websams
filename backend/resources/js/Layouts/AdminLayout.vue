@@ -294,6 +294,7 @@ const icons = {
     attendance: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>',
     timeslots: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
     schedules: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="22"/>',
+    statuses: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
     tracking: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
     reports: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
     notifications: '<path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>',
@@ -332,6 +333,7 @@ const navigation = computed(() => [
         items: [
             { name: __('Attendance'),       href: '/admin/attendance',       icon: 'attendance' },
             { name: __('Student Tracking'), href: '/admin/student-tracking', icon: 'tracking' },
+            { name: __('Statuses'),         href: '/admin/attendance-statuses', icon: 'statuses' },
             { name: __('Reports'),          href: '/admin/reports',          icon: 'reports' },
         ],
     },
@@ -368,7 +370,8 @@ watch(
 function isActive(href) {
     const currentPath = page.url.split('?')[0];
     const hrefPath = href.split('?')[0];
-    return currentPath.startsWith(hrefPath);
+    // Whole segments only: /admin/attendance must not match /admin/attendance-statuses
+    return currentPath === hrefPath || currentPath.startsWith(hrefPath + '/');
 }
 
 const vClickOutside = {

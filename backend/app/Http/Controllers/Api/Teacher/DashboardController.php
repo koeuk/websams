@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Teacher;
 
+use App\Support\AttendanceRate;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\ClassStudent;
@@ -44,7 +45,7 @@ class DashboardController extends Controller
         $todayTotal = Attendance::whereIn('class_subject_id', $myClasses->pluck('id'))
             ->where('date', $todayDate)->count();
         $todayPresent = Attendance::whereIn('class_subject_id', $myClasses->pluck('id'))
-            ->where('date', $todayDate)->whereIn('status', ['present', 'late'])->count();
+            ->where('date', $todayDate)->whereIn('status', AttendanceRate::attendedCodes())->count();
 
         return response()->json([
             'today' => $today,

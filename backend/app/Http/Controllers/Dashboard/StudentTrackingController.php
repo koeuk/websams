@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Support\AttendanceRate;
 use App\Enums\YearLevel;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
@@ -80,7 +81,7 @@ class StudentTrackingController extends Controller
             $absent  = $records->where('status', 'absent')->count();
             $late    = $records->where('status', 'late')->count();
             $excused = $records->where('status', 'excused')->count();
-            $rate    = round(($records->whereIn('status', ['present', 'late'])->count() / $total) * 100);
+            $rate    = AttendanceRate::rate($records);
 
             $tracking[] = [
                 'student' => $student,
@@ -168,7 +169,7 @@ class StudentTrackingController extends Controller
                 'absent'  => $subjectRecords->where('status', 'absent')->count(),
                 'late'    => $subjectRecords->where('status', 'late')->count(),
                 'excused' => $subjectRecords->where('status', 'excused')->count(),
-                'rate'    => $total > 0 ? round(($subjectRecords->whereIn('status', ['present', 'late'])->count() / $total) * 100) : 0,
+                'rate'    => $total > 0 ? AttendanceRate::rate($subjectRecords) : 0,
             ];
         })->values();
 
@@ -179,7 +180,7 @@ class StudentTrackingController extends Controller
             'absent'  => $records->where('status', 'absent')->count(),
             'late'    => $records->where('status', 'late')->count(),
             'excused' => $records->where('status', 'excused')->count(),
-            'rate'    => $total > 0 ? round(($records->whereIn('status', ['present', 'late'])->count() / $total) * 100) : 0,
+            'rate'    => $total > 0 ? AttendanceRate::rate($records) : 0,
         ];
 
         $allSemesters  = Semester::all();

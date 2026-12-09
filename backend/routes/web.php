@@ -18,6 +18,7 @@ use App\Http\Controllers\Dashboard\SettingController;
 use App\Http\Controllers\Dashboard\StudentTrackingController;
 use App\Http\Controllers\Dashboard\TimeSlotController;
 use App\Http\Controllers\Dashboard\AcademicYearController;
+use App\Http\Controllers\Dashboard\AttendanceStatusController;
 use App\Http\Controllers\Dashboard\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -45,6 +46,7 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->grou
     Route::post('/class-students', [ClassStudentController::class, 'store'])->name('class-students.store');
     Route::delete('/class-students/{classStudent}', [ClassStudentController::class, 'destroy'])->name('class-students.destroy');
     Route::get('/attendance/export', [AttendanceController::class, 'export'])->name('attendance.export');
+    Route::resource('attendance-statuses', AttendanceStatusController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('attendance', AttendanceController::class);
     Route::post('/attendance/{attendance}/lock', [AttendanceController::class, 'lock'])->name('attendance.lock');
     Route::get('/bulk-attendance/students', [BulkAttendanceController::class, 'loadStudents'])->name('bulk-attendance.students');

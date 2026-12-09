@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\AttendanceStatus;
 use App\Models\ClassSubject;
 use App\Models\Notification as AppNotification;
 use App\Models\TimeSlot;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
@@ -39,7 +41,7 @@ class BulkAttendanceController extends Controller
             'time_slot_id'             => 'required|exists:time_slots,id',
             'attendances'              => 'required|array|min:1',
             'attendances.*.student_id' => 'required|exists:users,id',
-            'attendances.*.status'     => 'required|in:present,absent,late,excused',
+            'attendances.*.status'     => ['required', Rule::in(AttendanceStatus::activeCodes())],
             'attendances.*.remarks'    => 'nullable|string',
         ]);
 

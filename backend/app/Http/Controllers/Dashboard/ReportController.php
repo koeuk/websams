@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Support\AttendanceRate;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Course;
@@ -72,7 +73,7 @@ class ReportController extends Controller
                 'absent'  => $studentRecords->where('status', 'absent')->count(),
                 'late'    => $studentRecords->where('status', 'late')->count(),
                 'excused' => $studentRecords->where('status', 'excused')->count(),
-                'rate'    => $total > 0 ? round(($studentRecords->whereIn('status', ['present', 'late'])->count() / $total) * 100) : 0,
+                'rate'    => $total > 0 ? AttendanceRate::rate($studentRecords) : 0,
             ];
         })->sortByDesc('late')->values();
 
@@ -84,7 +85,7 @@ class ReportController extends Controller
             'absent'  => $records->where('status', 'absent')->count(),
             'late'    => $records->where('status', 'late')->count(),
             'excused' => $records->where('status', 'excused')->count(),
-            'rate'    => $total > 0 ? round(($records->whereIn('status', ['present', 'late'])->count() / $total) * 100) : 0,
+            'rate'    => $total > 0 ? AttendanceRate::rate($records) : 0,
         ];
 
         $semester = $semesterId ? Semester::find($semesterId) : null;

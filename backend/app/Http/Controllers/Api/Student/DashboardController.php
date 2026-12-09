@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Student;
 
+use App\Support\AttendanceRate;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class DashboardController extends Controller
             'absent' => $records->where('status', 'absent')->count(),
             'late' => $records->where('status', 'late')->count(),
             'excused' => $records->where('status', 'excused')->count(),
-            'rate' => $total > 0 ? round(($records->whereIn('status', ['present', 'late'])->count() / $total) * 100) : 0,
+            'rate' => $total > 0 ? AttendanceRate::rate($records) : 0,
         ];
 
         // Per-subject breakdown
@@ -35,7 +36,7 @@ class DashboardController extends Controller
                     'total' => $total,
                     'present' => $subjectRecords->where('status', 'present')->count(),
                     'absent' => $subjectRecords->where('status', 'absent')->count(),
-                    'rate' => $total > 0 ? round(($subjectRecords->whereIn('status', ['present', 'late'])->count() / $total) * 100) : 0,
+                    'rate' => $total > 0 ? AttendanceRate::rate($subjectRecords) : 0,
                 ];
             })->values();
 

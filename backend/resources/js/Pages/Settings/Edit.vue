@@ -404,7 +404,7 @@ const setSection = (key) => {
 }
 
 const emptyTranslations = () => ({ en: '', km: '', zh: '' })
-const readTranslations = (value) => value && typeof value === 'object' ? { ...emptyTranslations(), ...v } : emptyTranslations()
+const readTranslations = (value) => value && typeof value === 'object' ? { ...emptyTranslations(), ...value } : emptyTranslations()
 
 const form = useForm({
     _method: 'PUT',

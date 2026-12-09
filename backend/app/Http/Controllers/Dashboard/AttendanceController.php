@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\Enums\AttendanceStatus;
+use App\Models\AttendanceStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\ClassSubject;
@@ -13,6 +13,7 @@ use App\Models\TimeSlot;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
@@ -125,7 +126,7 @@ class AttendanceController extends Controller
             'student_id' => 'required|exists:users,id',
             'date' => 'required|date',
             'time_slot_id' => 'required|exists:time_slots,id',
-            'status' => 'required|in:present,absent,late,excused',
+            'status' => ['required', Rule::in(AttendanceStatus::activeCodes())],
             'remarks' => 'nullable|string',
         ]);
 
@@ -175,7 +176,7 @@ class AttendanceController extends Controller
             'student_id' => 'required|exists:users,id',
             'date' => 'required|date',
             'time_slot_id' => 'required|exists:time_slots,id',
-            'status' => 'required|in:present,absent,late,excused',
+            'status' => ['required', Rule::in(AttendanceStatus::activeCodes())],
             'remarks' => 'nullable|string',
             'locked'  => 'sometimes|boolean',
         ]);

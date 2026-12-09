@@ -14,7 +14,8 @@ return new class extends Migration
             $table->foreignId('student_id')->constrained('users')->restrictOnDelete();
             $table->date('date');
             $table->foreignId('time_slot_id')->nullable()->constrained('time_slots')->nullOnDelete();
-            $table->enum('status', ['present', 'absent', 'late', 'excused']);
+            $table->string('status', 20)->index();
+            $table->foreign('status')->references('code')->on('attendance_statuses')->cascadeOnUpdate()->restrictOnDelete();
             $table->text('remarks')->nullable();
 
             // How and when the record was captured

@@ -21,6 +21,7 @@ use App\Http\Controllers\Dashboard\AcademicYearController;
 use App\Http\Controllers\Dashboard\HolidayController;
 use App\Http\Controllers\Dashboard\AttendanceStatusController;
 use App\Http\Controllers\Dashboard\GenderController;
+use App\Http\Controllers\Dashboard\YearLevelController;
 use App\Http\Controllers\Dashboard\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +51,7 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->grou
     Route::get('/attendance/export', [AttendanceController::class, 'export'])->name('attendance.export');
     Route::resource('attendance-statuses', AttendanceStatusController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('genders', GenderController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('year-levels', YearLevelController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('attendance', AttendanceController::class);
     Route::post('/attendance/{attendance}/lock', [AttendanceController::class, 'lock'])->name('attendance.lock');
     Route::get('/bulk-attendance/students', [BulkAttendanceController::class, 'loadStudents'])->name('bulk-attendance.students');

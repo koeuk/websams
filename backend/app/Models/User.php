@@ -18,7 +18,7 @@ use Laravel\Sanctum\HasApiTokens;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    protected $appends = ['gender_label'];
+    protected $appends = ['gender_label', 'year_level_label'];
 
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
@@ -76,5 +76,11 @@ class User extends Authenticatable
     public function getGenderLabelAttribute(): ?string
     {
         return \App\Models\Gender::labelFor($this->gender);
+    }
+
+    /** Year level display name in the current locale (users.year_level stores the level number). */
+    public function getYearLevelLabelAttribute(): ?string
+    {
+        return \App\Models\YearLevel::labelFor($this->year_level);
     }
 }

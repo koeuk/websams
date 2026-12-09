@@ -51,7 +51,7 @@
                         </div>
                         <div class="flex items-center justify-between py-2.5 border-b border-slate-50">
                             <p class="text-[13px] text-slate-500">{{ __('Year Level') }}</p>
-                            <p class="text-[13px] font-semibold text-slate-900">{{ record.student?.year_level ? __('Year {n}', { n: record.student.year_level }) : '-' }}</p>
+                            <p class="text-[13px] font-semibold text-slate-900">{{ record.student?.year_level_label || '-' }}</p>
                         </div>
                         <div class="flex items-center justify-between py-2.5 border-b border-slate-50">
                             <p class="text-[13px] text-slate-500">{{ __('Class') }}</p>

@@ -204,7 +204,7 @@ const personalRows = computed(() => [
 ])
 
 const academicRows = computed(() => [
-  { label: __('Year Level'),       value: profile.value?.year_level ? __('Year {n}', { n: profile.value.year_level }) : '-' },
+  { label: __('Year Level'),       value: profile.value?.year_level_label || '-' },
   { label: __('Enrollment Date'),  value: formatDate(profile.value?.enrollment_date) },
   { label: __('Guardian Name'),    value: profile.value?.guardian_name || '-' },
   { label: __('Guardian Phone'),   value: profile.value?.guardian_phone || '-' },

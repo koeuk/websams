@@ -7,7 +7,7 @@ use App\Models\SchoolClass;
 use App\Models\Semester;
 use App\Models\Subject;
 use App\Models\User;
-use App\Enums\YearLevel;
+use App\Models\YearLevel;
 use App\Models\AcademicYear;
 use App\Models\Course;
 use Illuminate\Http\Request;
@@ -58,7 +58,7 @@ class SchoolClassController extends Controller
             'section'       => 'nullable|string|max:50',
             'academic_year' => ['required', 'regex:/^\d{4}-\d{4}$/'],
             'course_id'           => 'nullable|exists:courses,id',
-            'year_level'          => 'nullable|integer|between:1,8',
+            'year_level'          => ['nullable', 'integer', Rule::in(YearLevel::activeLevels())],
             'capacity'            => 'nullable|integer|min:1|max:1000',
             'homeroom_teacher_id' => ['nullable', Rule::exists('users', 'id')->where('role', 'teacher')],
         ]);
@@ -109,7 +109,7 @@ class SchoolClassController extends Controller
             'section'       => 'nullable|string|max:50',
             'academic_year' => ['required', 'regex:/^\d{4}-\d{4}$/'],
             'course_id'           => 'nullable|exists:courses,id',
-            'year_level'          => 'nullable|integer|between:1,8',
+            'year_level'          => ['nullable', 'integer', Rule::in(YearLevel::activeLevels())],
             'capacity'            => 'nullable|integer|min:1|max:1000',
             'homeroom_teacher_id' => ['nullable', Rule::exists('users', 'id')->where('role', 'teacher')],
         ]);

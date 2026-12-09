@@ -72,6 +72,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthController::class, 'user']);
     Route::get('/attendance-statuses', fn () => response()->json(\App\Models\AttendanceStatus::options()));
     Route::get('/genders', fn () => response()->json(\App\Models\Gender::options()));
+    Route::get('/year-levels', fn () => response()->json(\App\Models\YearLevel::options()));
 
     // Teacher routes
     Route::prefix('teacher')->middleware('role:teacher')->group(function () {

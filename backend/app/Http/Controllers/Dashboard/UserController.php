@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Models\Gender;
 use App\Enums\UserStatus;
-use App\Enums\YearLevel;
+use App\Models\YearLevel;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -63,7 +63,7 @@ class UserController extends Controller
             'password'        => 'required|string|min:6',
             'role'            => 'required|in:admin,teacher,student',
             'phone'           => 'nullable|string|max:20',
-            'year_level'      => 'nullable|integer|min:1|max:4',
+            'year_level'      => ['nullable', 'integer', Rule::in(YearLevel::activeLevels())],
             'id_number'       => 'nullable|string|max:50|unique:users,id_number',
             'gender'          => ['nullable', Rule::in(Gender::activeCodes())],
             'date_of_birth'   => 'nullable|date',
@@ -120,7 +120,7 @@ class UserController extends Controller
             'password'        => 'nullable|string|min:6',
             'role'            => 'required|in:admin,teacher,student',
             'phone'           => 'nullable|string|max:20',
-            'year_level'      => 'nullable|integer|min:1|max:4',
+            'year_level'      => ['nullable', 'integer', Rule::in(YearLevel::activeLevels())],
             'id_number'       => ['nullable', 'string', 'max:50', Rule::unique('users', 'id_number')->ignore($user->id)],
             'gender'          => ['nullable', Rule::in(Gender::activeCodes())],
             'date_of_birth'   => 'nullable|date',

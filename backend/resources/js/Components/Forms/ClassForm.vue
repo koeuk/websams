@@ -45,7 +45,7 @@
                         <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select year level')" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem :value="null">{{ __('None') }}</SelectItem>
-                            <SelectItem v-for="yearLevel in options.yearLevels || []" :key="yearLevel.value" :value="Number(yearLevel.value)">{{ __(yearLevel.label) }}</SelectItem>
+                            <SelectItem v-for="yearLevel in options.yearLevels || []" :key="yearLevel.value" :value="Number(yearLevel.value)">{{ yearLevel.label }}</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>

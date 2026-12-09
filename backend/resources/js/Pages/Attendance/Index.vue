@@ -119,7 +119,7 @@
                                 <TableCell class="whitespace-nowrap font-medium text-slate-900">{{ formatDate(record.date) }}</TableCell>
                                 <TableCell class="whitespace-nowrap">{{ record.time_slot?.name || '-' }}</TableCell>
                                 <TableCell class="font-semibold text-slate-900">{{ record.student?.name }}</TableCell>
-                                <TableCell>{{ record.student?.year_level ? __('Year {n}', { n: record.student.year_level }) : '-' }}</TableCell>
+                                <TableCell>{{ record.student?.year_level_label || '-' }}</TableCell>
                                 <TableCell>{{ record.class_subject?.school_class?.name }}</TableCell>
                                 <TableCell>{{ record.class_subject?.subject?.course?.name }}</TableCell>
                                 <TableCell>{{ record.class_subject?.subject?.name }}</TableCell>

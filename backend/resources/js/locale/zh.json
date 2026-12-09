@@ -387,5 +387,14 @@
   "Options shown in the gender field of user profiles": "用户资料中性别字段显示的选项",
   "Built-in": "内置",
   "Active (shown in the user form)": "启用（在用户表单中显示）",
-  "Built-in genders and genders assigned to users cannot be deleted; deactivate them to hide them from the form.": "内置性别和已分配给用户的性别无法删除；可将其停用以在表单中隐藏。"
+  "Built-in genders and genders assigned to users cannot be deleted; deactivate them to hide them from the form.": "内置性别和已分配给用户的性别无法删除；可将其停用以在表单中隐藏。",
+  "Year Levels": "年级",
+  "Create Year Level": "创建年级",
+  "Edit Year Level": "编辑年级",
+  "Delete Year Level": "删除年级",
+  "Levels students and classes can be placed in": "学生和班级可归入的年级",
+  "Level": "级别",
+  "Number stored on students and classes (0–20)": "存储在学生和班级上的数字（0–20）",
+  "Active (shown in the user and class forms)": "启用（在用户和班级表单中显示）",
+  "Year levels used by students or classes cannot be deleted; deactivate them to hide them from the forms.": "被学生或班级使用的年级无法删除；可将其停用以在表单中隐藏。"
 }

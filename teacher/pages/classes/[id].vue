@@ -67,7 +67,7 @@
               <TableCell class="font-mono text-[13px] text-slate-400">{{ student.id_number || '-' }}</TableCell>
               <TableCell>
                 <span v-if="student.year_level" class="badge bg-slate-100 text-slate-600 ring-1 ring-slate-200">
-                  {{ __('Year {n}', { n: student.year_level }) }}
+                  {{ student.year_level_label }}
                 </span>
                 <span v-else class="text-slate-400">-</span>
               </TableCell>

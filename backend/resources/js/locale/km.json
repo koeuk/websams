@@ -387,5 +387,14 @@
   "Options shown in the gender field of user profiles": "ជម្រើសដែលបង្ហាញក្នុងវាលភេទនៃប្រវត្តិរូបអ្នកប្រើ",
   "Built-in": "មានស្រាប់",
   "Active (shown in the user form)": "សកម្ម (បង្ហាញក្នុងទម្រង់អ្នកប្រើ)",
-  "Built-in genders and genders assigned to users cannot be deleted; deactivate them to hide them from the form.": "ភេទដែលមានស្រាប់ និងភេទដែលបានកំណត់ឱ្យអ្នកប្រើ មិនអាចលុបបានទេ។ សូមបិទវាដើម្បីលាក់ពីទម្រង់។"
+  "Built-in genders and genders assigned to users cannot be deleted; deactivate them to hide them from the form.": "ភេទដែលមានស្រាប់ និងភេទដែលបានកំណត់ឱ្យអ្នកប្រើ មិនអាចលុបបានទេ។ សូមបិទវាដើម្បីលាក់ពីទម្រង់។",
+  "Year Levels": "កម្រិតឆ្នាំ",
+  "Create Year Level": "បង្កើតកម្រិតឆ្នាំ",
+  "Edit Year Level": "កែប្រែកម្រិតឆ្នាំ",
+  "Delete Year Level": "លុបកម្រិតឆ្នាំ",
+  "Levels students and classes can be placed in": "កម្រិតដែលសិស្ស និងថ្នាក់អាចត្រូវបានដាក់",
+  "Level": "កម្រិត",
+  "Number stored on students and classes (0–20)": "លេខដែលរក្សាទុកលើសិស្ស និងថ្នាក់ (០–២០)",
+  "Active (shown in the user and class forms)": "សកម្ម (បង្ហាញក្នុងទម្រង់អ្នកប្រើ និងថ្នាក់)",
+  "Year levels used by students or classes cannot be deleted; deactivate them to hide them from the forms.": "កម្រិតឆ្នាំដែលសិស្ស ឬថ្នាក់កំពុងប្រើ មិនអាចលុបបានទេ។ សូមបិទវាដើម្បីលាក់ពីទម្រង់។"
 }

@@ -109,7 +109,7 @@
                             <TableRow v-for="(row, index) in tracking.data" :key="row.student?.id" :class="row.status === 'danger' ? 'bg-rose-50/50' : row.status === 'warning' ? 'bg-amber-50/50' : ''">
                                 <TableCell class="text-slate-400 font-mono text-[13px]">{{ (tracking.from ?? 1) + index }}</TableCell>
                                 <TableCell class="font-semibold text-slate-900">{{ row.student?.name }}</TableCell>
-                                <TableCell>{{ row.student?.year_level ? __('Y{n}', { n: row.student.year_level }) : '-' }}</TableCell>
+                                <TableCell>{{ row.student?.year_level_label || '-' }}</TableCell>
                                 <TableCell>{{ row.student?.email }}</TableCell>
                                 <TableCell class="text-center font-mono">{{ row.total }}</TableCell>
                                 <TableCell class="text-center font-mono text-emerald-600">{{ row.present }}</TableCell>

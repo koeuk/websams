@@ -15,8 +15,13 @@ return new class extends Migration
             $table->id();
             $table->json('name');
             $table->string('section')->nullable();
-            $table->string('academic_year');
+            $table->foreignId('academic_year_id')->constrained('academic_years')->restrictOnDelete();
+            $table->foreignId('course_id')->nullable()->constrained('courses')->nullOnDelete();
+            $table->unsignedTinyInteger('year_level')->nullable();
+            $table->unsignedSmallInteger('capacity')->nullable();
+            $table->foreignId('homeroom_teacher_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

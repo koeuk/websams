@@ -89,6 +89,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/excuse-requests/{excuseRequest}/review', [TeacherExcuseController::class, 'review']);
         Route::post('/qr-sessions', [TeacherQrController::class, 'store']);
         Route::delete('/qr-sessions/{qrSession}', [TeacherQrController::class, 'deactivate']);
+        Route::get('/qr-sessions/{qrSession}/code', [TeacherQrController::class, 'code']);
         Route::get('/announcements', [TeacherAnnouncementController::class, 'index']);
         Route::post('/announcements', [TeacherAnnouncementController::class, 'store']);
         Route::put('/announcements/{announcement}', [TeacherAnnouncementController::class, 'update']);

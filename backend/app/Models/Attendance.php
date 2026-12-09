@@ -16,33 +16,75 @@ class Attendance extends Model
         'status',
         'remarks',
         'recorded_by',
+        'updated_by',
+        'locked_at',
+        'method',
+        'check_in_at',
+        'minutes_late',
+        'qr_session_id',
+        'latitude',
+        'longitude',
+        'ip_address',
+        'device_id',
+        'user_agent',
     ];
+
+    public const METHODS = ['manual', 'qr', 'token', 'bulk', 'admin'];
 
     protected function casts(): array
     {
         return [
-            'date' => 'date',
+            'date'        => 'date',
+            'check_in_at' => 'datetime',
+            'locked_at'   => 'datetime',
+            'latitude'    => 'float',
+            'longitude'   => 'float',
         ];
     }
 
     public function classSubject(): BelongsTo
     {
-        return $this->belongsTo(ClassSubject::class);
+        return $this->belongsTo(ClassSubject::class)->withTrashed();
     }
 
     public function student(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'student_id');
+        return $this->belongsTo(User::class, 'student_id')->withTrashed();
     }
 
     public function recorder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
+    }
+
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by')->withTrashed();
+    }
+
+    public function qrSession(): BelongsTo
+    {
+        return $this->belongsTo(QrSession::class);
+    }
+
+    /**
+     * Locked records can only be changed by an admin: either locked explicitly,
+     * or older than the "attendance_lock_days" setting (0 = never auto-lock).
+     */
+    public function isLocked(): bool
+    {
+        if ($this->locked_at) {
+            return true;
+        }
+
+        $days = (int) Setting::get('attendance_lock_days', 0);
+
+        return $days > 0 && $this->date && $this->date->lt(now()->startOfDay()->subDays($days));
     }
 
     public function timeSlot(): BelongsTo
     {
-        return $this->belongsTo(TimeSlot::class);
+        return $this->belongsTo(TimeSlot::class)->withTrashed();
     }
 
     public function excuseRequest(): HasOne

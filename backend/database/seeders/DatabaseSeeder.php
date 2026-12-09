@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
             $endYear = (int) explode('-', $year)[1];
 
             Semester::firstOrCreate(
-                ['academic_year' => $year, 'name->en' => 'Semester 1'],
+                ['academic_year_id' => \App\Models\AcademicYear::resolve($year)->id, 'name->en' => 'Semester 1'],
                 [
                     'name' => ['en' => 'Semester 1', 'km' => 'ឆមាស ១', 'zh' => '第一学期'],
                     'start_date' => "$startYear-09-01",
@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
             );
 
             Semester::firstOrCreate(
-                ['academic_year' => $year, 'name->en' => 'Semester 2'],
+                ['academic_year_id' => \App\Models\AcademicYear::resolve($year)->id, 'name->en' => 'Semester 2'],
                 [
                     'name' => ['en' => 'Semester 2', 'km' => 'ឆមាស ២', 'zh' => '第二学期'],
                     'start_date' => "$endYear-02-01",
@@ -60,6 +60,11 @@ class DatabaseSeeder extends Seeder
             KhmerAcademicDatasetSeeder::class,
             SectionDataSeeder::class,
         ]);
+
+        // Flag the academic year and semester that contain today as "current"
+        $today = now()->toDateString();
+        \App\Models\AcademicYear::whereDate('start_date', '<=', $today)->whereDate('end_date', '>=', $today)->update(['is_current' => true]);
+        Semester::whereDate('start_date', '<=', $today)->whereDate('end_date', '>=', $today)->update(['is_current' => true]);
     }
 }
 

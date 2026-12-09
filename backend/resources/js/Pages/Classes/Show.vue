@@ -25,7 +25,7 @@
                     </div>
 
                     <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
-                        <form @submit.prevent="assignSubject" class="flex gap-2">
+                        <form @submit.prevent="assignSubject" class="grid grid-cols-2 gap-2">
                             <Select v-model="subjectForm.subject_id" required class="flex-1">
                                 <SelectTrigger class="w-full">
                                     <SelectValue :placeholder="__('Select Subject')" />
@@ -42,7 +42,17 @@
                                     <SelectItem v-for="t in availableTeachers" :key="t.id" :value="String(t.id)">{{ t.name }}</SelectItem>
                                 </SelectContent>
                             </Select>
-                            <Button type="submit" :disabled="subjectForm.processing" class="whitespace-nowrap">{{ __('Assign') }}</Button>
+                            <Select v-model="subjectForm.semester_id">
+                                <SelectTrigger class="w-full">
+                                    <SelectValue :placeholder="__('Semester (optional)')" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem :value="null">{{ __('Whole year') }}</SelectItem>
+                                    <SelectItem v-for="s in availableSemesters" :key="s.id" :value="String(s.id)">{{ s.name }}</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <Input v-model.number="subjectForm.planned_sessions" type="number" min="1" max="500" :placeholder="__('Planned sessions (optional)')" />
+                            <Button type="submit" :disabled="subjectForm.processing" class="col-span-2 whitespace-nowrap">{{ __('Assign') }}</Button>
                         </form>
                     </div>
 
@@ -51,19 +61,21 @@
                             <TableRow>
                                 <TableHead>{{ __('Subject') }}</TableHead>
                                 <TableHead>{{ __('Teacher') }}</TableHead>
+                                <TableHead>{{ __('Semester') }}</TableHead>
                                 <TableHead class="text-right">{{ __('Action') }}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             <TableRow v-for="cs in schoolClass.subjects" :key="cs.id">
                                 <TableCell class="font-semibold text-slate-900">{{ cs.subject?.name }}</TableCell>
-                                <TableCell>{{ cs.teacher?.name }}</TableCell>
+                                <TableCell>{{ cs.teacher?.name || '-' }}</TableCell>
+                                <TableCell class="text-slate-500">{{ cs.semester?.name || __('Whole year') }}<span v-if="cs.planned_sessions" class="text-slate-400"> · {{ __('{n} sessions', { n: cs.planned_sessions }) }}</span></TableCell>
                                 <TableCell class="text-right">
                                     <Button variant="ghost" size="sm" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50" @click="confirmRemoveSubject(cs)">{{ __('Remove') }}</Button>
                                 </TableCell>
                             </TableRow>
                             <TableRow v-if="!schoolClass.subjects?.length">
-                                <TableCell colspan="3" class="text-center py-8 text-slate-400">{{ __('No subjects assigned.') }}</TableCell>
+                                <TableCell colspan="4" class="text-center py-8 text-slate-400">{{ __('No subjects assigned.') }}</TableCell>
                             </TableRow>
                         </TableBody>
                     </Table>
@@ -127,6 +139,7 @@ import { ref } from 'vue';
 import { Link, useForm, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import Modal from '@/Components/Modal.vue';
+import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';
 import { Badge } from '@/Components/ui/badge';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/Components/ui/table';
@@ -138,6 +151,7 @@ const props = defineProps({
     schoolClass: Object,
     availableSubjects: Array,
     availableTeachers: Array,
+    availableSemesters: { type: Array, default: () => [] },
     availableStudents: Array,
 });
 
@@ -145,11 +159,13 @@ const subjectForm = useForm({
     school_class_id: props.schoolClass.id,
     subject_id: '',
     teacher_id: '',
+    semester_id: null,
+    planned_sessions: null,
 });
 
 const assignSubject = () => {
     subjectForm.post('/admin/class-subjects', {
-        onSuccess: () => { subjectForm.subject_id = ''; subjectForm.teacher_id = ''; },
+        onSuccess: () => { subjectForm.reset('subject_id', 'teacher_id', 'semester_id', 'planned_sessions'); },
     });
 };
 

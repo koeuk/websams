@@ -17,6 +17,7 @@ use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\Dashboard\SettingController;
 use App\Http\Controllers\Dashboard\StudentTrackingController;
 use App\Http\Controllers\Dashboard\TimeSlotController;
+use App\Http\Controllers\Dashboard\AcademicYearController;
 use App\Http\Controllers\Dashboard\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -57,6 +58,7 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->grou
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/generate', [ReportController::class, 'generate'])->name('reports.generate');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::resource('academic-years', AcademicYearController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('time-slots', TimeSlotController::class)->except(['show']);
     Route::get('/time-slots/{timeSlot}/delete', [TimeSlotController::class, 'delete'])->name('time-slots.delete');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

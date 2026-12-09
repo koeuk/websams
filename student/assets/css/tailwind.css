@@ -368,3 +368,12 @@
 .dark .badge-late    { background-color: rgba(245, 158, 11, 0.14); color: #fcd34d; --tw-ring-color: rgba(245, 158, 11, 0.25); }
 .dark .badge-excused { background-color: rgba(120, 170, 210, 0.14); color: #93c5fd; --tw-ring-color: rgba(120, 170, 210, 0.25); }
 .dark .bg-\\[\\#e3efe8\\] { background-color: rgba(255, 255, 255, 0.06); }
+
+/* Login page form panel (cream in light mode) */
+.dark .bg-\[\#f7f5f0\] { background-color: #111111; }
+.dark .login-atmosphere::before { background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px); }
+
+/* Table filter bars (light grey tint in light mode) */
+.dark .bg-slate-50\/40,
+.dark .bg-slate-50 { background-color: rgba(255, 255, 255, 0.03); }
+.dark .border-slate-100 { border-color: var(--line); }

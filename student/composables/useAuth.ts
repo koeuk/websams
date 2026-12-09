@@ -39,8 +39,9 @@ export const useAuth = () => {
       user.value = await $fetch<User>(`${apiBase}/user`, {
         headers: { Authorization: `Bearer ${token.value}` },
       })
-    } catch {
-      logout()
+    } catch (error: any) {
+      // Only a rejected token means signed out; a network error or 429 should not log the user out
+      if (error?.response?.status === 401) logout()
     }
   }
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -19,7 +20,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
     protected function casts(): array
     {
@@ -56,7 +57,9 @@ class User extends Authenticatable
 
     public function enrolledClasses(): BelongsToMany
     {
-        return $this->belongsToMany(SchoolClass::class, 'class_student', 'student_id', 'school_class_id');
+        return $this->belongsToMany(SchoolClass::class, 'class_student', 'student_id', 'school_class_id')
+            ->withPivot('id', 'enrolled_at', 'left_at', 'status')
+            ->wherePivot('status', 'active');
     }
 
     public function attendances(): HasMany

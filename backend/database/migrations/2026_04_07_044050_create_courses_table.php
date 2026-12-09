@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('code')->unique();
             $table->json('description')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

@@ -61,6 +61,22 @@
                 <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">{{ __('Room') }}</Label>
                 <Input v-model="form.room" type="text" :placeholder="__('e.g. Room 201')" />
             </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">{{ __('Effective From') }}</Label>
+                    <DatePicker v-model="form.effective_from" :placeholder="__('Any date')" />
+                </div>
+                <div>
+                    <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">{{ __('Effective To') }}</Label>
+                    <DatePicker v-model="form.effective_to" :placeholder="__('No end date')" />
+                    <p v-if="form.errors.effective_to" class="text-[12px] text-rose-500 mt-1">{{ form.errors.effective_to }}</p>
+                </div>
+            </div>
+            <label class="flex items-center gap-2.5 text-[13px] text-slate-700 cursor-pointer select-none">
+                <input v-model="form.is_active" type="checkbox" class="h-4 w-4 rounded border-slate-300 accent-slate-900" />
+                {{ __('Active') }}
+                <span class="text-slate-400">— {{ __('inactive schedules are kept for history but not used') }}</span>
+            </label>
         </div>
 
         <template #footer>
@@ -80,6 +96,7 @@ import { CalendarClock, Loader2 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import ModalForm from '@/Components/ModalForm.vue'
 import { Input } from '@/Components/ui/input'
+import DatePicker from '@/Components/DatePicker.vue'
 import { Label } from '@/Components/ui/label'
 import { Button } from '@/Components/ui/button'
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from '@/Components/ui/select'
@@ -96,7 +113,7 @@ const props = defineProps({
 const emit = defineEmits(['update:open'])
 const isEdit = computed(() => !!props.schedule)
 
-const form = useForm({ class_subject_id: '', time_slot_id: '', day_of_week: '', room: '' })
+const form = useForm({ class_subject_id: '', time_slot_id: '', day_of_week: '', room: '', effective_from: '', effective_to: '', is_active: true })
 
 const { touch, markAllTouched, reset, error } = useFormValidation({
     class_subject_id: () => !form.class_subject_id ? __('Class – Subject is required') : null,
@@ -106,7 +123,7 @@ const { touch, markAllTouched, reset, error } = useFormValidation({
 
 watch(() => props.schedule, (s) => {
     reset()
-    if (s) { form.class_subject_id = String(s.class_subject_id); form.time_slot_id = String(s.time_slot_id); form.day_of_week = s.day_of_week; form.room = s.room || '' }
+    if (s) { form.class_subject_id = String(s.class_subject_id); form.time_slot_id = String(s.time_slot_id); form.day_of_week = s.day_of_week; form.room = s.room || ''; form.effective_from = s.effective_from?.slice(0, 10) || ''; form.effective_to = s.effective_to?.slice(0, 10) || ''; form.is_active = s.is_active ?? true }
     else form.reset()
 }, { immediate: true })
 

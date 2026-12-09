@@ -142,7 +142,7 @@ class SectionDataSeeder extends Seeder
     private function seedAnnouncements(): void
     {
         $admin = User::where('role', 'admin')->first();
-        $firstClass = SchoolClass::orderBy('academic_year')->orderBy('section')->first();
+        $firstClass = SchoolClass::orderBy('academic_year_id')->orderBy('section')->first();
 
         if (!$admin) {
             return;

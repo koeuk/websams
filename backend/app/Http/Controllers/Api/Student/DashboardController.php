@@ -40,7 +40,7 @@ class DashboardController extends Controller
             })->values();
 
         // Enrolled classes
-        $enrolledClasses = $request->user()->enrolledClasses()->get(['school_classes.id', 'name', 'section', 'academic_year']);
+        $enrolledClasses = $request->user()->enrolledClasses()->with('academicYear')->get(['school_classes.id', 'name', 'section', 'school_classes.academic_year_id']);
 
         return response()->json([
             'summary' => $summary,

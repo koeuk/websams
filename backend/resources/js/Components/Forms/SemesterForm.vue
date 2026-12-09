@@ -49,6 +49,11 @@
                     <p v-if="error('end_date') || form.errors.end_date" class="text-[12px] text-rose-500 mt-1">{{ error('end_date') || form.errors.end_date }}</p>
                 </div>
             </div>
+            <label class="flex items-center gap-2.5 text-[13px] text-slate-700 cursor-pointer select-none">
+                <input v-model="form.is_current" type="checkbox" class="h-4 w-4 rounded border-slate-300 accent-slate-900" />
+                {{ __('Current semester') }}
+                <span class="text-slate-400">— {{ __('used as the default in reports and tracking') }}</span>
+            </label>
         </div>
 
         <template #footer>
@@ -84,7 +89,7 @@ const isEdit = computed(() => !!props.semester)
 
 const emptyTranslations = () => ({ en: '', km: '', zh: '' })
 
-const form = useForm({ name: emptyTranslations(), academic_year: '', start_date: '', end_date: '' })
+const form = useForm({ name: emptyTranslations(), academic_year: '', start_date: '', end_date: '', is_current: false })
 
 const academicYearOptions = computed(() => {
     const currentYear = new Date().getFullYear()
@@ -124,6 +129,7 @@ watch(() => props.semester, (s) => {
         form.academic_year = s.academic_year || ''
         form.start_date = s.start_date?.split('T')[0] || ''
         form.end_date = s.end_date?.split('T')[0] || ''
+        form.is_current = !!s.is_current
     } else {
         form.reset()
         form.name = emptyTranslations()

@@ -173,3 +173,13 @@
 /* arbitrary light values (SelectDropdown trigger) */
 .dark .bg-\[\#f8fafc\]:not(.app-sidebar *) { background-color: #0e1627; }
 .dark .border-blue-400:not(.app-sidebar *) { border-color: #3b5b8f; }
+
+/* gradient page titles (Dashboard, Reports): dark navy text → light */
+.dark .from-slate-900.bg-clip-text:not(.app-sidebar *) {
+    --tw-gradient-from: #f1f5f9;
+    --tw-gradient-via: #e2e8f0;
+    --tw-gradient-to: #93c5fd;
+    --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to);
+}
+/* buttons that keep a navy gradient background need light text */
+.dark button.from-beltei:not(.app-sidebar *) { color: #ffffff; }

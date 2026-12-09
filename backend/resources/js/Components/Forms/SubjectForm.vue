@@ -42,6 +42,19 @@
                 <Input v-model="form.code" type="text" :placeholder="__('e.g. CS101')" @update:model-value="touch('code')" />
                 <p v-if="error('code') || form.errors.code" class="text-[12px] text-rose-500 mt-1">{{ error('code') || form.errors.code }}</p>
             </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <Label class="text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Credits') }}</Label>
+                    <Input v-model.number="form.credits" type="number" min="0" max="30" :placeholder="__('e.g. 3')" />
+                    <p v-if="form.errors.credits" class="text-[12px] text-rose-500 mt-1">{{ form.errors.credits }}</p>
+                </div>
+                <div>
+                    <Label class="text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Minimum Attendance (%)') }}</Label>
+                    <Input v-model.number="form.min_attendance_percent" type="number" min="0" max="100" :placeholder="__('Use system default')" />
+                    <p v-if="form.errors.min_attendance_percent" class="text-[12px] text-rose-500 mt-1">{{ form.errors.min_attendance_percent }}</p>
+                    <p v-else class="text-[11px] text-slate-400 mt-1">{{ __('Leave empty to use the system-wide rule.') }}</p>
+                </div>
+            </div>
             <div>
                 <Label class="text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Description') }}</Label>
                 <RichTextEditor v-model="form.description" :placeholder="__('Optional description…')" />
@@ -88,6 +101,8 @@ const form = useForm({
     name: emptyTranslations(),
     code: '',
     description: '',
+    credits: null,
+    min_attendance_percent: null,
 })
 
 const nameError = computed(() => {
@@ -115,6 +130,8 @@ watch(() => props.subject, (s) => {
         form.name = readTranslations(s.name_translations ?? s.name)
         form.code = s.code
         form.description = s.description || ''
+        form.credits = s.credits ?? null
+        form.min_attendance_percent = s.min_attendance_percent ?? null
     } else {
         form.reset()
         form.name = emptyTranslations()

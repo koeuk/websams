@@ -130,7 +130,7 @@
               <TableCell class="font-semibold text-slate-900">{{ c.name }}</TableCell>
               <TableCell>{{ c.section || '-' }}</TableCell>
               <TableCell>
-                <span class="badge badge-neutral">{{ c.academic_year }}</span>
+                <span class="badge badge-neutral">{{ c.academic_year?.name ?? c.academic_year }}</span>
               </TableCell>
             </TableRow>
             <TableRow v-if="!profile.enrolled_classes?.length">

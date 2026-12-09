@@ -31,6 +31,7 @@
                         <TableRow>
                             <TableHead>{{ __('Name') }}</TableHead>
                             <TableHead>{{ __('Section') }}</TableHead>
+                            <TableHead>{{ __('Course') }}</TableHead>
                             <TableHead>{{ __('Academic Year') }}</TableHead>
                             <TableHead>{{ __('Subjects') }}</TableHead>
                             <TableHead>{{ __('Students') }}</TableHead>
@@ -43,17 +44,18 @@
                                 <Link :href="`/admin/classes/${c.id}`" class="hover:text-beltei transition-colors">{{ c.name }}</Link>
                             </TableCell>
                             <TableCell>{{ c.section || '-' }}</TableCell>
+                            <TableCell>{{ c.course?.name || '-' }}</TableCell>
                             <TableCell>
                                 <Badge variant="secondary">{{ c.academic_year }}</Badge>
                             </TableCell>
                             <TableCell class="font-mono text-[13px]">{{ c.subjects_count }}</TableCell>
-                            <TableCell class="font-mono text-[13px]">{{ c.students_count }}</TableCell>
+                            <TableCell class="font-mono text-[13px]" :class="c.capacity && c.students_count >= c.capacity ? 'text-rose-600' : ''">{{ c.students_count }}<span v-if="c.capacity" class="text-slate-400"> / {{ c.capacity }}</span></TableCell>
                             <TableCell class="text-right">
                                 <RowActions :view-href="`/admin/classes/${c.id}`" @edit="openEdit(c)" @delete="router.visit(`/admin/classes/${c.id}/delete`, { preserveState: true, preserveScroll: true })" />
                             </TableCell>
                         </TableRow>
                         <TableRow v-if="!classes.data?.length">
-                            <TableCell colspan="6" class="p-0">
+                            <TableCell colspan="7" class="p-0">
                                 <Empty class="border-0 rounded-none">
                                     <EmptyHeader>
                                         <EmptyMedia variant="icon"><School class="w-6 h-6" /></EmptyMedia>
@@ -68,7 +70,7 @@
                 <Pagination :pagination="classes" />
             </Card>
 
-            <ClassForm v-model:open="showForm" :school-class="editingClass" />
+            <ClassForm v-model:open="showForm" :school-class="editingClass" :options="options" />
         </div>
     </AdminLayout>
 </template>
@@ -89,7 +91,7 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from '@/
 import { School } from 'lucide-vue-next';
 import { __ } from '@/Composables/useTranslate';
 
-const props = defineProps({ classes: Object, filters: Object });
+const props = defineProps({ classes: Object, filters: Object, options: Object });
 const search = ref(props.filters?.search || '');
 
 const applyFilters = () => {

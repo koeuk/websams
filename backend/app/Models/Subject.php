@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Concerns\SerializesCurrentLocale;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,15 +11,15 @@ use Spatie\Translatable\HasTranslations;
 
 class Subject extends Model
 {
-    use HasTranslations, SerializesCurrentLocale;
+    use HasTranslations, SerializesCurrentLocale, SoftDeletes;
 
-    protected $fillable = ['course_id', 'name', 'code'];
+    protected $fillable = ['course_id', 'name', 'code', 'description', 'credits', 'min_attendance_percent'];
 
     public array $translatable = ['name'];
 
     public function course(): BelongsTo
     {
-        return $this->belongsTo(Course::class);
+        return $this->belongsTo(Course::class)->withTrashed();
     }
 
     public function classSubjects(): HasMany

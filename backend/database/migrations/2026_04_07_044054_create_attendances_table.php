@@ -10,13 +10,28 @@ return new class extends Migration
     {
         Schema::create('attendances', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('class_subject_id')->constrained('class_subject')->cascadeOnDelete();
-            $table->foreignId('student_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('class_subject_id')->constrained('class_subject')->restrictOnDelete();
+            $table->foreignId('student_id')->constrained('users')->restrictOnDelete();
             $table->date('date');
-            $table->foreignId('time_slot_id')->nullable()->constrained('time_slots')->cascadeOnDelete();
+            $table->foreignId('time_slot_id')->nullable()->constrained('time_slots')->nullOnDelete();
             $table->enum('status', ['present', 'absent', 'late', 'excused']);
             $table->text('remarks')->nullable();
-            $table->foreignId('recorded_by')->constrained('users')->cascadeOnDelete();
+
+            // How and when the record was captured
+            $table->string('method', 20)->default('manual');  // manual, qr, token, bulk, admin
+            $table->timestamp('check_in_at')->nullable();
+            $table->unsignedSmallInteger('minutes_late')->nullable();
+            $table->unsignedBigInteger('qr_session_id')->nullable()->index(); // qr_sessions is created later
+
+            // Evidence for self check-in
+            $table->decimal('latitude', 10, 7)->nullable();
+            $table->decimal('longitude', 10, 7)->nullable();
+            $table->string('ip_address', 45)->nullable();
+            $table->string('device_id', 100)->nullable();
+            $table->string('user_agent', 255)->nullable();
+            $table->foreignId('recorded_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('locked_at')->nullable();
             $table->unique(['class_subject_id', 'student_id', 'date', 'time_slot_id'], 'attendance_unique');
             $table->timestamps();
         });

@@ -18,6 +18,7 @@ return new class extends Migration
             $table->time('end_time');
             $table->enum('type', ['morning', 'evening', 'afternoon']);
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

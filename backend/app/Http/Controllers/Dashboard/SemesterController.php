@@ -18,7 +18,7 @@ class SemesterController extends Controller
             ->allowedFilters(
                 AllowedFilter::callback('search', fn ($q, $v) => $q->where(fn ($q) => $q
                     ->where('name', 'like', "%{$v}%")
-                    ->orWhere('academic_year', 'like', "%{$v}%")
+                    ->orWhereHas('academicYear', fn ($q) => $q->where('name', 'like', "%{$v}%"))
                 )),
             )
             ->latest('start_date')
@@ -43,9 +43,10 @@ class SemesterController extends Controller
             'name.en'       => 'required|string|max:255',
             'name.km'       => 'nullable|string|max:255',
             'name.zh'       => 'nullable|string|max:255',
-            'academic_year' => 'required|string|max:20',
+            'academic_year' => ['required', 'regex:/^\d{4}-\d{4}$/'],
             'start_date'    => 'required|date',
             'end_date'      => 'required|date|after:start_date',
+            'is_current'    => 'boolean',
         ]);
 
         DB::beginTransaction();
@@ -76,9 +77,10 @@ class SemesterController extends Controller
             'name.en'       => 'required|string|max:255',
             'name.km'       => 'nullable|string|max:255',
             'name.zh'       => 'nullable|string|max:255',
-            'academic_year' => 'required|string|max:20',
+            'academic_year' => ['required', 'regex:/^\d{4}-\d{4}$/'],
             'start_date'    => 'required|date',
             'end_date'      => 'required|date|after:start_date',
+            'is_current'    => 'boolean',
         ]);
 
         DB::beginTransaction();

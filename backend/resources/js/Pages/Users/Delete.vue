@@ -3,7 +3,7 @@
         <Modal
             :show="isOpen"
             :title="__('Delete User')"
-            :message="__(`Delete '{name}' ({email})? This action cannot be undone.`, { name: user.name, email: user.email })"
+            :message="__(`Delete '{name}' ({email})? They will be signed out and hidden from lists. Their attendance history is kept.`, { name: user.name, email: user.email })"
             :loading="form.processing"
             @confirm="submit"
             @cancel="handleCancel"

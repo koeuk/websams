@@ -53,6 +53,8 @@ class SubjectController extends Controller
             'name.zh'     => 'nullable|string|max:255',
             'code'        => 'required|string|max:20|unique:subjects,code',
             'description' => 'nullable|string',
+            'credits'                => 'nullable|integer|between:0,30',
+            'min_attendance_percent' => 'nullable|integer|between:0,100',
         ]);
 
         DB::beginTransaction();
@@ -87,6 +89,8 @@ class SubjectController extends Controller
             'name.zh'     => 'nullable|string|max:255',
             'code'        => ['required', 'string', 'max:20', Rule::unique('subjects', 'code')->ignore($subject->id)],
             'description' => 'nullable|string',
+            'credits'                => 'nullable|integer|between:0,30',
+            'min_attendance_percent' => 'nullable|integer|between:0,100',
         ]);
 
         DB::beginTransaction();

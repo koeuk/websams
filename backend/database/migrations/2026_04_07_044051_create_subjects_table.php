@@ -16,7 +16,11 @@ return new class extends Migration
             $table->foreignId('course_id')->constrained('courses')->cascadeOnDelete();
             $table->json('name');
             $table->string('code')->unique();
+            $table->text('description')->nullable();
+            $table->unsignedTinyInteger('credits')->nullable();
+            $table->unsignedTinyInteger('min_attendance_percent')->nullable(); // overrides the global rule
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

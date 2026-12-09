@@ -46,6 +46,9 @@ class ScheduleController extends Controller
             'time_slot_id'     => 'required|exists:time_slots,id',
             'day_of_week'      => 'required|in:mon,tue,wed,thu,fri,sat,sun',
             'room'             => 'nullable|string|max:50',
+            'effective_from'   => 'nullable|date',
+            'effective_to'     => 'nullable|date|after_or_equal:effective_from',
+            'is_active'        => 'boolean',
         ]);
 
         DB::beginTransaction();
@@ -77,6 +80,9 @@ class ScheduleController extends Controller
             'time_slot_id'     => 'required|exists:time_slots,id',
             'day_of_week'      => 'required|in:mon,tue,wed,thu,fri,sat,sun',
             'room'             => 'nullable|string|max:50',
+            'effective_from'   => 'nullable|date',
+            'effective_to'     => 'nullable|date|after_or_equal:effective_from',
+            'is_active'        => 'boolean',
         ]);
 
         DB::beginTransaction();

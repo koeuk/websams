@@ -2,29 +2,37 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ClassSubject extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'class_subject';
 
-    protected $fillable = ['school_class_id', 'subject_id', 'teacher_id'];
+    protected $fillable = ['school_class_id', 'subject_id', 'teacher_id', 'semester_id', 'planned_sessions'];
 
     public function schoolClass(): BelongsTo
     {
-        return $this->belongsTo(SchoolClass::class);
+        return $this->belongsTo(SchoolClass::class)->withTrashed();
     }
 
     public function subject(): BelongsTo
     {
-        return $this->belongsTo(Subject::class);
+        return $this->belongsTo(Subject::class)->withTrashed();
     }
 
     public function teacher(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'teacher_id');
+        return $this->belongsTo(User::class, 'teacher_id')->withTrashed();
+    }
+
+    public function semester(): BelongsTo
+    {
+        return $this->belongsTo(Semester::class)->withTrashed();
     }
 
     public function attendances(): HasMany

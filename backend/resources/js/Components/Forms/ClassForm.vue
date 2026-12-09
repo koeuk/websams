@@ -27,6 +27,45 @@
                 <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">{{ __('Section') }}</Label>
                 <Input v-model="form.section" type="text" :placeholder="__('e.g. A')" />
             </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">{{ __('Course / Program') }}</Label>
+                    <Select v-model="form.course_id">
+                        <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select course')" /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem :value="null">{{ __('None') }}</SelectItem>
+                            <SelectItem v-for="c in options.courses || []" :key="c.id" :value="c.id">{{ c.code }} — {{ c.name }}</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <p v-if="form.errors.course_id" class="text-[12px] text-rose-500 mt-1">{{ form.errors.course_id }}</p>
+                </div>
+                <div>
+                    <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">{{ __('Year Level') }}</Label>
+                    <Select v-model="form.year_level">
+                        <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select year level')" /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem :value="null">{{ __('None') }}</SelectItem>
+                            <SelectItem v-for="y in options.yearLevels || []" :key="y.value" :value="Number(y.value)">{{ __(y.label) }}</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div>
+                    <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">{{ __('Homeroom Teacher') }}</Label>
+                    <Select v-model="form.homeroom_teacher_id">
+                        <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select teacher')" /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem :value="null">{{ __('None') }}</SelectItem>
+                            <SelectItem v-for="t in options.teachers || []" :key="t.id" :value="t.id">{{ t.name }}</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <p v-if="form.errors.homeroom_teacher_id" class="text-[12px] text-rose-500 mt-1">{{ form.errors.homeroom_teacher_id }}</p>
+                </div>
+                <div>
+                    <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">{{ __('Capacity') }}</Label>
+                    <Input v-model.number="form.capacity" type="number" min="1" max="1000" :placeholder="__('e.g. 40')" />
+                    <p v-if="form.errors.capacity" class="text-[12px] text-rose-500 mt-1">{{ form.errors.capacity }}</p>
+                </div>
+            </div>
             <div>
                 <Label class="text-[13px] font-medium text-slate-600 mb-1.5 block">{{ __('Academic Year') }} <span class="text-rose-500">*</span></Label>
                 <Select v-model="form.academic_year" @update:model-value="touch('academic_year')">
@@ -70,20 +109,23 @@ import { __ } from '@/Composables/useTranslate'
 const props = defineProps({
     open:        { type: Boolean, required: true },
     schoolClass: { type: Object, default: null },
+    options:     { type: Object, default: () => ({}) },
 })
 const emit = defineEmits(['update:open'])
 const isEdit = computed(() => !!props.schoolClass)
 
 const emptyTranslations = () => ({ en: '', km: '', zh: '' })
 
-const form = useForm({ name: emptyTranslations(), section: '', academic_year: '' })
+const form = useForm({ name: emptyTranslations(), section: '', academic_year: '', course_id: null, year_level: null, capacity: null, homeroom_teacher_id: null })
 
 const academicYearOptions = computed(() => {
     const currentYear = new Date().getFullYear()
-    const years = Array.from({ length: 7 }, (_, index) => {
+    const generated = Array.from({ length: 7 }, (_, index) => {
         const startYear = currentYear - 2 + index
         return `${startYear}-${startYear + 1}`
     })
+    // Existing academic years first, then nearby years (a new one is created on save)
+    const years = [...new Set([...(props.options.academicYears || []), ...generated])].sort().reverse()
 
     return form.academic_year && !years.includes(form.academic_year)
         ? [form.academic_year, ...years]
@@ -113,6 +155,10 @@ watch(() => props.schoolClass, (c) => {
         form.name = readTranslations(c.name_translations ?? c.name)
         form.section = c.section || ''
         form.academic_year = c.academic_year || ''
+        form.course_id = c.course_id ?? null
+        form.year_level = c.year_level ?? null
+        form.capacity = c.capacity ?? null
+        form.homeroom_teacher_id = c.homeroom_teacher_id ?? null
     } else {
         form.reset()
         form.name = emptyTranslations()

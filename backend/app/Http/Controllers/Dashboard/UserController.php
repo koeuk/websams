@@ -175,7 +175,8 @@ class UserController extends Controller
 
         DB::beginTransaction();
         try {
-            $user->delete();
+            $user->tokens()->delete(); // sign the user out of the portals
+            $user->delete();           // soft delete: attendance history is kept
             DB::commit();
         } catch (\Throwable $e) {
             DB::rollBack();

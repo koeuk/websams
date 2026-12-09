@@ -14,6 +14,9 @@ return new class extends Migration
             $table->foreignId('time_slot_id')->nullable()->constrained('time_slots')->cascadeOnDelete();
             $table->string('day_of_week', 10);
             $table->string('room')->nullable();
+            $table->date('effective_from')->nullable();
+            $table->date('effective_to')->nullable();
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

@@ -38,7 +38,7 @@ class DashboardController extends Controller
         // Stats
         $myClasses = ClassSubject::where('teacher_id', $teacherId)->get();
         $classIds = $myClasses->pluck('school_class_id')->unique();
-        $totalStudents = ClassStudent::whereIn('school_class_id', $classIds)->distinct('student_id')->count('student_id');
+        $totalStudents = ClassStudent::active()->whereIn('school_class_id', $classIds)->distinct('student_id')->count('student_id');
 
         $todayDate = now()->toDateString();
         $todayTotal = Attendance::whereIn('class_subject_id', $myClasses->pluck('id'))

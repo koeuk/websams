@@ -324,3 +324,6 @@
 .dark .text-\[\#162d56\]:not(.app-sidebar *) { color: #c9d6ec; }
 .dark .hover\:bg-slate-50\/70:not(.app-sidebar *):hover { background-color: #1a2540; }
 .dark .ring-slate-300:not(.app-sidebar *) { --tw-ring-color: #33425f; }
+
+/* unread notification highlight */
+.dark .bg-blue-50\/30:not(.app-sidebar *) { background-color: rgba(59, 130, 246, 0.10); }

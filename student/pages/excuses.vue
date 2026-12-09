@@ -33,7 +33,7 @@
           </TableHeader>
           <TableBody>
             <TableRow v-for="r in absences" :key="r.id">
-              <TableCell class="font-semibold text-slate-900">{{ r.date }}</TableCell>
+              <TableCell class="font-semibold text-slate-900">{{ formatDate(r.date) }}</TableCell>
               <TableCell>{{ r.class_subject?.school_class?.name }}</TableCell>
               <TableCell>{{ r.class_subject?.subject?.name }}</TableCell>
               <TableCell class="text-right">

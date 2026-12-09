@@ -142,10 +142,11 @@ class KhmerAcademicDatasetSeeder extends Seeder
 
                 $class = SchoolClass::updateOrCreate(
                     [
-                        'academic_year' => $academicYear,
+                        'academic_year_id' => \App\Models\AcademicYear::resolve($academicYear)->id,
                         'section' => $section,
                     ],
                     [
+                        'year_level' => $yearLevel,
                         'name' => $this->translations(
                             'Year ' . $yearLevel . ' - Group ' . $section . ' (' . $academicYear . ')',
                             'ឆ្នាំទី ' . $yearLevel . ' ក្រុម ' . $section . ' (' . $academicYear . ')',

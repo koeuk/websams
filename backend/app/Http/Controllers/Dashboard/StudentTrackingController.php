@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Enums\YearLevel;
 use App\Http\Controllers\Controller;
+use App\Models\AcademicYear;
 use App\Models\Attendance;
 use App\Models\Course;
 use App\Models\SchoolClass;
@@ -32,10 +33,10 @@ class StudentTrackingController extends Controller
                 $dateTo   = $semester->end_date->toDateString();
             }
         } elseif (!empty($filters['academic_year'])) {
-            $years = explode('-', $filters['academic_year']);
-            if (count($years) === 2) {
-                $dateFrom = $years[0] . '-09-01';
-                $dateTo   = $years[1] . '-06-30';
+            $year = AcademicYear::where('name', $filters['academic_year'])->first();
+            if ($year) {
+                $dateFrom = $year->start_date->toDateString();
+                $dateTo   = $year->end_date->toDateString();
             }
         }
 
@@ -95,7 +96,7 @@ class StudentTrackingController extends Controller
 
         usort($tracking, fn ($a, $b) => $a['rate'] - $b['rate']);
 
-        $academicYears = SchoolClass::distinct()->pluck('academic_year');
+        $academicYears = AcademicYear::orderByDesc('start_date')->pluck('name');
 
         $page    = (int) $request->input('page', 1);
         $perPage = $this->limit();

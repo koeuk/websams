@@ -16,8 +16,11 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->string('title');
             $table->text('message');
-            $table->enum('type', ['absence', 'late', 'general'])->default('general');
+            $table->string('type', 30)->default('general')->index(); // absence, late, excuse, announcement, warning, general, ...
+            $table->json('data')->nullable();          // extra context, e.g. {"attendance_id": 12}
+            $table->string('link_url')->nullable();   // where the notification should take the user
             $table->boolean('is_read')->default(false);
+            $table->timestamp('read_at')->nullable();
             $table->timestamps();
         });
     }

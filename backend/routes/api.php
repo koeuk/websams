@@ -70,6 +70,8 @@ Route::get('/student/locales', function () use ($buildLocaleResponse) {
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
+    Route::get('/attendance-statuses', fn () => response()->json(\App\Models\AttendanceStatus::options()));
+    Route::get('/genders', fn () => response()->json(\App\Models\Gender::options()));
 
     // Teacher routes
     Route::prefix('teacher')->middleware('role:teacher')->group(function () {
@@ -79,7 +81,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/password', [AccountController::class, 'updatePassword']);
         Route::get('/classes', [TeacherClassController::class, 'index']);
         Route::get('/classes/{classSubject}/students', [TeacherClassController::class, 'students']);
-        Route::get('/time-slots', fn () => response()->json(TimeSlot::all()));
+        Route::get('/time-slots', fn () => response()->json(TimeSlot::forSelect()->get()));
         Route::post('/attendance', [TeacherAttendanceController::class, 'store']);
         Route::get('/attendance', [TeacherAttendanceController::class, 'index']);
         Route::get('/notifications', [TeacherNotificationController::class, 'index']);

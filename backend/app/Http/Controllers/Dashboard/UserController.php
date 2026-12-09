@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\Enums\Gender;
+use App\Models\Gender;
 use App\Enums\UserStatus;
 use App\Enums\YearLevel;
 use App\Http\Controllers\Controller;
@@ -39,7 +39,7 @@ class UserController extends Controller
             'users'       => $users,
             'filters'     => $request->input('filter', []),
             'roles'       => ['admin', 'teacher', 'student'],
-            'genders'     => Gender::cases(),
+            'genders'     => Gender::options(),
             'statuses'    => UserStatus::cases(),
             'yearLevels'  => YearLevel::options(),
         ]);
@@ -49,7 +49,7 @@ class UserController extends Controller
     {
         return Inertia::render('Users/Create', [
             'roles'      => ['admin', 'teacher', 'student'],
-            'genders'    => Gender::cases(),
+            'genders'    => Gender::options(),
             'statuses'   => UserStatus::cases(),
             'yearLevels' => YearLevel::options(),
         ]);
@@ -65,7 +65,7 @@ class UserController extends Controller
             'phone'           => 'nullable|string|max:20',
             'year_level'      => 'nullable|integer|min:1|max:4',
             'id_number'       => 'nullable|string|max:50|unique:users,id_number',
-            'gender'          => ['nullable', Rule::enum(Gender::class)],
+            'gender'          => ['nullable', Rule::in(Gender::activeCodes())],
             'date_of_birth'   => 'nullable|date',
             'address'         => 'nullable|string',
             'status'          => ['nullable', Rule::enum(UserStatus::class)],
@@ -106,7 +106,7 @@ class UserController extends Controller
         return Inertia::render('Users/Edit', [
             'user'       => $user,
             'roles'      => ['admin', 'teacher', 'student'],
-            'genders'    => Gender::cases(),
+            'genders'    => Gender::options(),
             'statuses'   => UserStatus::cases(),
             'yearLevels' => YearLevel::options(),
         ]);
@@ -122,7 +122,7 @@ class UserController extends Controller
             'phone'           => 'nullable|string|max:20',
             'year_level'      => 'nullable|integer|min:1|max:4',
             'id_number'       => ['nullable', 'string', 'max:50', Rule::unique('users', 'id_number')->ignore($user->id)],
-            'gender'          => ['nullable', Rule::enum(Gender::class)],
+            'gender'          => ['nullable', Rule::in(Gender::activeCodes())],
             'date_of_birth'   => 'nullable|date',
             'address'         => 'nullable|string',
             'status'          => ['nullable', Rule::enum(UserStatus::class)],

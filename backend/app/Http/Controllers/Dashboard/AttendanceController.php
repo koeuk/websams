@@ -114,7 +114,7 @@ class AttendanceController extends Controller
         return Inertia::render('Attendance/Create', [
             'classSubjects' => ClassSubject::with(['schoolClass', 'subject', 'teacher'])->get(),
             'students'      => User::where('role', 'student')->get(['id', 'name', 'email']),
-            'timeSlots'     => TimeSlot::all(),
+            'timeSlots'     => TimeSlot::forSelect()->get(),
             'statuses'      => AttendanceStatus::options(),
         ]);
     }

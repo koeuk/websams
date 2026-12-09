@@ -24,7 +24,7 @@ class NotificationController extends Controller
 
     public function markAllRead(Request $request)
     {
-        Notification::where('user_id', $request->user()->id)->update(['is_read' => true]);
+        Notification::where('user_id', $request->user()->id)->where('is_read', false)->update(['is_read' => true, 'read_at' => now()]);
         return response()->json(['message' => 'All notifications marked as read.']);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\AttendanceStatus;
+use App\Models\Setting;
 use Illuminate\Support\Collection;
 
 /**
@@ -12,6 +13,7 @@ use Illuminate\Support\Collection;
  *
  * With the default statuses: present and late count fully, absent counts as 0,
  * and excused is left out of the total (an approved excuse does not lower the rate).
+ * If "lates_per_absence" is set (e.g. 3), every 3 lates also cost one session.
  */
 class AttendanceRate
 {
@@ -39,6 +41,14 @@ class AttendanceRate
             }
             $counted++;
             $points += $status?->weight ?? 0;
+        }
+
+        // Optional rule: every N lates count as one absence (removes that many late "points")
+        $perAbsence = (int) Setting::get('lates_per_absence', 0);
+        $lates = $byStatus['late'] ?? 0;
+        if ($perAbsence > 0 && $lates >= $perAbsence) {
+            $points -= intdiv($lates, $perAbsence) * ($statuses->get('late')?->weight ?? 1);
+            $points = max(0, $points);
         }
 
         return [

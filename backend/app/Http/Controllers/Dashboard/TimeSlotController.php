@@ -50,7 +50,9 @@ class TimeSlotController extends Controller
             'name.zh'    => 'nullable|string|max:255',
             'start_time' => 'required|date_format:H:i',
             'end_time'   => 'required|date_format:H:i|after:start_time',
-            'type'       => 'required|in:morning,afternoon,evening',
+            'type'       => 'required|string|max:20',
+            'sort_order' => 'nullable|integer|min:0|max:999',
+            'is_active'  => 'boolean',
         ]);
 
         DB::beginTransaction();
@@ -84,7 +86,9 @@ class TimeSlotController extends Controller
             'name.zh'    => 'nullable|string|max:255',
             'start_time' => 'required|date_format:H:i',
             'end_time'   => 'required|date_format:H:i|after:start_time',
-            'type'       => 'required|in:morning,afternoon,evening',
+            'type'       => 'required|string|max:20',
+            'sort_order' => 'nullable|integer|min:0|max:999',
+            'is_active'  => 'boolean',
         ]);
 
         DB::beginTransaction();

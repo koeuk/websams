@@ -35,6 +35,10 @@ class AttendanceController extends Controller
             abort(403, 'Unauthorized.');
         }
 
+        if ($holiday = \App\Models\Holiday::on($validated['date'])) {
+            abort(422, 'No classes on ' . $holiday->name . '.');
+        }
+
         DB::beginTransaction();
         try {
             $written = [];

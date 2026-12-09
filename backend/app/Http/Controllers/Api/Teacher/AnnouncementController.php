@@ -13,7 +13,7 @@ class AnnouncementController extends Controller
         return response()->json(
             Announcement::with('schoolClass')
                 ->where('author_id', $request->user()->id)
-                ->latest()->paginate(20)
+                ->orderByDesc('is_pinned')->latest()->paginate(20)
         );
     }
 
@@ -31,7 +31,13 @@ class AnnouncementController extends Controller
             'audience'     => 'in:all,teachers,students',
             'class_id'     => 'nullable|exists:school_classes,id',
             'published_at' => 'nullable|date',
+            'expires_at'   => 'nullable|date|after:now',
+            'is_pinned'    => 'boolean',
+            'attachment'   => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf,doc,docx|max:10240',
         ]);
+
+        $data['attachment_path'] = $request->file('attachment')?->store('announcements', 'public');
+        unset($data['attachment']);
 
         $announcement = Announcement::create(array_merge($data, [
             'author_id'    => $request->user()->id,
@@ -56,7 +62,19 @@ class AnnouncementController extends Controller
             'body.zh'  => 'nullable|string',
             'audience' => 'sometimes|in:all,teachers,students',
             'class_id' => 'nullable|exists:school_classes,id',
+            'expires_at'        => 'nullable|date',
+            'is_pinned'         => 'boolean',
+            'attachment'        => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf,doc,docx|max:10240',
+            'remove_attachment' => 'boolean',
         ]);
+
+        if ($request->hasFile('attachment') || ($data['remove_attachment'] ?? false)) {
+            if ($announcement->attachment_path) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($announcement->attachment_path);
+            }
+            $data['attachment_path'] = $request->file('attachment')?->store('announcements', 'public');
+        }
+        unset($data['attachment'], $data['remove_attachment']);
 
         $announcement->update($data);
         return response()->json($this->withTranslations($announcement->refresh()));

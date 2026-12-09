@@ -49,6 +49,16 @@
                 </Select>
                 <p v-if="form.errors.type" class="text-[12px] text-rose-500 mt-1">{{ form.errors.type }}</p>
             </div>
+            <div class="grid grid-cols-2 gap-4 items-end">
+                <div>
+                    <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Order') }}</Label>
+                    <Input v-model.number="form.sort_order" type="number" min="0" max="999" />
+                </div>
+                <label class="flex items-center gap-2.5 h-9 text-[13px] text-slate-700 cursor-pointer select-none">
+                    <input v-model="form.is_active" type="checkbox" class="h-4 w-4 rounded border-slate-300 accent-slate-900" />
+                    {{ __('Active (shown in pickers)') }}
+                </label>
+            </div>
         </div>
 
         <template #footer>
@@ -85,7 +95,7 @@ const isEdit = computed(() => !!props.timeSlot)
 
 const emptyTranslations = () => ({ en: '', km: '', zh: '' })
 
-const form = useForm({ name: emptyTranslations(), start_time: '', end_time: '', type: 'morning' })
+const form = useForm({ name: emptyTranslations(), start_time: '', end_time: '', type: 'morning', sort_order: 0, is_active: true })
 
 const nameError = computed(() => {
     const en = (form.name?.en ?? '').trim()
@@ -112,6 +122,8 @@ watch(() => props.timeSlot, (ts) => {
         form.start_time = ts.start_time?.slice(0, 5) || ''
         form.end_time = ts.end_time?.slice(0, 5) || ''
         form.type = ts.type || 'morning'
+        form.sort_order = ts.sort_order ?? 0
+        form.is_active = ts.is_active ?? true
     } else {
         form.reset()
         form.name = emptyTranslations()

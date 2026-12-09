@@ -19,7 +19,7 @@ class BulkAttendanceController extends Controller
     {
         return Inertia::render('Attendance/BulkCreate', [
             'classSubjects' => ClassSubject::with(['schoolClass', 'subject', 'teacher'])->get(),
-            'timeSlots'     => TimeSlot::all(),
+            'timeSlots'     => TimeSlot::forSelect()->get(),
         ]);
     }
 

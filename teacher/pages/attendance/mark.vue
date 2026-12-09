@@ -59,7 +59,7 @@
           <TableRow v-for="student in students" :key="student.id">
             <TableCell class="font-semibold text-slate-900">{{ student.name }}</TableCell>
             <TableCell>
-              <RadioGroup v-model="attendances[student.id].status" class="flex gap-4">
+              <RadioGroup v-model="attendances[student.id].status" class="flex flex-wrap gap-x-4 gap-y-1.5">
                 <div v-for="status in statusList" :key="status.value" class="flex items-center gap-1.5">
                   <RadioGroupItem :value="status.value" :id="`${status.value}-${student.id}`" :class="status.radioClass" />
                   <Label :for="`${status.value}-${student.id}`" class="text-[13px] cursor-pointer" :class="status.labelClass">{{ __(status.label) }}</Label>
@@ -123,6 +123,7 @@ onMounted(async () => {
     classes.value = await apiFetch('/teacher/classes')
     timeSlots.value = await apiFetch('/teacher/time-slots')
   } catch {}
+  try { statuses.value = await apiFetch('/attendance-statuses') as any[] } catch {}
   loading.value = false
 })
 
@@ -159,18 +160,36 @@ const submit = async () => {
         remarks: data.remarks || null,
       })),
     }
-    await apiFetch('/teacher/attendance', { method: 'POST', body: payload })
-    success.value = __('Attendance saved')
+    const res: any = await apiFetch('/teacher/attendance', { method: 'POST', body: payload })
+    success.value = res?.locked ? __(res.message) : __('Attendance saved')
   } catch (e: any) {
     error.value = e?.data?.message || ''
   }
   submitting.value = false
 }
 
-const statusList = [
-  { value: 'present', label: 'Present', radioClass: 'border-emerald-500 text-emerald-500', labelClass: 'text-emerald-700' },
-  { value: 'absent',  label: 'Absent',  radioClass: 'border-rose-500 text-rose-500',       labelClass: 'text-rose-700' },
-  { value: 'late',    label: 'Late',    radioClass: 'border-amber-500 text-amber-500',      labelClass: 'text-amber-700' },
-  { value: 'excused', label: 'Excused', radioClass: 'border-sky-500 text-sky-500',          labelClass: 'text-sky-700' },
+// Statuses come from the server (admins can add their own); colours map to full class names for Tailwind
+const colorClasses: Record<string, { radioClass: string; labelClass: string }> = {
+  emerald: { radioClass: 'border-emerald-500 text-emerald-500', labelClass: 'text-emerald-700' },
+  rose:    { radioClass: 'border-rose-500 text-rose-500',       labelClass: 'text-rose-700' },
+  amber:   { radioClass: 'border-amber-500 text-amber-500',     labelClass: 'text-amber-700' },
+  sky:     { radioClass: 'border-sky-500 text-sky-500',         labelClass: 'text-sky-700' },
+  violet:  { radioClass: 'border-violet-500 text-violet-500',   labelClass: 'text-violet-700' },
+  orange:  { radioClass: 'border-orange-500 text-orange-500',   labelClass: 'text-orange-700' },
+  teal:    { radioClass: 'border-teal-500 text-teal-500',       labelClass: 'text-teal-700' },
+  slate:   { radioClass: 'border-slate-500 text-slate-500',     labelClass: 'text-slate-700' },
+}
+const fallbackStatuses = [
+  { value: 'present', label: 'Present', color: 'emerald' },
+  { value: 'absent',  label: 'Absent',  color: 'rose' },
+  { value: 'late',    label: 'Late',    color: 'amber' },
+  { value: 'excused', label: 'Excused', color: 'sky' },
 ]
+const statuses = ref<any[]>([])
+const statusList = computed(() =>
+  (statuses.value.length ? statuses.value : fallbackStatuses).map((s: any) => ({
+    ...s,
+    ...(colorClasses[s.color] ?? colorClasses.slate),
+  })),
+)
 </script>

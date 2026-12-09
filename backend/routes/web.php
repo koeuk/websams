@@ -18,7 +18,9 @@ use App\Http\Controllers\Dashboard\SettingController;
 use App\Http\Controllers\Dashboard\StudentTrackingController;
 use App\Http\Controllers\Dashboard\TimeSlotController;
 use App\Http\Controllers\Dashboard\AcademicYearController;
+use App\Http\Controllers\Dashboard\HolidayController;
 use App\Http\Controllers\Dashboard\AttendanceStatusController;
+use App\Http\Controllers\Dashboard\GenderController;
 use App\Http\Controllers\Dashboard\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -47,6 +49,7 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->grou
     Route::delete('/class-students/{classStudent}', [ClassStudentController::class, 'destroy'])->name('class-students.destroy');
     Route::get('/attendance/export', [AttendanceController::class, 'export'])->name('attendance.export');
     Route::resource('attendance-statuses', AttendanceStatusController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('genders', GenderController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('attendance', AttendanceController::class);
     Route::post('/attendance/{attendance}/lock', [AttendanceController::class, 'lock'])->name('attendance.lock');
     Route::get('/bulk-attendance/students', [BulkAttendanceController::class, 'loadStudents'])->name('bulk-attendance.students');
@@ -62,6 +65,7 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->grou
     Route::get('/reports/generate', [ReportController::class, 'generate'])->name('reports.generate');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::resource('academic-years', AcademicYearController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('holidays', HolidayController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('time-slots', TimeSlotController::class)->except(['show']);
     Route::get('/time-slots/{timeSlot}/delete', [TimeSlotController::class, 'delete'])->name('time-slots.delete');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('phone')->nullable();
             $table->tinyInteger('year_level')->nullable();
             $table->string('id_number')->nullable()->unique();
-            $table->enum('gender', ['male', 'female'])->nullable();
+            $table->string('gender', 20)->nullable();           // code from the genders table
             $table->date('date_of_birth')->nullable();
             $table->text('address')->nullable();
             $table->string('profile_photo')->nullable();

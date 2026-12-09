@@ -23,7 +23,7 @@ class AnnouncementController extends Controller
                     )
                 )
                 ->whereNotNull('published_at')
-                ->where('published_at', '<=', now())
+                ->visible()
                 ->latest('published_at')
                 ->paginate(20)
         );

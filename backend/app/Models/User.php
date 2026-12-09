@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use App\Enums\Gender;
 use App\Enums\UserStatus;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -19,6 +18,8 @@ use Laravel\Sanctum\HasApiTokens;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
+    protected $appends = ['gender_label'];
+
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
@@ -30,7 +31,6 @@ class User extends Authenticatable
             'date_of_birth'     => 'date',
             'enrollment_date'   => 'date',
             'hire_date'         => 'date',
-            'gender'            => Gender::class,
             'status'            => UserStatus::class,
         ];
     }
@@ -70,5 +70,11 @@ class User extends Authenticatable
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class);
+    }
+
+    /** Gender display name in the current locale (users.gender stores the code). */
+    public function getGenderLabelAttribute(): ?string
+    {
+        return \App\Models\Gender::labelFor($this->gender);
     }
 }

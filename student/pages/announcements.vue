@@ -30,6 +30,7 @@
           <div class="flex items-start justify-between gap-4">
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 mb-1 flex-wrap">
+                <span v-if="announcement.is_pinned" :title="__('Pinned')">📌</span>
                 <h3 class="font-display text-[16px] font-semibold text-slate-900">{{ announcement.title }}</h3>
                 <span class="badge" :class="audienceConfig[announcement.audience] ?? ''">{{ __(announcement.audience) }}</span>
               </div>
@@ -39,6 +40,7 @@
               </p>
               <div v-if="expanded !== announcement.id" class="text-[13px] text-slate-500 mt-2 line-clamp-2 prose prose-sm max-w-none" v-html="announcement.body"></div>
               <div v-else class="text-[13px] text-slate-600 mt-2 prose prose-sm max-w-none" v-html="announcement.body"></div>
+              <a v-if="announcement.attachment_url" :href="announcement.attachment_url" target="_blank" rel="noopener" class="inline-block mt-2 text-[12px] font-medium text-emerald-700 hover:underline" @click.stop>📎 {{ __('Attachment') }}</a>
             </div>
             <svg
               class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200"

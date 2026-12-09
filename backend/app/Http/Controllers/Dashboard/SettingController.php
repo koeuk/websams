@@ -23,6 +23,9 @@ class SettingController extends Controller
                 'late_threshold_minutes' => (int) Setting::get('late_threshold_minutes', 10),
                 'token_expiry_minutes'   => (int) Setting::get('token_expiry_minutes', 30),
                 'attendance_lock_days'   => (int) Setting::get('attendance_lock_days', 0),
+                'min_attendance_percent' => (int) Setting::get('min_attendance_percent', 80),
+                'warning_percent'        => (int) Setting::get('warning_percent', 85),
+                'lates_per_absence'      => (int) Setting::get('lates_per_absence', 0),
                 'default_language'           => Setting::get('default_language', 'en'),
                 'enabled_languages'          => $this->readEnabledLanguages(),
                 'teacher_default_language'   => Setting::get('teacher_default_language', Setting::get('default_language', 'en')),
@@ -57,6 +60,9 @@ class SettingController extends Controller
             'late_threshold_minutes' => 'nullable|integer|min:0|max:120',
             'token_expiry_minutes'   => 'nullable|integer|min:1|max:1440',
             'attendance_lock_days'   => 'nullable|integer|min:0|max:365',
+            'min_attendance_percent' => 'nullable|integer|min:0|max:100',
+            'warning_percent'        => 'nullable|integer|min:0|max:100',
+            'lates_per_absence'      => 'nullable|integer|min:0|max:20',
             'default_language'             => 'nullable|in:en,km,zh',
             'enabled_languages'            => 'nullable|array',
             'enabled_languages.*'          => 'in:en,km,zh',
@@ -81,6 +87,7 @@ class SettingController extends Controller
         foreach ([
             'university_phone', 'university_email', 'university_website',
             'late_threshold_minutes', 'token_expiry_minutes', 'attendance_lock_days',
+            'min_attendance_percent', 'warning_percent', 'lates_per_absence',
             'default_language', 'teacher_default_language', 'student_default_language',
             'timezone', 'date_format', 'theme_primary_color',
         ] as $key) {

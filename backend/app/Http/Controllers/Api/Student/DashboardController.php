@@ -31,12 +31,17 @@ class DashboardController extends Controller
             ->groupBy('classSubject.subject.name')
             ->map(function ($subjectRecords, $subjectName) {
                 $total = $subjectRecords->count();
+                $subject = $subjectRecords->first()->classSubject?->subject;
+                $rate = $total > 0 ? AttendanceRate::rate($subjectRecords) : 0;
                 return [
                     'subject' => $subjectName,
                     'total' => $total,
                     'present' => $subjectRecords->where('status', 'present')->count(),
                     'absent' => $subjectRecords->where('status', 'absent')->count(),
-                    'rate' => $total > 0 ? AttendanceRate::rate($subjectRecords) : 0,
+                    'rate' => $rate,
+                    'minimum' => \App\Support\AttendanceRules::minimumFor($subject),
+                    'standing' => \App\Support\AttendanceRules::standing($rate, $subject),
+                    'eligible' => \App\Support\AttendanceRules::eligible($rate, $subject),
                 ];
             })->values();
 

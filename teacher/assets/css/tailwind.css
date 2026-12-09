@@ -150,3 +150,177 @@
 @media (prefers-reduced-motion: reduce) {
   .card, .card-interactive { transition: none; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   DARK MODE. Active when <html> has the "dark" class (@nuxtjs/color-mode,
+   toggled from the header). Same navy palette as the admin panel.
+   Pages use light utility classes, so those are remapped here; the sidebar
+   is already dark and is excluded. Unlayered so these win over utilities.
+   ══════════════════════════════════════════════════════════════ */
+.dark {
+    color-scheme: dark;
+    --background: 222 40% 8%;
+    --foreground: 214 32% 91%;
+    --card: 222 46% 12%;
+    --card-foreground: 214 32% 91%;
+    --popover: 222 46% 12%;
+    --popover-foreground: 214 32% 91%;
+    --primary: 214 32% 91%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 221 42% 18%;
+    --secondary-foreground: 214 32% 91%;
+    --muted: 221 42% 18%;
+    --muted-foreground: 215 16% 62%;
+    --accent: 221 42% 18%;
+    --accent-foreground: 214 32% 91%;
+    --destructive: 0 63% 50%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 219 36% 22%;
+    --input: 219 36% 22%;
+    --ring: 214 32% 70%;
+}
+
+/* custom component classes from app.css */
+.dark .app-shell { background-color: #0b1220; }
+.dark .card, .dark .app-topbar { background: #111a2e; border-color: #24324d; }
+.dark .surface-button, .dark .btn-secondary { background: #1a2540; border-color: #24324d; color: #cbd5e1; }
+.dark .surface-button:hover, .dark .btn-secondary:hover { background: #24324d; border-color: #33425f; }
+.dark .input-modern, .dark .select-modern { background: #0e1627; border-color: #24324d; color: #e2e8f0; }
+.dark .input-modern::placeholder { color: #6b7a90; }
+.dark .modern-table thead th { background: #0e1627; color: #8b9ab0; border-bottom-color: #24324d; }
+.dark .modern-table tbody tr:hover { background-color: #1a2540; }
+.dark .modern-table tbody td { color: #cbd5e1; border-bottom-color: #1c2840; }
+.dark .progress-bar { background: #24324d; }
+.dark ::-webkit-scrollbar-thumb { background-color: rgba(148, 163, 184, 0.3); }
+
+/* remapped utility classes */
+.dark .bg-white:not(.app-sidebar *) { background-color: #111a2e; }
+.dark .bg-slate-50:not(.app-sidebar *),
+.dark .bg-slate-50\/40:not(.app-sidebar *),
+.dark .bg-slate-50\/50:not(.app-sidebar *),
+.dark .bg-slate-50\/80:not(.app-sidebar *),
+.dark .bg-gray-50:not(.app-sidebar *) { background-color: #0e1627; }
+.dark .bg-slate-100:not(.app-sidebar *) { background-color: #1a2540; }
+.dark .bg-slate-200:not(.app-sidebar *) { background-color: #24324d; }
+.dark .hover\:bg-white:not(.app-sidebar *):hover,
+.dark .hover\:bg-slate-50:not(.app-sidebar *):hover,
+.dark .hover\:bg-slate-100:not(.app-sidebar *):hover { background-color: #1a2540; }
+.dark .text-slate-900:not(.app-sidebar *),
+.dark .text-slate-800:not(.app-sidebar *),
+.dark .text-gray-900:not(.app-sidebar *) { color: #e2e8f0; }
+.dark .text-slate-700:not(.app-sidebar *) { color: #cbd5e1; }
+.dark .text-slate-600:not(.app-sidebar *),
+.dark .text-gray-600:not(.app-sidebar *) { color: #a7b4c6; }
+.dark .text-slate-500:not(.app-sidebar *) { color: #8b9ab0; }
+.dark .text-slate-400:not(.app-sidebar *) { color: #6b7a90; }
+.dark .text-slate-300:not(.app-sidebar *) { color: #55647a; }
+.dark .text-slate-200:not(.app-sidebar *) { color: #3d4b62; }
+.dark .hover\:text-slate-900:not(.app-sidebar *):hover,
+.dark .hover\:text-slate-700:not(.app-sidebar *):hover,
+.dark .hover\:text-slate-600:not(.app-sidebar *):hover { color: #f1f5f9; }
+.dark .border-slate-50:not(.app-sidebar *),
+.dark .border-slate-100:not(.app-sidebar *),
+.dark .border-slate-200:not(.app-sidebar *),
+.dark .border-slate-200\/70:not(.app-sidebar *),
+.dark .border-gray-200:not(.app-sidebar *),
+.dark .border-white:not(.app-sidebar *) { border-color: #24324d; }
+.dark .hover\:border-slate-300:not(.app-sidebar *):hover { border-color: #33425f; }
+.dark .ring-slate-100:not(.app-sidebar *),
+.dark .ring-slate-200:not(.app-sidebar *) { --tw-ring-color: #24324d; }
+.dark .divide-slate-100:not(.app-sidebar *) > :not(:last-child), .dark .divide-y:not(.app-sidebar *) > :not(:last-child) { border-color: #1c2840; }
+.dark .from-slate-100:not(.app-sidebar *) { --tw-gradient-from: #1a2540; }
+.dark .to-slate-100:not(.app-sidebar *),
+.dark .to-slate-200:not(.app-sidebar *) { --tw-gradient-to: #24324d; }
+.dark .bg-emerald-50:not(.app-sidebar *),
+.dark .bg-emerald-50\/50:not(.app-sidebar *),
+.dark .bg-emerald-50\/60:not(.app-sidebar *),
+.dark .bg-emerald-100:not(.app-sidebar *) { background-color: rgba(16,185,129,0.14); }
+.dark .hover\:bg-emerald-50:not(.app-sidebar *):hover { background-color: rgba(16,185,129,0.2); }
+.dark .text-emerald-700:not(.app-sidebar *),
+.dark .text-emerald-800:not(.app-sidebar *) { color: #6ee7b7; }
+.dark .text-emerald-600:not(.app-sidebar *) { color: #34d399; }
+.dark .hover\:text-emerald-700:not(.app-sidebar *):hover { color: #6ee7b7; }
+.dark .border-emerald-200:not(.app-sidebar *),
+.dark .ring-emerald-200:not(.app-sidebar *) { border-color: rgba(16,185,129,0.35); --tw-ring-color: rgba(16,185,129,0.35); }
+.dark .bg-rose-50:not(.app-sidebar *),
+.dark .bg-rose-50\/50:not(.app-sidebar *),
+.dark .bg-rose-50\/60:not(.app-sidebar *),
+.dark .bg-rose-100:not(.app-sidebar *) { background-color: rgba(244,63,94,0.14); }
+.dark .hover\:bg-rose-50:not(.app-sidebar *):hover { background-color: rgba(244,63,94,0.2); }
+.dark .text-rose-700:not(.app-sidebar *),
+.dark .text-rose-800:not(.app-sidebar *) { color: #fda4af; }
+.dark .text-rose-600:not(.app-sidebar *) { color: #fb7185; }
+.dark .hover\:text-rose-700:not(.app-sidebar *):hover { color: #fda4af; }
+.dark .border-rose-200:not(.app-sidebar *),
+.dark .ring-rose-200:not(.app-sidebar *) { border-color: rgba(244,63,94,0.35); --tw-ring-color: rgba(244,63,94,0.35); }
+.dark .bg-amber-50:not(.app-sidebar *),
+.dark .bg-amber-50\/50:not(.app-sidebar *),
+.dark .bg-amber-50\/60:not(.app-sidebar *),
+.dark .bg-amber-100:not(.app-sidebar *) { background-color: rgba(245,158,11,0.14); }
+.dark .hover\:bg-amber-50:not(.app-sidebar *):hover { background-color: rgba(245,158,11,0.2); }
+.dark .text-amber-700:not(.app-sidebar *),
+.dark .text-amber-800:not(.app-sidebar *) { color: #fcd34d; }
+.dark .text-amber-600:not(.app-sidebar *) { color: #fbbf24; }
+.dark .hover\:text-amber-700:not(.app-sidebar *):hover { color: #fcd34d; }
+.dark .border-amber-200:not(.app-sidebar *),
+.dark .ring-amber-200:not(.app-sidebar *) { border-color: rgba(245,158,11,0.35); --tw-ring-color: rgba(245,158,11,0.35); }
+.dark .bg-sky-50:not(.app-sidebar *),
+.dark .bg-sky-50\/50:not(.app-sidebar *),
+.dark .bg-sky-50\/60:not(.app-sidebar *),
+.dark .bg-sky-100:not(.app-sidebar *) { background-color: rgba(14,165,233,0.14); }
+.dark .hover\:bg-sky-50:not(.app-sidebar *):hover { background-color: rgba(14,165,233,0.2); }
+.dark .text-sky-700:not(.app-sidebar *),
+.dark .text-sky-800:not(.app-sidebar *) { color: #7dd3fc; }
+.dark .text-sky-600:not(.app-sidebar *) { color: #38bdf8; }
+.dark .hover\:text-sky-700:not(.app-sidebar *):hover { color: #7dd3fc; }
+.dark .border-sky-200:not(.app-sidebar *),
+.dark .ring-sky-200:not(.app-sidebar *) { border-color: rgba(14,165,233,0.35); --tw-ring-color: rgba(14,165,233,0.35); }
+.dark .bg-blue-50:not(.app-sidebar *),
+.dark .bg-blue-50\/50:not(.app-sidebar *),
+.dark .bg-blue-50\/60:not(.app-sidebar *),
+.dark .bg-blue-100:not(.app-sidebar *) { background-color: rgba(59,130,246,0.14); }
+.dark .hover\:bg-blue-50:not(.app-sidebar *):hover { background-color: rgba(59,130,246,0.2); }
+.dark .text-blue-700:not(.app-sidebar *),
+.dark .text-blue-800:not(.app-sidebar *) { color: #93c5fd; }
+.dark .text-blue-600:not(.app-sidebar *) { color: #60a5fa; }
+.dark .hover\:text-blue-700:not(.app-sidebar *):hover { color: #93c5fd; }
+.dark .border-blue-200:not(.app-sidebar *),
+.dark .ring-blue-200:not(.app-sidebar *) { border-color: rgba(59,130,246,0.35); --tw-ring-color: rgba(59,130,246,0.35); }
+.dark .bg-violet-50:not(.app-sidebar *),
+.dark .bg-violet-50\/50:not(.app-sidebar *),
+.dark .bg-violet-50\/60:not(.app-sidebar *),
+.dark .bg-violet-100:not(.app-sidebar *) { background-color: rgba(139,92,246,0.14); }
+.dark .hover\:bg-violet-50:not(.app-sidebar *):hover { background-color: rgba(139,92,246,0.2); }
+.dark .text-violet-700:not(.app-sidebar *),
+.dark .text-violet-800:not(.app-sidebar *) { color: #c4b5fd; }
+.dark .text-violet-600:not(.app-sidebar *) { color: #a78bfa; }
+.dark .hover\:text-violet-700:not(.app-sidebar *):hover { color: #c4b5fd; }
+.dark .border-violet-200:not(.app-sidebar *),
+.dark .ring-violet-200:not(.app-sidebar *) { border-color: rgba(139,92,246,0.35); --tw-ring-color: rgba(139,92,246,0.35); }
+.dark .bg-red-50:not(.app-sidebar *),
+.dark .bg-red-50\/50:not(.app-sidebar *),
+.dark .bg-red-50\/60:not(.app-sidebar *),
+.dark .bg-red-100:not(.app-sidebar *) { background-color: rgba(239,68,68,0.14); }
+.dark .hover\:bg-red-50:not(.app-sidebar *):hover { background-color: rgba(239,68,68,0.2); }
+.dark .text-red-700:not(.app-sidebar *),
+.dark .text-red-800:not(.app-sidebar *) { color: #fca5a5; }
+.dark .text-red-600:not(.app-sidebar *) { color: #f87171; }
+.dark .hover\:text-red-700:not(.app-sidebar *):hover { color: #fca5a5; }
+.dark .border-red-200:not(.app-sidebar *),
+.dark .ring-red-200:not(.app-sidebar *) { border-color: rgba(239,68,68,0.35); --tw-ring-color: rgba(239,68,68,0.35); }
+.dark .bg-green-50:not(.app-sidebar *),
+.dark .bg-green-50\/50:not(.app-sidebar *),
+.dark .bg-green-50\/60:not(.app-sidebar *),
+.dark .bg-green-100:not(.app-sidebar *) { background-color: rgba(34,197,94,0.14); }
+.dark .hover\:bg-green-50:not(.app-sidebar *):hover { background-color: rgba(34,197,94,0.2); }
+.dark .text-green-700:not(.app-sidebar *),
+.dark .text-green-800:not(.app-sidebar *) { color: #86efac; }
+.dark .text-green-600:not(.app-sidebar *) { color: #4ade80; }
+.dark .hover\:text-green-700:not(.app-sidebar *):hover { color: #86efac; }
+.dark .border-green-200:not(.app-sidebar *),
+.dark .ring-green-200:not(.app-sidebar *) { border-color: rgba(34,197,94,0.35); --tw-ring-color: rgba(34,197,94,0.35); }
+
+/* teacher-specific classes */
+.dark .text-\[\#162d56\]:not(.app-sidebar *) { color: #c9d6ec; }
+.dark .hover\:bg-slate-50\/70:not(.app-sidebar *):hover { background-color: #1a2540; }
+.dark .ring-slate-300:not(.app-sidebar *) { --tw-ring-color: #33425f; }

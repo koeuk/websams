@@ -61,9 +61,8 @@
                         </TableRow>
                     </TableBody>
                 </Table>
+                <Pagination :pagination="timeSlots" />
             </Card>
-
-            <Pagination :pagination="timeSlots" />
 
             <!-- Create / Edit Form -->
             <TimeSlotForm v-model:open="showForm" :time-slot="editingTimeSlot" :types="props.types" />

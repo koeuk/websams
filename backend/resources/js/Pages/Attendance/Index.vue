@@ -145,9 +145,8 @@
                         </TableBody>
                     </Table>
                 </div>
+                <Pagination :pagination="attendance" />
             </Card>
-
-            <Pagination :pagination="attendance" />
 
             <!-- Create / Edit Form -->
             <AttendanceForm

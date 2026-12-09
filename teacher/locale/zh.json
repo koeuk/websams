@@ -195,5 +195,6 @@
   "Search class or reason...": "搜索班级或原因...",
   "Showing {from}–{to} of {total}": "显示第 {from}–{to} 条，共 {total} 条",
   "Previous": "上一页",
-  "Next": "下一页"
+  "Next": "下一页",
+  "Toggle theme": "切换主题"
 }

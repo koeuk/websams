@@ -154,6 +154,17 @@
             </PopoverContent>
           </Popover>
 
+          <!-- Theme toggle -->
+          <button
+            type="button"
+            @click="toggleDark"
+            :title="__('Toggle theme')" :aria-label="__('Toggle theme')"
+            class="flex cursor-pointer items-center justify-center h-9 w-9 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+          >
+            <Moon class="w-[18px] h-[18px] dark:hidden" :stroke-width="1.8" />
+            <Sun class="w-[18px] h-[18px] hidden dark:block" :stroke-width="1.8" />
+          </button>
+
           <div class="text-right mr-2 hidden sm:block">
             <p class="text-[13px] font-semibold text-slate-700">{{ user?.name }}</p>
             <p class="text-[11px] text-slate-400">{{ __('Teacher') }}</p>
@@ -176,11 +187,17 @@
 
 <script setup lang="ts">
 import { computed, ref, onMounted, watch } from 'vue'
-import { Bell, ChevronDown, ClipboardCheck, ClipboardList, GraduationCap, History, LayoutDashboard, LogOut, Megaphone, QrCode, UserRound, X } from 'lucide-vue-next'
+import { Bell, ChevronDown, ClipboardCheck, ClipboardList, GraduationCap, History, LayoutDashboard, LogOut, Megaphone, Moon, QrCode, Sun, UserRound, X } from 'lucide-vue-next'
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
 
 const { user, logout } = useAuth()
 const { locale, locales, setLocale } = useI18n()
+
+// Light / dark theme (persisted by @nuxtjs/color-mode)
+const colorMode = useColorMode()
+const toggleDark = () => {
+  colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
+}
 const { logoUrl, loadBranding, onLogoError } = useBranding()
 onMounted(loadBranding)
 

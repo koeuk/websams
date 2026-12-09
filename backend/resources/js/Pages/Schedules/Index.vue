@@ -25,11 +25,35 @@
                             {{ __('Clear') }}
                         </Button>
                     </div>
+
+                    <!-- Day tabs -->
+                    <div role="tablist" :aria-label="__('Filter by day')" class="mt-4 flex flex-wrap gap-1.5">
+                        <button
+                            v-for="tab in dayTabs"
+                            :key="tab.key"
+                            type="button"
+                            role="tab"
+                            :aria-selected="activeDay === tab.key"
+                            @click="setDay(tab.key)"
+                            class="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg text-[13px] font-medium transition-colors cursor-pointer border"
+                            :class="activeDay === tab.key
+                                ? 'bg-slate-900 text-white border-slate-900'
+                                : tab.count
+                                    ? 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
+                                    : 'bg-white text-slate-400 border-slate-100 hover:bg-slate-50'"
+                        >
+                            {{ tab.label }}
+                            <span
+                                class="min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full text-[11px] font-semibold tabular-nums"
+                                :class="activeDay === tab.key ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'"
+                            >{{ tab.count }}</span>
+                        </button>
+                    </div>
                 </CardContent>
             </Card>
 
             <div class="space-y-6 stagger-children">
-                <div v-for="(daySchedules, day) in filteredSchedules" :key="day" class="animate-fade-in-up">
+                <div v-for="(daySchedules, day) in visibleSchedules" :key="day" class="animate-fade-in-up">
                     <div class="flex items-center gap-3 mb-3">
                         <Badge :class="dayColors[day] || 'bg-slate-100 text-slate-600'" class="border-0">{{ dayLabels[day] || day }}</Badge>
                         <div class="flex-1 h-px bg-slate-100"></div>
@@ -63,7 +87,7 @@
                 </div>
             </div>
 
-            <Card v-if="!Object.keys(filteredSchedules).length" class="overflow-hidden">
+            <Card v-if="!Object.keys(visibleSchedules).length" class="overflow-hidden">
                 <Empty class="border-0 rounded-none">
                     <EmptyHeader>
                         <EmptyMedia variant="icon"><CalendarDays class="w-6 h-6" /></EmptyMedia>
@@ -109,6 +133,34 @@ const filteredSchedules = computed(() => {
         if (hits.length) out[day] = hits;
     }
     return out;
+});
+
+// Day tabs: "All" + Mon–Sun with counts (after search); kept in ?day=
+const dayOrder = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const initialDay = () => {
+    if (typeof window === 'undefined') return 'all';
+    const d = new URLSearchParams(window.location.search).get('day');
+    return dayOrder.includes(d) ? d : 'all';
+};
+const activeDay = ref(initialDay());
+const setDay = (key) => {
+    activeDay.value = key;
+    const url = new URL(window.location.href);
+    if (key === 'all') url.searchParams.delete('day'); else url.searchParams.set('day', key);
+    window.history.replaceState(window.history.state, '', url);
+};
+const dayTabs = computed(() => {
+    const counts = Object.fromEntries(Object.entries(filteredSchedules.value).map(([d, items]) => [d, items.length]));
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+    return [
+        { key: 'all', label: __('All'), count: total },
+        ...dayOrder.map((d) => ({ key: d, label: dayLabels[d], count: counts[d] || 0 })),
+    ];
+});
+const visibleSchedules = computed(() => {
+    if (activeDay.value === 'all') return filteredSchedules.value;
+    const items = filteredSchedules.value[activeDay.value];
+    return items ? { [activeDay.value]: items } : {};
 });
 
 const dayLabels = { mon: __('Monday'), tue: __('Tuesday'), wed: __('Wednesday'), thu: __('Thursday'), fri: __('Friday'), sat: __('Saturday'), sun: __('Sunday') };

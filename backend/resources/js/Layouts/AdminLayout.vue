@@ -180,6 +180,17 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-3">
+                    <!-- Theme toggle -->
+                    <button
+                        type="button"
+                        @click="toggleTheme"
+                        class="h-9 w-9 inline-flex items-center justify-center rounded-xl surface-button text-slate-600 hover:text-slate-900 cursor-pointer"
+                        :title="theme === 'dark' ? __('Light mode') : __('Dark mode')"
+                        :aria-label="theme === 'dark' ? __('Light mode') : __('Dark mode')"
+                    >
+                        <Sun v-if="theme === 'dark'" class="w-4 h-4" :stroke-width="1.8" />
+                        <Moon v-else class="w-4 h-4" :stroke-width="1.8" />
+                    </button>
                     <!-- Language switcher -->
                     <div class="relative" v-click-outside="() => (langOpen = false)">
                         <button
@@ -244,6 +255,8 @@ import Toaster from '@/Components/ui/sonner/Sonner.vue';
 import FlashMessage from '@/Components/FlashMessage.vue';
 import { ref, computed, watch } from 'vue';
 import { __, useI18n } from '@/Composables/useTranslate';
+import { useTheme } from '@/Composables/useTheme';
+import { Sun, Moon } from 'lucide-vue-next';
 
 const page = usePage();
 const user = page.props.auth.user;
@@ -254,6 +267,7 @@ watch(universityLogo, () => { logoError.value = false; });
 const logoSrc = computed(() => (!logoError.value && universityLogo.value) ? universityLogo.value : '/logo1.png');
 
 const { locale, locales, setLocale } = useI18n();
+const { theme, toggleTheme } = useTheme();
 const langOpen = ref(false);
 const userMenuOpen = ref(false);
 

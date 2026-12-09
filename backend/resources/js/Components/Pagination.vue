@@ -1,7 +1,7 @@
 <template>
     <div
         v-if="pagination"
-        class="bg-white border border-slate-100 rounded-2xl px-5 py-3 mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+        class="border-t border-slate-100 bg-slate-50/40 px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
     >
         <div class="flex flex-wrap items-center gap-4 text-[13px] text-slate-500">
             <span v-if="pagination.total > 0">

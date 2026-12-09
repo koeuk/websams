@@ -53,9 +53,8 @@
                         </TableRow>
                     </TableBody>
                 </Table>
+                <Pagination :pagination="notifications" />
             </Card>
-
-            <Pagination :pagination="notifications" />
         </div>
     </AdminLayout>
 </template>

@@ -131,9 +131,8 @@
                         </TableBody>
                     </Table>
                 </div>
+                <Pagination :pagination="tracking" />
             </Card>
-
-            <Pagination :pagination="tracking" />
         </div>
     </AdminLayout>
 </template>

@@ -63,9 +63,8 @@
                         </TableRow>
                     </TableBody>
                 </Table>
+                <Pagination :pagination="subjects" />
             </Card>
-
-            <Pagination :pagination="subjects" />
         </div>
 
         <SubjectForm v-model:open="showForm" :subject="editingSubject" :courses="courses" />

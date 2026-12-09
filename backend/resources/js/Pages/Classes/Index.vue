@@ -65,9 +65,8 @@
                         </TableRow>
                     </TableBody>
                 </Table>
+                <Pagination :pagination="classes" />
             </Card>
-
-            <Pagination :pagination="classes" />
 
             <ClassForm v-model:open="showForm" :school-class="editingClass" />
         </div>

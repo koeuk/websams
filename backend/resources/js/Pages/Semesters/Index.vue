@@ -55,9 +55,8 @@
                     </TableRow>
                 </TableBody>
             </Table>
+            <Pagination :pagination="semesters" />
         </div>
-
-        <Pagination :pagination="semesters" />
 
         <!-- Create / Edit Form -->
         <SemesterForm v-model:open="showForm" :semester="editingSemester" />

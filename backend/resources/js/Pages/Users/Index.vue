@@ -102,9 +102,8 @@
                         </TableRow>
                     </TableBody>
                 </Table>
+                <Pagination :pagination="users" />
             </div>
-
-            <Pagination :pagination="users" />
 
             <UserForm v-model:open="showForm" :user="editingUser" :roles="props.roles" :genders="props.genders" :statuses="props.statuses" :year-levels="props.yearLevels" />
 

@@ -154,13 +154,14 @@
                   <div class="flex-1 h-2 bg-[#efece4] rounded-full overflow-hidden">
                     <div
                       class="h-full rounded-full transition-all duration-700"
-                      :style="{ width: row.rate + '%', background: row.rate >= 80 ? 'linear-gradient(90deg,#047857,#10b981)' : row.rate >= 60 ? 'linear-gradient(90deg,#b45309,#f59e0b)' : 'linear-gradient(90deg,#b91c1c,#ef4444)' }"
+                      :style="{ width: row.rate + '%', background: row.standing === 'good' ? 'linear-gradient(90deg,#047857,#10b981)' : row.standing === 'warning' ? 'linear-gradient(90deg,#b45309,#f59e0b)' : 'linear-gradient(90deg,#b91c1c,#ef4444)' }"
                     ></div>
                   </div>
-                  <span class="text-[13px] font-bold w-10 text-right nums" :class="row.rate >= 80 ? 'text-emerald-700' : row.rate >= 60 ? 'text-amber-700' : 'text-rose-700'">
+                  <span class="text-[13px] font-bold w-10 text-right nums" :class="row.standing === 'good' ? 'text-emerald-700' : row.standing === 'warning' ? 'text-amber-700' : 'text-rose-700'">
                     {{ row.rate }}%
                   </span>
                 </div>
+                <p v-if="row.eligible === false" class="text-[11px] text-rose-600 mt-1">{{ __('Below minimum') }} ({{ row.minimum }}%)</p>
               </TableCell>
             </TableRow>
             <TableRow v-if="!dashboard.bySubject?.length">

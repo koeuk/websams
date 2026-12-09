@@ -84,8 +84,8 @@
                             <Select v-model="form.gender">
                                 <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select')" /></SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem v-for="gender in genders" :key="gender" :value="gender">
-                                        {{ gender.charAt(0).toUpperCase() + gender.slice(1).toLowerCase() }}
+                                    <SelectItem v-for="gender in genders" :key="gender.value" :value="gender.value">
+                                        {{ gender.label }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>

@@ -198,7 +198,7 @@ const status = (status: string) => statusStyles[status] ?? statusStyles.active
 
 const personalRows = computed(() => [
   { label: __('Phone'),   value: profile.value?.phone || '-' },
-  { label: __('Gender'),  value: profile.value?.gender || '-', capitalize: true },
+  { label: __('Gender'),  value: profile.value?.gender_label || '-' },
   { label: __('Date of Birth'),     value: formatDate(profile.value?.date_of_birth) },
   { label: __('Address'), value: profile.value?.address || '-' },
 ])

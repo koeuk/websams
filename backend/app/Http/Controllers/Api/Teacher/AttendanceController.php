@@ -35,7 +35,7 @@ class AttendanceController extends Controller
             abort(403, 'Unauthorized.');
         }
 
-        if ($holiday = \App\Models\Holiday::on($validated['date'])) {
+        if ($holiday = \App\Models\Holiday::covering($validated['date'])) {
             abort(422, 'No classes on ' . $holiday->name . '.');
         }
 

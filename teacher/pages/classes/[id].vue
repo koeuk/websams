@@ -71,7 +71,7 @@
                 </span>
                 <span v-else class="text-slate-400">-</span>
               </TableCell>
-              <TableCell class="capitalize text-slate-500">{{ student.gender || '-' }}</TableCell>
+              <TableCell class="text-slate-500">{{ student.gender_label || '-' }}</TableCell>
             </TableRow>
             <TableRow v-if="!filtered.length">
               <TableCell colspan="6" class="text-center py-12 text-slate-400">

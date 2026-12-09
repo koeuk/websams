@@ -103,6 +103,21 @@
                                     <Input v-model.number="form.attendance_lock_days" type="number" min="0" max="365" />
                                     <p class="text-[12px] text-slate-400 mt-1">{{ __('Teachers cannot change records older than this. Admins can still edit them. 0 = never lock.') }}</p>
                                 </div>
+                                <div>
+                                    <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Minimum Attendance (%)') }}</Label>
+                                    <Input v-model.number="form.min_attendance_percent" type="number" min="0" max="100" />
+                                    <p class="text-[12px] text-slate-400 mt-1">{{ __('Students below this are not eligible. A subject can set its own minimum.') }}</p>
+                                </div>
+                                <div>
+                                    <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Warning Level (%)') }}</Label>
+                                    <Input v-model.number="form.warning_percent" type="number" min="0" max="100" />
+                                    <p class="text-[12px] text-slate-400 mt-1">{{ __('Students below this get a warning.') }}</p>
+                                </div>
+                                <div>
+                                    <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Lates Per Absence') }}</Label>
+                                    <Input v-model.number="form.lates_per_absence" type="number" min="0" max="50" />
+                                    <p class="text-[12px] text-slate-400 mt-1">{{ __('Every N lates count as one absence in the rate. 0 = off.') }}</p>
+                                </div>
                             </CardContent>
                         </Card>
 
@@ -418,6 +433,9 @@ const form = useForm({
     late_threshold_minutes: props.settings.late_threshold_minutes ?? 10,
     token_expiry_minutes:   props.settings.token_expiry_minutes ?? 30,
     attendance_lock_days:   props.settings.attendance_lock_days ?? 0,
+    min_attendance_percent: props.settings.min_attendance_percent ?? 80,
+    warning_percent:        props.settings.warning_percent ?? 85,
+    lates_per_absence:      props.settings.lates_per_absence ?? 0,
     default_language:       props.settings.default_language || 'en',
     enabled_languages:      Array.isArray(props.settings.enabled_languages) && props.settings.enabled_languages.length ? [...props.settings.enabled_languages] : ['en', 'km', 'zh'],
     teacher_default_language: props.settings.teacher_default_language || props.settings.default_language || 'en',

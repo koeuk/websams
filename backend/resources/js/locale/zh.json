@@ -379,5 +379,13 @@
   "Search time slots...": "搜索时间段...",
   "Search class, subject, teacher or room...": "搜索班级、科目、教师或教室...",
   "Light mode": "浅色模式",
-  "Dark mode": "深色模式"
+  "Dark mode": "深色模式",
+  "Genders": "性别",
+  "Create Gender": "创建性别",
+  "Edit Gender": "编辑性别",
+  "Delete Gender": "删除性别",
+  "Options shown in the gender field of user profiles": "用户资料中性别字段显示的选项",
+  "Built-in": "内置",
+  "Active (shown in the user form)": "启用（在用户表单中显示）",
+  "Built-in genders and genders assigned to users cannot be deleted; deactivate them to hide them from the form.": "内置性别和已分配给用户的性别无法删除；可将其停用以在表单中隐藏。"
 }

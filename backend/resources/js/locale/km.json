@@ -379,5 +379,13 @@
   "Search time slots...": "ស្វែងរកម៉ោងសិក្សា...",
   "Search class, subject, teacher or room...": "ស្វែងរកថ្នាក់ មុខវិជ្ជា គ្រូ ឬបន្ទប់...",
   "Light mode": "របៀបភ្លឺ",
-  "Dark mode": "របៀបងងឹត"
+  "Dark mode": "របៀបងងឹត",
+  "Genders": "ភេទ",
+  "Create Gender": "បង្កើតភេទ",
+  "Edit Gender": "កែប្រែភេទ",
+  "Delete Gender": "លុបភេទ",
+  "Options shown in the gender field of user profiles": "ជម្រើសដែលបង្ហាញក្នុងវាលភេទនៃប្រវត្តិរូបអ្នកប្រើ",
+  "Built-in": "មានស្រាប់",
+  "Active (shown in the user form)": "សកម្ម (បង្ហាញក្នុងទម្រង់អ្នកប្រើ)",
+  "Built-in genders and genders assigned to users cannot be deleted; deactivate them to hide them from the form.": "ភេទដែលមានស្រាប់ និងភេទដែលបានកំណត់ឱ្យអ្នកប្រើ មិនអាចលុបបានទេ។ សូមបិទវាដើម្បីលាក់ពីទម្រង់។"
 }

@@ -29,7 +29,7 @@ class QrSessionController extends Controller
         $cs = ClassSubject::findOrFail($data['class_subject_id']);
         if ($cs->teacher_id !== $teacherId) abort(403);
 
-        if ($holiday = \App\Models\Holiday::on($data['date'])) {
+        if ($holiday = \App\Models\Holiday::covering($data['date'])) {
             abort(422, 'No classes on ' . $holiday->name . '.');
         }
 

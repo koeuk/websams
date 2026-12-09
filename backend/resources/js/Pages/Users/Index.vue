@@ -81,7 +81,7 @@
                             <TableCell>
                                 <Badge :variant="roleBadgeVariant(user.role)" class="capitalize">{{ user.role }}</Badge>
                             </TableCell>
-                            <TableCell class="capitalize">{{ user.gender || '-' }}</TableCell>
+                            <TableCell>{{ user.gender_label || '-' }}</TableCell>
                             <TableCell>
                                 <Badge :variant="statusBadgeVariant(user.status)" class="capitalize">{{ user.status || 'active' }}</Badge>
                             </TableCell>

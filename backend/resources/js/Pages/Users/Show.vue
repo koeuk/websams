@@ -53,7 +53,7 @@
                             </div>
                             <div class="flex items-center justify-between py-2 border-b border-slate-50">
                                 <p class="text-[13px] text-slate-500">{{ __('Gender') }}</p>
-                                <p class="text-[13px] font-semibold text-slate-900 capitalize">{{ user.gender || '-' }}</p>
+                                <p class="text-[13px] font-semibold text-slate-900">{{ user.gender_label || '-' }}</p>
                             </div>
                             <div class="flex items-center justify-between py-2 border-b border-slate-50">
                                 <p class="text-[13px] text-slate-500">{{ __('Date of Birth') }}</p>

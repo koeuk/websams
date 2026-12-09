@@ -23,7 +23,7 @@ class Holiday extends Model
     }
 
     /** The holiday covering a date, if any. */
-    public static function on($date): ?self
+    public static function covering($date): ?self
     {
         $date = Carbon::parse($date)->toDateString();
 

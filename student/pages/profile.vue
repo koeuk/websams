@@ -9,7 +9,27 @@
 
     <div v-if="loading" class="card p-12 text-center text-slate-400 text-sm">{{ __('Loading...') }}</div>
 
-    <template v-else-if="profile">
+    <div v-else-if="profile" class="grid grid-cols-12 gap-6">
+      <!-- Section nav -->
+      <aside class="col-span-12 md:col-span-3">
+        <nav class="card p-2 md:sticky md:top-24" :aria-label="__('Profile sections')">
+          <button
+            v-for="s in sections"
+            :key="s.key"
+            type="button"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors text-left cursor-pointer"
+            :class="active === s.key ? 'bg-[#162d56] text-white' : 'text-slate-600 hover:bg-slate-50'"
+            :aria-current="active === s.key ? 'page' : undefined"
+            @click="setSection(s.key)"
+          >
+            <component :is="s.icon" class="w-4 h-4 shrink-0" aria-hidden="true" />
+            {{ s.label }}
+          </button>
+        </nav>
+      </aside>
+
+      <div class="col-span-12 md:col-span-9 min-w-0">
+      <div v-show="active === 'overview'">
 
       <!-- Hero card -->
       <div class="card p-6 mb-5 animate-fade-in-up">
@@ -120,15 +140,34 @@
         </Table>
       </div>
 
-      <AccountSettings role="student" :profile="profile" @updated="(u) => Object.assign(profile, u)" />
-    </template>
+      </div>
+
+      <AccountSettings v-if="active === 'profile'" role="student" section="profile" :profile="profile" @updated="(u) => Object.assign(profile, u)" />
+      <AccountSettings v-if="active === 'password'" role="student" section="password" :profile="profile" />
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { IdCard, KeyRound, UserPen } from 'lucide-vue-next'
 
 definePageMeta({ middleware: 'auth' })
+
+// Section nav (Overview / Edit Profile / Change Password), kept in ?section=
+const route = useRoute()
+const router = useRouter()
+const sections = computed(() => [
+  { key: 'overview', label: __('Overview'),        icon: IdCard },
+  { key: 'profile',  label: __('Edit Profile'),    icon: UserPen },
+  { key: 'password', label: __('Change Password'), icon: KeyRound },
+])
+const active = computed(() => {
+  const s = route.query.section as string
+  return ['overview', 'profile', 'password'].includes(s) ? s : 'overview'
+})
+const setSection = (key: string) => router.replace({ query: { ...route.query, section: key } })
 
 const config = useRuntimeConfig()
 const storageBase = (config.public.apiBase as string).replace(/\/api\/?$/, '/storage')

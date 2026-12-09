@@ -92,7 +92,7 @@
                     :class="[sidebarOpen ? 'px-2' : 'px-0 justify-center', { 'bg-white/[0.05]': userMenuOpen }]"
                 >
                     <div class="relative shrink-0">
-                        <img v-if="user?.profile_photo" :src="`/storage/${user.profile_photo}`" class="h-9 w-9 rounded-lg object-cover ring-2 ring-white/10" />
+                        <img v-if="user?.profile_photo && !avatarError" :src="`/storage/${user.profile_photo}`" @error="avatarError = true" class="h-9 w-9 rounded-lg object-cover ring-2 ring-white/10" />
                         <div v-else class="h-9 w-9 rounded-lg bg-gradient-to-br from-beltei-gold to-beltei-gold-dark flex items-center justify-center text-white text-xs font-bold ring-2 ring-white/10">
                             {{ user?.name?.charAt(0) }}
                         </div>
@@ -132,7 +132,7 @@
                             {{ __('Settings') }}
                         </Link>
                         <Link
-                            :href="`/admin/users/${user.id}/edit`"
+                            href="/admin/settings?section=profile"
                             @click="userMenuOpen = false"
                             class="flex items-center gap-3 px-4 py-2.5 text-[13px] text-slate-700 hover:bg-slate-50 transition-colors border-t border-slate-100"
                         >
@@ -212,8 +212,8 @@
                         <p class="text-[13px] font-semibold text-slate-700">{{ user?.name }}</p>
                         <p class="text-[11px] text-slate-400">{{ __('Admin') }}</p>
                     </div>
-                    <Link :href="`/admin/users/${user.id}/edit`">
-                        <img v-if="user?.profile_photo" :src="`/storage/${user.profile_photo}`" class="h-9 w-9 rounded-lg object-cover ring-2 ring-slate-100 hover:ring-beltei-gold/40 transition-all" />
+                    <Link href="/admin/settings?section=profile">
+                        <img v-if="user?.profile_photo && !avatarError" :src="`/storage/${user.profile_photo}`" @error="avatarError = true" class="h-9 w-9 rounded-lg object-cover ring-2 ring-slate-100 hover:ring-beltei-gold/40 transition-all" />
                         <div v-else class="h-9 w-9 rounded-lg bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center text-slate-500 text-sm font-bold hover:ring-2 hover:ring-beltei-gold/40 transition-all">
                             {{ user?.name?.charAt(0) }}
                         </div>
@@ -249,6 +249,7 @@ const page = usePage();
 const user = page.props.auth.user;
 const universityLogo = computed(() => page.props.university_logo || null);
 const logoError = ref(false);
+const avatarError = ref(false);
 watch(universityLogo, () => { logoError.value = false; });
 const logoSrc = computed(() => (!logoError.value && universityLogo.value) ? universityLogo.value : '/logo1.png');
 

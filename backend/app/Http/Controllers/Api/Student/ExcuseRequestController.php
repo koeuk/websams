@@ -6,13 +6,26 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\ExcuseRequest;
 use Illuminate\Http\Request;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class ExcuseRequestController extends Controller
 {
     public function index(Request $request)
     {
         return response()->json(
-            ExcuseRequest::with(['attendance.classSubject.schoolClass', 'attendance.classSubject.subject'])
+            QueryBuilder::for(ExcuseRequest::class)
+                ->allowedFilters(
+                    AllowedFilter::exact('status'),
+                    AllowedFilter::callback('search', fn ($q, $v) => $q->where(fn ($q) => $q
+                        ->where('reason', 'like', "%{$v}%")
+                        ->orWhere('status', 'like', "%{$v}%")
+                        ->orWhere('reviewer_note', 'like', "%{$v}%")
+                        ->orWhereHas('attendance.classSubject.schoolClass', fn ($q) => $q->where('name', 'like', "%{$v}%"))
+                        ->orWhereHas('attendance.classSubject.subject', fn ($q) => $q->where('name', 'like', "%{$v}%"))
+                    )),
+                )
+                ->with(['attendance.classSubject.schoolClass', 'attendance.classSubject.subject'])
                 ->where('student_id', $request->user()->id)
                 ->latest()->paginate(20)
         );

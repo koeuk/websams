@@ -1,9 +1,39 @@
 <template>
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
+  <div>
     <!-- Contact & photo -->
-    <form class="card p-6 animate-fade-in-up" @submit.prevent="saveProfile">
-      <h4 class="text-[11px] font-bold text-slate-500 uppercase tracking-[0.14em] mb-4">{{ __('Edit Profile') }}</h4>
-      <div class="space-y-4">
+    <form v-if="section !== 'password'" class="card p-6 sm:p-8 animate-fade-in-up" @submit.prevent="saveProfile">
+      <h4 class="text-[11px] font-bold text-slate-500 uppercase tracking-[0.14em] mb-5 flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#d4a017]"></span>{{ __('Edit Profile') }}
+      </h4>
+      <div class="space-y-5">
+        <div class="space-y-1.5">
+          <Label>{{ __('Profile Photo') }}</Label>
+          <div class="flex items-center gap-4">
+            <img v-if="photoPreview" :src="photoPreview" alt="" class="h-20 w-20 rounded-xl object-cover ring-2 ring-slate-100" @error="photoPreview = null" />
+            <div v-else class="h-20 w-20 rounded-xl flex items-center justify-center text-white text-2xl font-bold" style="background: linear-gradient(135deg, #1e3a6e, #2a4f8f);">
+              {{ profile?.name?.charAt(0) }}
+            </div>
+            <div>
+              <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+                <ImagePlus class="w-4 h-4" aria-hidden="true" />
+                {{ __('Upload') }}
+                <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="onPhoto" />
+              </label>
+              <p class="text-xs text-slate-400 mt-1.5">{{ __('JPG, PNG or WEBP, max 2 MB') }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <Label>{{ __('Name') }}</Label>
+            <Input :model-value="profile?.name" disabled />
+          </div>
+          <div class="space-y-1.5">
+            <Label>{{ __('Email') }}</Label>
+            <Input :model-value="profile?.email" disabled />
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 -mt-2">{{ __('Name and email are managed by the administrator.') }}</p>
         <div class="space-y-1.5">
           <Label for="phone">{{ __('Phone') }}</Label>
           <Input id="phone" v-model="form.phone" maxlength="20" />
@@ -12,19 +42,16 @@
           <Label for="address">{{ __('Address') }}</Label>
           <Input id="address" v-model="form.address" maxlength="255" />
         </div>
-        <div class="space-y-1.5">
-          <Label for="photo">{{ __('Profile Photo') }}</Label>
-          <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-slate-600" @change="onPhoto" />
-          <p class="text-xs text-slate-400">{{ __('JPG, PNG or WEBP, max 2 MB') }}</p>
-        </div>
         <p v-if="profileMsg" class="text-sm" :class="profileOk ? 'text-emerald-600' : 'text-rose-600'">{{ profileMsg }}</p>
         <Button type="submit" :disabled="savingProfile">{{ savingProfile ? __('Saving...') : __('Save Changes') }}</Button>
       </div>
     </form>
 
     <!-- Password -->
-    <form class="card p-6 animate-fade-in-up" @submit.prevent="savePassword">
-      <h4 class="text-[11px] font-bold text-slate-500 uppercase tracking-[0.14em] mb-4">{{ __('Change Password') }}</h4>
+    <form v-if="section !== 'profile'" class="card p-6 sm:p-8 animate-fade-in-up" @submit.prevent="savePassword">
+      <h4 class="text-[11px] font-bold text-slate-500 uppercase tracking-[0.14em] mb-5 flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>{{ __('Change Password') }}
+      </h4>
       <div class="space-y-4">
         <div class="space-y-1.5">
           <Label for="current_password">{{ __('Current Password') }}</Label>
@@ -47,8 +74,9 @@
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
+import { ImagePlus } from 'lucide-vue-next'
 
-const props = defineProps<{ role: 'teacher' | 'student'; profile: any }>()
+const props = defineProps<{ role: 'teacher' | 'student'; profile: any; section?: 'profile' | 'password' }>()
 const emit = defineEmits<{ updated: [user: any] }>()
 
 const { apiFetch } = useApi()
@@ -66,7 +94,14 @@ const savingProfile = ref(false)
 const profileMsg = ref('')
 const profileOk = ref(false)
 
-const onPhoto = (e: Event) => { photo.value = (e.target as HTMLInputElement).files?.[0] ?? null }
+const config = useRuntimeConfig()
+const storageBase = (config.public.apiBase as string).replace(/\/api\/?$/, '/storage')
+const photoPreview = ref<string | null>(props.profile?.profile_photo ? `${storageBase}/${props.profile.profile_photo}` : null)
+
+const onPhoto = (e: Event) => {
+  photo.value = (e.target as HTMLInputElement).files?.[0] ?? null
+  if (photo.value) photoPreview.value = URL.createObjectURL(photo.value)
+}
 
 const saveProfile = async () => {
   savingProfile.value = true

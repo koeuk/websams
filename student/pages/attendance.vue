@@ -38,16 +38,16 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em] mb-1.5">{{ __('From') }}</label>
-            <DatePicker v-model="dateFrom" :placeholder="__('Start date')" @update:model-value="loadAttendance" />
+            <DatePicker v-model="dateFrom" :placeholder="__('Start date')" @update:model-value="page = 1; loadAttendance()" />
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em] mb-1.5">{{ __('To') }}</label>
-            <DatePicker v-model="dateTo" :placeholder="__('End date')" @update:model-value="loadAttendance" />
+            <DatePicker v-model="dateTo" :placeholder="__('End date')" @update:model-value="page = 1; loadAttendance()" />
           </div>
           <Button
             v-if="dateFrom || dateTo"
             variant="outline"
-            @click="dateFrom = ''; dateTo = ''; loadAttendance()"
+            @click="dateFrom = ''; dateTo = ''; page = 1; loadAttendance()"
             class="flex items-center gap-2"
           >
             {{ __('Clear') }}
@@ -72,7 +72,7 @@
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow v-for="record in shownRecords" :key="record.id">
+          <TableRow v-for="record in records" :key="record.id">
             <TableCell class="font-semibold text-slate-900">{{ formatDate(record.date) }}</TableCell>
             <TableCell class="text-slate-500">{{ record.time_slot?.name || '-' }}</TableCell>
             <TableCell>{{ record.class_subject?.school_class?.name }}</TableCell>
@@ -82,7 +82,7 @@
             </TableCell>
             <TableCell class="text-slate-500">{{ record.remarks || '-' }}</TableCell>
           </TableRow>
-          <TableRow v-if="!shownRecords.length">
+          <TableRow v-if="!records.length">
             <TableCell colspan="6" class="p-0">
               <Empty class="border-0 rounded-none">
                 <EmptyHeader>
@@ -95,6 +95,7 @@
           </TableRow>
         </TableBody>
       </Table>
+      <AppPager :meta="attendance" @change="goToPage" />
       </template>
     </div>
   </div>
@@ -112,6 +113,9 @@ const attendance = ref<any>({ data: [] })
 const dateFrom = ref('')
 const dateTo = ref('')
 const loading = ref(true)
+const page = ref(1)
+const search = useDebouncedSearch(() => { page.value = 1; loadAttendance() })
+const goToPage = (p: number) => { page.value = p; loadAttendance() }
 
 onMounted(async () => {
   await loadAttendance()
@@ -122,13 +126,12 @@ const loadAttendance = async () => {
   const params = new URLSearchParams()
   if (dateFrom.value) params.set('filter[date_from]', dateFrom.value)
   if (dateTo.value) params.set('filter[date_to]', dateTo.value)
+  if (search.value.trim()) params.set('filter[search]', search.value.trim())
+  params.set('page', String(page.value))
   try { attendance.value = await apiFetch(`/student/attendance?${params.toString()}`) } catch {}
 }
 
 const records = computed(() => attendance.value?.data ?? [])
-const { search, filtered: shownRecords } = useTableSearch(records, (r: any) => [
-  r.class_subject?.school_class?.name, r.class_subject?.subject?.name, r.time_slot?.name, r.status, r.remarks,
-])
 
 const stats = computed(() => {
   const data = records.value

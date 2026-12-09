@@ -186,5 +186,14 @@
   "Confirm New Password": "Confirm New Password",
   "Profile updated.": "Profile updated.",
   "Password changed. Other devices have been signed out.": "Password changed. Other devices have been signed out.",
-  "Something went wrong.": "Something went wrong."
+  "Something went wrong.": "Something went wrong.",
+  "Search": "Search",
+  "Search student, class or subject...": "Search student, class or subject...",
+  "Search student, class or reason...": "Search student, class or reason...",
+  "Search class, subject or status...": "Search class, subject or status...",
+  "Search class or subject...": "Search class or subject...",
+  "Search class or reason...": "Search class or reason...",
+  "Showing {from}–{to} of {total}": "Showing {from}–{to} of {total}",
+  "Previous": "Previous",
+  "Next": "Next"
 }

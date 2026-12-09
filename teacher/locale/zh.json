@@ -186,5 +186,14 @@
   "Confirm New Password": "确认新密码",
   "Profile updated.": "资料已更新。",
   "Password changed. Other devices have been signed out.": "密码已修改。其他设备已退出登录。",
-  "Something went wrong.": "出现错误。"
+  "Something went wrong.": "出现错误。",
+  "Search": "搜索",
+  "Search student, class or subject...": "搜索学生、班级或科目...",
+  "Search student, class or reason...": "搜索学生、班级或原因...",
+  "Search class, subject or status...": "搜索班级、科目或状态...",
+  "Search class or subject...": "搜索班级或科目...",
+  "Search class or reason...": "搜索班级或原因...",
+  "Showing {from}–{to} of {total}": "显示第 {from}–{to} 条，共 {total} 条",
+  "Previous": "上一页",
+  "Next": "下一页"
 }

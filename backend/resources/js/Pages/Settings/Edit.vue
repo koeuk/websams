@@ -32,7 +32,12 @@
 
                 <!-- Section content -->
                 <div class="col-span-12 md:col-span-9">
-                    <form @submit.prevent="submit" class="space-y-6">
+                    <!-- Profile (own form, posts to /admin/profile) -->
+                    <div v-if="active === 'profile'" class="max-w-3xl">
+                        <ProfileForm :user="page.props.auth.user" />
+                    </div>
+
+                    <form v-show="active !== 'profile'" @submit.prevent="submit" class="space-y-6">
                         <!-- General -->
                         <Card v-show="active === 'general'">
                             <CardContent class="p-8 space-y-5">
@@ -352,7 +357,8 @@
 import { ref, computed } from 'vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 import { toast } from 'vue-sonner'
-import { Building2, GraduationCap, Globe, Palette, ImagePlus, Loader2, Check } from 'lucide-vue-next'
+import { Building2, GraduationCap, Globe, Palette, ImagePlus, Loader2, Check, UserRound } from 'lucide-vue-next'
+import ProfileForm from '@/Components/Forms/ProfileForm.vue'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { Input } from '@/Components/ui/input'
 import { Button } from '@/Components/ui/button'
@@ -364,12 +370,14 @@ import TranslatableRichText from '@/Components/Forms/TranslatableRichText.vue'
 import { __ } from '@/Composables/useTranslate'
 
 const props = defineProps({ settings: Object })
+const page = usePage()
 
 const sections = [
     { key: 'general',      label: 'General',      icon: Building2 },
     { key: 'academic',     label: 'Academic',     icon: GraduationCap },
     { key: 'localization', label: 'Localization', icon: Globe },
     { key: 'appearance',   label: 'Appearance',   icon: Palette },
+    { key: 'profile',      label: 'Profile',      icon: UserRound },
 ]
 
 const validSections = sections.map((s) => s.key)

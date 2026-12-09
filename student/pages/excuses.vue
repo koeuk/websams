@@ -32,19 +32,19 @@
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="r in shownAbsences" :key="r.id">
+            <TableRow v-for="r in absences" :key="r.id">
               <TableCell class="font-semibold text-slate-900">{{ r.date }}</TableCell>
               <TableCell>{{ r.class_subject?.school_class?.name }}</TableCell>
               <TableCell>{{ r.class_subject?.subject?.name }}</TableCell>
               <TableCell class="text-right">
                 <RowActions
-                  v-if="!pendingExcuseIds.has(r.id)"
+                  v-if="!r.excuse_request_exists"
                   :items="[{ label: __('Request Excuse'), icon: FilePlus, iconClass: 'text-emerald-600', onSelect: () => openForm(r) }]"
                 />
                 <span v-else class="badge bg-amber-50 text-amber-700 ring-1 ring-amber-200">{{ __('Submitted') }}</span>
               </TableCell>
             </TableRow>
-            <TableRow v-if="!shownAbsences.length">
+            <TableRow v-if="!absences.length">
               <TableCell colspan="4" class="p-0">
                 <Empty class="border-0 rounded-none py-10">
                   <EmptyHeader>
@@ -57,6 +57,7 @@
             </TableRow>
           </TableBody>
         </Table>
+        <AppPager :meta="attendance" @change="goToAbsencePage" />
       </div>
 
       <!-- Submitted requests -->
@@ -77,14 +78,14 @@
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="e in shownRequests" :key="e.id">
+            <TableRow v-for="e in requests" :key="e.id">
               <TableCell class="font-semibold text-slate-900">{{ formatDate(e.attendance?.date) }}</TableCell>
               <TableCell>{{ e.attendance?.class_subject?.school_class?.name }}</TableCell>
               <TableCell class="max-w-[180px] truncate text-slate-500">{{ e.reason }}</TableCell>
               <TableCell><span class="badge" :class="statusConfig[e.status]">{{ __(e.status) }}</span></TableCell>
               <TableCell class="text-slate-400">{{ e.reviewer_note || '—' }}</TableCell>
             </TableRow>
-            <TableRow v-if="!shownRequests.length">
+            <TableRow v-if="!requests.length">
               <TableCell colspan="5" class="p-0">
                 <Empty class="border-0 rounded-none py-10">
                   <EmptyHeader>
@@ -97,6 +98,7 @@
             </TableRow>
           </TableBody>
         </Table>
+        <AppPager :meta="excuses" @change="goToRequestPage" />
       </div>
     </template>
 
@@ -145,31 +147,34 @@ const reason = ref('')
 const submitting = ref(false)
 const successMsg = ref('')
 
+const absencePage = ref(1)
+const requestPage = ref(1)
+
+const loadAbsences = async () => {
+  const params = new URLSearchParams({ 'filter[status]': 'absent', page: String(absencePage.value) })
+  if (absenceSearch.value.trim()) params.set('filter[search]', absenceSearch.value.trim())
+  try { attendance.value = await apiFetch(`/student/attendance?${params}`) } catch {}
+}
+const loadRequests = async () => {
+  const params = new URLSearchParams({ page: String(requestPage.value) })
+  if (requestSearch.value.trim()) params.set('filter[search]', requestSearch.value.trim())
+  try { excuses.value = await apiFetch(`/student/excuse-requests?${params}`) } catch {}
+}
+
+const absenceSearch = useDebouncedSearch(() => { absencePage.value = 1; loadAbsences() })
+const requestSearch = useDebouncedSearch(() => { requestPage.value = 1; loadRequests() })
+const goToAbsencePage = (p: number) => { absencePage.value = p; loadAbsences() }
+const goToRequestPage = (p: number) => { requestPage.value = p; loadRequests() }
+
 onMounted(async () => {
-  try {
-    ;[attendance.value, excuses.value] = await Promise.all([
-      apiFetch('/student/attendance'),
-      apiFetch('/student/excuse-requests'),
-    ])
-  } catch {}
+  await Promise.all([loadAbsences(), loadRequests()])
   loading.value = false
 })
 
-const absences = computed(() =>
-  (attendance.value?.data ?? []).filter((r: any) => r.status === 'absent')
-)
+const absences = computed(() => attendance.value?.data ?? [])
 
-const pendingExcuseIds = computed(() =>
-  new Set((excuses.value?.data ?? []).map((e: any) => e.attendance_id))
-)
 
 const requests = computed(() => excuses.value?.data ?? [])
-const { search: absenceSearch, filtered: shownAbsences } = useTableSearch(absences, (r: any) => [
-  r.date, r.class_subject?.school_class?.name, r.class_subject?.subject?.name,
-])
-const { search: requestSearch, filtered: shownRequests } = useTableSearch(requests, (e: any) => [
-  e.attendance?.class_subject?.school_class?.name, e.reason, e.status, e.reviewer_note,
-])
 
 const openForm = (record: any) => {
   selectedAttendance.value = record
@@ -187,7 +192,7 @@ const submit = async () => {
     })
     showForm.value = false
     successMsg.value = __('Excuse request submitted successfully.')
-    excuses.value = await apiFetch('/student/excuse-requests')
+    await Promise.all([loadAbsences(), loadRequests()])
     setTimeout(() => { successMsg.value = '' }, 4000)
   } catch {}
   submitting.value = false

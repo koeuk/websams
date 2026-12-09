@@ -186,5 +186,14 @@
   "Confirm New Password": "បញ្ជាក់ពាក្យសម្ងាត់ថ្មី",
   "Profile updated.": "បានធ្វើបច្ចុប្បន្នភាពប្រវត្តិរូប។",
   "Password changed. Other devices have been signed out.": "បានប្តូរពាក្យសម្ងាត់។ ឧបករណ៍ផ្សេងទៀតត្រូវបានចាកចេញ។",
-  "Something went wrong.": "មានបញ្ហាកើតឡើង។"
+  "Something went wrong.": "មានបញ្ហាកើតឡើង។",
+  "Search": "ស្វែងរក",
+  "Search student, class or subject...": "ស្វែងរកសិស្ស ថ្នាក់ ឬមុខវិជ្ជា...",
+  "Search student, class or reason...": "ស្វែងរកសិស្ស ថ្នាក់ ឬមូលហេតុ...",
+  "Search class, subject or status...": "ស្វែងរកថ្នាក់ មុខវិជ្ជា ឬស្ថានភាព...",
+  "Search class or subject...": "ស្វែងរកថ្នាក់ ឬមុខវិជ្ជា...",
+  "Search class or reason...": "ស្វែងរកថ្នាក់ ឬមូលហេតុ...",
+  "Showing {from}–{to} of {total}": "បង្ហាញ {from}–{to} នៃ {total}",
+  "Previous": "មុន",
+  "Next": "បន្ទាប់"
 }

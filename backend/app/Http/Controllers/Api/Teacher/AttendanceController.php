@@ -84,6 +84,13 @@ class AttendanceController extends Controller
                 AllowedFilter::exact('class_subject_id'),
                 AllowedFilter::callback('date_from', fn ($q, $v) => $q->where('date', '>=', $v)),
                 AllowedFilter::callback('date_to',   fn ($q, $v) => $q->where('date', '<=', $v)),
+                AllowedFilter::exact('status'),
+                AllowedFilter::callback('search', fn ($q, $v) => $q->where(fn ($q) => $q
+                    ->whereHas('student', fn ($q) => $q->where('name', 'like', "%{$v}%")->orWhere('id_number', 'like', "%{$v}%"))
+                    ->orWhereHas('classSubject.schoolClass', fn ($q) => $q->where('name', 'like', "%{$v}%"))
+                    ->orWhereHas('classSubject.subject', fn ($q) => $q->where('name', 'like', "%{$v}%")->orWhere('code', 'like', "%{$v}%"))
+                    ->orWhere('status', 'like', "%{$v}%")
+                )),
             )
             ->allowedSorts('date', 'id')
             ->with(['student', 'classSubject.subject', 'classSubject.schoolClass', 'timeSlot'])

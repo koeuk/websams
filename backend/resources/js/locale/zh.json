@@ -373,5 +373,9 @@
   "of": "共",
   "to": "至",
   "Export CSV": "导出 CSV",
-  "Export PDF": "导出 PDF"
+  "Export PDF": "导出 PDF",
+  "Search student name, email or ID...": "搜索学生姓名、邮箱或学号...",
+  "Search semesters...": "搜索学期...",
+  "Search time slots...": "搜索时间段...",
+  "Search class, subject, teacher or room...": "搜索班级、科目、教师或教室..."
 }

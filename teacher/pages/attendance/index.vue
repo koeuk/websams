@@ -19,16 +19,16 @@
               :options="classOptions"
               :placeholder="__('All Classes')"
               :search-placeholder="__('Search class...')"
-              @update:model-value="loadAttendance"
+              @update:model-value="page = 1; loadAttendance()"
             />
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('From') }}</label>
-            <AppDatePicker v-model="dateFrom" :placeholder="__('From date')" @update:model-value="loadAttendance" />
+            <AppDatePicker v-model="dateFrom" :placeholder="__('From date')" @update:model-value="page = 1; loadAttendance()" />
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{{ __('To') }}</label>
-            <AppDatePicker v-model="dateTo" :placeholder="__('To date')" @update:model-value="loadAttendance" />
+            <AppDatePicker v-model="dateTo" :placeholder="__('To date')" @update:model-value="page = 1; loadAttendance()" />
           </div>
           <Button
             v-if="hasFilters"
@@ -78,6 +78,7 @@
           </TableRow>
         </TableBody>
       </Table>
+      <AppPager :meta="attendance" @change="goToPage" />
       </template>
     </div>
   </div>
@@ -100,9 +101,10 @@ const selectedClass = ref('')
 const dateFrom = ref('')
 const dateTo = ref('')
 const loading = ref(true)
-const { search, filtered: rows } = useTableSearch(computed(() => attendance.value?.data ?? []), (r: any) => [
-  r.student?.name, r.student?.id_number, r.class_subject?.school_class?.name, r.class_subject?.subject?.name, r.time_slot?.name, r.status,
-])
+const page = ref(1)
+const rows = computed(() => attendance.value?.data ?? [])
+const search = useDebouncedSearch(() => { page.value = 1; loadAttendance() })
+const goToPage = (p: number) => { page.value = p; loadAttendance() }
 
 const classOptions = computed(() => [
   { value: '', label: __('All Classes') },
@@ -132,6 +134,8 @@ const loadAttendance = async () => {
   if (selectedClass.value) params.set('filter[class_subject_id]', selectedClass.value)
   if (dateFrom.value) params.set('filter[date_from]', dateFrom.value)
   if (dateTo.value) params.set('filter[date_to]', dateTo.value)
+  if (search.value.trim()) params.set('filter[search]', search.value.trim())
+  params.set('page', String(page.value))
   try {
     attendance.value = await apiFetch(`/teacher/attendance?${params.toString()}`)
   } catch {}

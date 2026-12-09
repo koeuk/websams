@@ -373,5 +373,9 @@
   "of": "នៃ",
   "to": "ដល់",
   "Export CSV": "នាំចេញ CSV",
-  "Export PDF": "នាំចេញ PDF"
+  "Export PDF": "នាំចេញ PDF",
+  "Search student name, email or ID...": "ស្វែងរកឈ្មោះសិស្ស អ៊ីមែល ឬអត្តលេខ...",
+  "Search semesters...": "ស្វែងរកឆមាស...",
+  "Search time slots...": "ស្វែងរកម៉ោងសិក្សា...",
+  "Search class, subject, teacher or room...": "ស្វែងរកថ្នាក់ មុខវិជ្ជា គ្រូ ឬបន្ទប់..."
 }

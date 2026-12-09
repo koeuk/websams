@@ -10,7 +10,7 @@
       <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/40 flex flex-wrap items-center gap-1">
         <button
           v-for="tab in tabs" :key="tab.value"
-          @click="filter = tab.value; load()"
+          @click="filter = tab.value; page = 1; load()"
           class="cursor-pointer px-4 py-1.5 rounded-lg text-[13px] font-medium transition-colors"
           :class="filter === tab.value ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-700'"
         >{{ __(tab.label) }}</button>
@@ -32,7 +32,7 @@
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow v-for="r in shownRequests" :key="r.id">
+          <TableRow v-for="r in requests" :key="r.id">
             <TableCell class="font-semibold text-slate-900">{{ r.student?.name }}</TableCell>
             <TableCell class="text-slate-500">{{ formatDate(r.attendance?.date) }}</TableCell>
             <TableCell>
@@ -46,7 +46,7 @@
               <span v-else class="text-slate-400 text-[12px]">—</span>
             </TableCell>
           </TableRow>
-          <TableRow v-if="!shownRequests.length">
+          <TableRow v-if="!requests.length">
             <TableCell colspan="6" class="p-0">
               <Empty class="border-0 rounded-none">
                 <EmptyHeader>
@@ -59,6 +59,7 @@
           </TableRow>
         </TableBody>
       </Table>
+      <AppPager :meta="data" @change="goToPage" />
       </template>
     </div>
 
@@ -101,16 +102,21 @@ const submitting = ref(false)
 
 onMounted(async () => { await load() })
 
-const load = async () => {
-  loading.value = true
-  try { data.value = await apiFetch(`/teacher/excuse-requests?filter[status]=${filter.value}`) } catch {}
+const page = ref(1)
+const search = useDebouncedSearch(() => { page.value = 1; load(false) })
+const goToPage = (p: number) => { page.value = p; load(false) }
+
+// spinner only for the first load and tab changes, not while typing or paging
+const load = async (spinner = true) => {
+  if (spinner) loading.value = true
+  const params = new URLSearchParams({ 'filter[status]': filter.value, page: String(page.value) })
+  if (search.value.trim()) params.set('filter[search]', search.value.trim())
+  try { data.value = await apiFetch(`/teacher/excuse-requests?${params}`) } catch {}
   loading.value = false
 }
 
 const requests = computed(() => data.value?.data ?? [])
-const { search, filtered: shownRequests } = useTableSearch(requests, (r: any) => [
-  r.student?.name, r.attendance?.class_subject?.school_class?.name, r.attendance?.class_subject?.subject?.name, r.reason,
-])
+
 
 const openReview = (r: any) => { reviewing.value = r; reviewNote.value = '' }
 

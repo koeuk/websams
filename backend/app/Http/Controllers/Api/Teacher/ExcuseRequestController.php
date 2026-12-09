@@ -18,6 +18,12 @@ class ExcuseRequestController extends Controller
         $excuseRequests = QueryBuilder::for(ExcuseRequest::class)
             ->allowedFilters(
                 AllowedFilter::exact('status'),
+                AllowedFilter::callback('search', fn ($q, $v) => $q->where(fn ($q) => $q
+                    ->where('reason', 'like', "%{$v}%")
+                    ->orWhereHas('student', fn ($q) => $q->where('name', 'like', "%{$v}%")->orWhere('id_number', 'like', "%{$v}%"))
+                    ->orWhereHas('attendance.classSubject.schoolClass', fn ($q) => $q->where('name', 'like', "%{$v}%"))
+                    ->orWhereHas('attendance.classSubject.subject', fn ($q) => $q->where('name', 'like', "%{$v}%"))
+                )),
             )
             ->with(['student', 'attendance.classSubject.schoolClass', 'attendance.classSubject.subject'])
             ->whereHas('attendance.classSubject', fn ($q) => $q->where('teacher_id', $teacherId))

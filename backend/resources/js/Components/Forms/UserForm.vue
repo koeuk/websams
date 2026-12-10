@@ -135,6 +135,20 @@
                 </div>
             </div>
 
+            <!-- Admin access -->
+            <div v-if="form.role === 'admin' && page.props.canAssignRoles">
+                <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <div class="w-1.5 h-1.5 rounded-full bg-violet-400"></div>
+                    {{ __('Admin Access') }}
+                </h3>
+                <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Staff Role') }}</Label>
+                <select v-model="form.staff_role_id" class="w-full h-9 rounded-md border border-slate-200 bg-white px-3 text-sm">
+                    <option value="">{{ __('Full access') }}</option>
+                    <option v-for="r in pick('staffRoles')" :key="r.id" :value="r.id">{{ r.name }}</option>
+                </select>
+                <p class="text-[12px] text-slate-400 mt-1">{{ __('A staff role limits which sections this admin can open. Manage roles under System → Roles.') }}</p>
+            </div>
+
             <!-- Account & contact -->
             <div>
                 <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
@@ -328,7 +342,7 @@ const isEdit = computed(() => !!props.user)
 const form = useForm({
     name: '', email: '', password: '', role: 'student',
     phone: '', id_number: '', gender: '', date_of_birth: '', address: '', status: 'active',
-    name_km: '', title: '', national_id: '', locale: '', telegram_chat_id: '', year_level: '',
+    staff_role_id: '', name_km: '', title: '', national_id: '', locale: '', telegram_chat_id: '', year_level: '',
     course_id: '', batch: '', guardian_name: '', guardian_relationship: '', guardian_phone: '', guardian_email: '',
     emergency_contact_name: '', emergency_contact_phone: '', enrollment_date: '',
     department: '', qualification: '', employment_type: '', hire_date: '',
@@ -382,6 +396,7 @@ watch(() => props.user, (user) => {
         }
         form.year_level = user.year_level ?? ''
         form.course_id = user.course_id ?? ''
+        form.staff_role_id = user.staff_role_id ?? ''
     } else {
         form.reset(); form.role = 'student'; form.status = 'active'
     }

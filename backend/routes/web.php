@@ -35,7 +35,7 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::get('/', fn () => redirect('/admin/dashboard'));
 
 // Admin routes (session auth + admin role)
-Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->group(function () {
+Route::prefix('admin')->middleware(['auth', 'role:admin', 'permission'])->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('users', UserController::class);
     Route::get('/users/{user}/delete', [UserController::class, 'delete'])->name('users.delete');
@@ -71,6 +71,7 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->grou
     Route::resource('academic-years', AcademicYearController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('holidays', HolidayController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+    Route::resource('staff-roles', \App\Http\Controllers\Dashboard\StaffRoleController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::get('/import', [\App\Http\Controllers\Dashboard\ImportController::class, 'index'])->name('import.index');
     Route::get('/import/template/{type}', [\App\Http\Controllers\Dashboard\ImportController::class, 'template'])->name('import.template');
     Route::post('/import', [\App\Http\Controllers\Dashboard\ImportController::class, 'store'])->name('import.store');

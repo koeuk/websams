@@ -55,6 +55,7 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate($this->rules());
+        $this->guardAdminChanges($request, $validated);
 
         $validated['password'] = Hash::make($validated['password']);
 
@@ -91,6 +92,7 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $validated = $request->validate($this->rules($user));
+        $this->guardAdminChanges($request, $validated, $user);
 
         if ($request->hasFile('profile_photo')) {
             if ($user->profile_photo) {
@@ -126,6 +128,9 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        if ($user->role === 'admin' && auth()->user()->staff_role_id) {
+            return back()->with('error', 'Only a full-access admin can delete admin accounts.');
+        }
         if ($user->id === auth()->id()) {
             return back()->with('error', 'You cannot delete yourself.');
         }
@@ -155,6 +160,8 @@ class UserController extends Controller
             'titles'          => User::TITLES,
             'relationships'   => User::GUARDIAN_RELATIONSHIPS,
             'locales'         => User::LOCALES,
+            'staffRoles'      => \App\Models\StaffRole::orderBy('name')->get(['id', 'name']),
+            'canAssignRoles'  => ! request()->user()?->staff_role_id,
         ];
     }
 
@@ -167,6 +174,7 @@ class UserController extends Controller
             'email'                   => ['required', 'email', Rule::unique('users', 'email')->ignore($user?->id)],
             'password'                => [$user ? 'nullable' : 'required', 'string', 'min:6'],
             'role'                    => 'required|in:admin,teacher,student',
+            'staff_role_id'           => 'nullable|exists:staff_roles,id',
             'phone'                   => 'nullable|string|max:20',
             'year_level'              => ['nullable', 'integer', Rule::in(YearLevel::activeLevels())],
             'id_number'               => ['nullable', 'string', 'max:50', Rule::unique('users', 'id_number')->ignore($user?->id)],
@@ -192,5 +200,27 @@ class UserController extends Controller
             'hire_date'               => 'nullable|date',
             'profile_photo'           => 'nullable|image|max:2048',
         ];
+    }
+
+    /**
+     * Only full-access admins may create admins or change anyone's staff role,
+     * so a limited admin cannot give themselves (or others) more access.
+     */
+    private function guardAdminChanges(Request $request, array &$validated, ?User $user = null): void
+    {
+        if (($validated['role'] ?? null) !== 'admin') {
+            $validated['staff_role_id'] = null;
+        }
+        if (! $request->user()->staff_role_id) {
+            return;
+        }
+
+        $makingAdmin = ($validated['role'] ?? null) === 'admin' && $user?->role !== 'admin';
+        $changingRole = $user
+            ? (int) ($validated['staff_role_id'] ?? 0) !== (int) $user->staff_role_id
+            : ! empty($validated['staff_role_id']);
+        $editingAdmin = $user?->role === 'admin';
+
+        abort_if($makingAdmin || $changingRole || $editingAdmin, 403, 'Only a full-access admin can manage admin accounts and roles.');
     }
 }

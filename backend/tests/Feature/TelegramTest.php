@@ -47,7 +47,8 @@ class TelegramTest extends TestCase
         $student = $this->makeUser('student', ['telegram_chat_id' => '555']);
 
         Notification::create(['user_id' => $student->id, 'title' => 'Absence Notice', 'message' => 'You were absent.', 'type' => 'absence']);
-        app()->terminate(); // run the after-response delivery
+        Http::assertNothingSent(); // waits until the response has been sent
+        app()->terminate();
 
         Http::assertSent(fn ($request) => str_contains($request->url(), '/sendMessage') && $request['chat_id'] === '555'
             && str_contains($request['text'], 'Absence Notice'));

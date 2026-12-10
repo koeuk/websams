@@ -19,7 +19,8 @@ class Notification extends Model
             }
             $user = $n->user;
             if ($user?->telegram_chat_id) {
-                \Illuminate\Support\Facades\DB::afterCommit(fn () => dispatch(fn () => \App\Support\Telegram::sendNotification($user, $n->title, $n->message))->afterResponse());
+                // Runs once the response has gone out (web) or the command finishes (console)
+                \Illuminate\Support\Facades\DB::afterCommit(fn () => app()->terminating(fn () => \App\Support\Telegram::sendNotification($user, $n->title, $n->message)));
             }
         });
 

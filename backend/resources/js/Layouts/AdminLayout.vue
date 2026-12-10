@@ -124,6 +124,7 @@
                         :class="sidebarOpen ? 'left-3 right-3' : 'left-3 w-52'"
                     >
                         <Link
+                            v-if="can('settings.manage')"
                             href="/admin/settings?section=general"
                             @click="userMenuOpen = false"
                             class="flex items-center gap-3 px-4 py-2.5 text-[13px] text-slate-700 hover:bg-slate-50 transition-colors"
@@ -302,11 +303,17 @@ const icons = {
     auditlog: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
     schedulechanges: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M10 14l4 4M14 14l-4 4"/>',
     import: '<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>',
+    roles: '<path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z"/><circle cx="12" cy="10" r="2.5"/><path d="M8 16c.8-1.6 2.3-2.5 4-2.5s3.2.9 4 2.5"/>',
     holidays: '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/><circle cx="12" cy="12" r="4"/>',
     notifications: '<path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>',
 };
 
-const navigation = computed(() => [
+// Admins with a staff role only see the sections their role allows
+const permissions = computed(() => page.props.auth?.permissions || []);
+const can = (permission) => !permission || permissions.value.includes(permission)
+    || (permission === 'attendance.view' && permissions.value.includes('attendance.manage'));
+
+const allNavigation = computed(() => [
     {
         key: 'main',
         label: null,
@@ -318,46 +325,52 @@ const navigation = computed(() => [
         key: 'academic',
         label: __('Academic'),
         items: [
-            { name: __('Courses'),   href: '/admin/courses',   icon: 'courses' },
-            { name: __('Subjects'),  href: '/admin/subjects',  icon: 'subjects' },
-            { name: __('Classes'),   href: '/admin/classes',   icon: 'classes' },
-            { name: __('Academic Years'), href: '/admin/academic-years', icon: 'academicYears' },
-            { name: __('Semesters'), href: '/admin/semesters', icon: 'semesters' },
-            { name: __('Holidays'),  href: '/admin/holidays',  icon: 'holidays' },
+            { name: __('Courses'),   href: '/admin/courses',   icon: 'courses', can: 'academic.manage' },
+            { name: __('Subjects'),  href: '/admin/subjects',  icon: 'subjects', can: 'academic.manage' },
+            { name: __('Classes'),   href: '/admin/classes',   icon: 'classes', can: 'academic.manage' },
+            { name: __('Academic Years'), href: '/admin/academic-years', icon: 'academicYears', can: 'academic.manage' },
+            { name: __('Semesters'), href: '/admin/semesters', icon: 'semesters', can: 'academic.manage' },
+            { name: __('Holidays'),  href: '/admin/holidays',  icon: 'holidays', can: 'academic.manage' },
         ],
     },
     {
         key: 'scheduling',
         label: __('Scheduling'),
         items: [
-            { name: __('Time Slots'), href: '/admin/time-slots', icon: 'timeslots' },
-            { name: __('Schedules'),  href: '/admin/schedules',  icon: 'schedules' },
-            { name: __('Schedule Changes'), href: '/admin/schedule-changes', icon: 'schedulechanges' },
+            { name: __('Time Slots'), href: '/admin/time-slots', icon: 'timeslots', can: 'scheduling.manage' },
+            { name: __('Schedules'),  href: '/admin/schedules',  icon: 'schedules', can: 'scheduling.manage' },
+            { name: __('Schedule Changes'), href: '/admin/schedule-changes', icon: 'schedulechanges', can: 'scheduling.manage' },
         ],
     },
     {
         key: 'attendance',
         label: __('Attendance'),
         items: [
-            { name: __('Attendance'),       href: '/admin/attendance',       icon: 'attendance' },
-            { name: __('Student Tracking'), href: '/admin/student-tracking', icon: 'tracking' },
-            { name: __('Statuses'),         href: '/admin/attendance-statuses', icon: 'statuses' },
-            { name: __('Reports'),          href: '/admin/reports',          icon: 'reports' },
+            { name: __('Attendance'),       href: '/admin/attendance',       icon: 'attendance', can: 'attendance.view' },
+            { name: __('Student Tracking'), href: '/admin/student-tracking', icon: 'tracking', can: 'attendance.view' },
+            { name: __('Statuses'),         href: '/admin/attendance-statuses', icon: 'statuses', can: 'attendance.manage' },
+            { name: __('Reports'),          href: '/admin/reports',          icon: 'reports', can: 'attendance.view' },
         ],
     },
     {
         key: 'system',
         label: __('System'),
         items: [
-            { name: __('Users'),         href: '/admin/users',         icon: 'users' },
-            { name: __('Import'),        href: '/admin/import',        icon: 'import' },
-            { name: __('Genders'),       href: '/admin/genders',       icon: 'genders' },
-            { name: __('Year Levels'),   href: '/admin/year-levels',   icon: 'yearlevels' },
-            { name: __('Notifications'), href: '/admin/notifications', icon: 'notifications' },
-            { name: __('Audit Log'),     href: '/admin/audit-logs',    icon: 'auditlog' },
+            { name: __('Users'),         href: '/admin/users',         icon: 'users', can: 'users.manage' },
+            { name: __('Import'),        href: '/admin/import',        icon: 'import', can: 'users.manage' },
+            { name: __('Genders'),       href: '/admin/genders',       icon: 'genders', can: 'settings.manage' },
+            { name: __('Year Levels'),   href: '/admin/year-levels',   icon: 'yearlevels', can: 'settings.manage' },
+            { name: __('Notifications'), href: '/admin/notifications', icon: 'notifications', can: 'notifications.view' },
+            { name: __('Audit Log'),     href: '/admin/audit-logs',    icon: 'auditlog', can: 'audit.view' },
+            { name: __('Roles'),         href: '/admin/staff-roles',   icon: 'roles', can: 'settings.manage' },
         ],
     },
 ]);
+
+const navigation = computed(() => allNavigation.value
+    .map((group) => ({ ...group, items: group.items.filter((item) => can(item.can)
+        && (item.href !== '/admin/staff-roles' || !page.props.auth?.user?.staff_role_id)) }))
+    .filter((group) => group.items.length));
 
 // Group collapse state — persisted; group containing the active page is always opened on load
 const GROUPS_KEY = 'admin_sidebar_groups';

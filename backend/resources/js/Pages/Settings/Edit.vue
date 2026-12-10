@@ -12,7 +12,7 @@
                     <Card class="overflow-hidden">
                         <nav class="p-2">
                             <button
-                                v-for="section in sections"
+                                v-for="section in visibleSections"
                                 :key="section.key"
                                 type="button"
                                 @click="setSection(section.key)"
@@ -452,11 +452,14 @@ const sections = [
     { key: 'profile',      label: 'Profile',      icon: UserRound },
 ]
 
-const validSections = sections.map((section) => section.key)
+// Admins whose staff role lacks settings.manage only get their own Profile
+const canManage = (page.props.auth?.permissions || []).includes('settings.manage')
+const visibleSections = canManage ? sections : sections.filter((section) => section.key === 'profile')
+const validSections = visibleSections.map((section) => section.key)
 const initialSection = () => {
     const q = new URLSearchParams(usePage().url.split('?')[1] || '')
     const s = q.get('section')
-    return validSections.includes(s) ? s : 'general'
+    return validSections.includes(s) ? s : validSections[0]
 }
 
 const active = ref(initialSection())

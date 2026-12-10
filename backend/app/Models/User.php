@@ -16,7 +16,7 @@ use App\Enums\UserStatus;
 use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable([
-    'name', 'name_km', 'title', 'email', 'password', 'role', 'phone', 'year_level', 'id_number', 'national_id',
+    'name', 'name_km', 'title', 'email', 'password', 'role', 'staff_role_id', 'phone', 'year_level', 'id_number', 'national_id',
     'gender', 'date_of_birth', 'address', 'profile_photo', 'status', 'locale', 'telegram_chat_id',
     'course_id', 'batch', 'guardian_name', 'guardian_relationship', 'guardian_phone', 'guardian_email',
     'emergency_contact_name', 'emergency_contact_phone', 'enrollment_date',
@@ -60,6 +60,31 @@ class User extends Authenticatable
         $this->timestamps = false;
         $this->saveQuietly();
         $this->timestamps = true;
+    }
+
+    public function staffRole(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(StaffRole::class);
+    }
+
+    /** Admin permissions; an admin without a staff role has all of them. */
+    public function permissions(): array
+    {
+        if ($this->role !== 'admin') {
+            return [];
+        }
+
+        return $this->staff_role_id
+            ? array_values(array_intersect(array_keys(StaffRole::PERMISSIONS), $this->staffRole?->permissions ?? []))
+            : array_keys(StaffRole::PERMISSIONS);
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        // attendance.manage includes viewing
+        $have = $this->permissions();
+
+        return in_array($permission, $have, true) || ($permission === 'attendance.view' && in_array('attendance.manage', $have, true));
     }
 
     public function isAdmin(): bool

@@ -70,4 +70,76 @@ class TelegramTest extends TestCase
 
         $this->assertStringNotContainsString('123:ABC', json_encode(AuditLog::pluck('new_values')));
     }
+
+    public function test_bot_username_is_normalized(): void
+    {
+        Setting::set('telegram_bot_username', ' @websams_bot ');
+        $this->assertSame('websams_bot', Telegram::botUsername());
+
+        Setting::set('telegram_bot_username', 'https://t.me/websams_bot?start=old');
+        $this->assertSame('websams_bot', Telegram::botUsername());
+    }
+
+    public function test_check_polls_telegram_and_connects_user(): void
+    {
+        $student = $this->makeUser('student');
+        Sanctum::actingAs($student);
+
+        $link = $this->getJson('/api/telegram')->assertOk()->json('link_url');
+        $code = substr($link, strpos($link, 'start=') + 6);
+
+        Http::fake([
+            'api.telegram.org/*/getUpdates*' => Http::response([
+                'ok'     => true,
+                'result' => [
+                    ['update_id' => 10, 'message' => ['chat' => ['id' => 888], 'text' => "/start {$code}"]],
+                ],
+            ]),
+            'api.telegram.org/*' => Http::response(['ok' => true, 'result' => []]),
+        ]);
+
+        $this->getJson('/api/telegram?check=1')
+            ->assertOk()
+            ->assertJsonPath('connected', true)
+            ->assertJsonPath('link_url', null);
+
+        $this->assertSame('888', $student->fresh()->telegram_chat_id);
+    }
+
+    public function test_admin_telegram_test_check_and_disconnect(): void
+    {
+        Setting::set('telegram_bot_username', '');
+        $admin = $this->makeUser('admin');
+        $this->actingAs($admin);
+
+        Http::fake([
+            'api.telegram.org/*/getMe*' => Http::response([
+                'ok'     => true,
+                'result' => ['id' => 1, 'is_bot' => true, 'username' => 'fresh_websams_bot'],
+            ]),
+            'api.telegram.org/*' => Http::response(['ok' => true, 'result' => []]),
+        ]);
+
+        $this->post(route('admin.settings.telegram.test'))->assertRedirect()->assertSessionHas('success');
+        $this->assertSame('fresh_websams_bot', Setting::get('telegram_bot_username'));
+
+        $link = Telegram::linkUrl($admin);
+        $code = substr($link, strpos($link, 'start=') + 6);
+
+        Http::fake([
+            'api.telegram.org/*/getUpdates*' => Http::response([
+                'ok'     => true,
+                'result' => [
+                    ['update_id' => 11, 'message' => ['chat' => ['id' => 999], 'text' => "/start {$code}"]],
+                ],
+            ]),
+            'api.telegram.org/*' => Http::response(['ok' => true, 'result' => []]),
+        ]);
+
+        $this->post(route('admin.settings.telegram.check'))->assertRedirect()->assertSessionHas('success');
+        $this->assertSame('999', $admin->fresh()->telegram_chat_id);
+
+        $this->delete(route('admin.settings.telegram.disconnect'))->assertRedirect()->assertSessionHas('success');
+        $this->assertNull($admin->fresh()->telegram_chat_id);
+    }
 }

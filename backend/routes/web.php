@@ -83,6 +83,7 @@ Route::prefix('admin')->middleware(['auth', 'role:admin', 'permission'])->name('
     Route::get('/settings', [SettingController::class, 'edit'])->name('settings.edit');
     Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
     Route::post('/settings/telegram/test', [SettingController::class, 'telegramTest'])->name('settings.telegram.test');
+    Route::post('/settings/telegram/check', [SettingController::class, 'telegramCheck'])->name('settings.telegram.check');
     Route::post('/settings/telegram/webhook', [SettingController::class, 'telegramWebhook'])->name('settings.telegram.webhook');
     Route::delete('/settings/telegram', [SettingController::class, 'telegramDisconnect'])->name('settings.telegram.disconnect');
 });

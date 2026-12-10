@@ -334,8 +334,8 @@
                                     </div>
                                 </div>
                                 <div class="flex flex-wrap gap-2 pt-1">
-                                    <Button type="button" variant="outline" :disabled="!settings.telegram_token_set" @click="telegramAction('settings.telegram.test')">{{ __('Test connection') }}</Button>
-                                    <Button type="button" variant="outline" :disabled="!settings.telegram_token_set" @click="telegramAction('settings.telegram.webhook')">{{ __('Set webhook') }}</Button>
+                                    <Button type="button" variant="outline" :disabled="!settings.telegram_token_set || telegramBusy" @click="telegramAction('admin.settings.telegram.test')">{{ __('Test connection') }}</Button>
+                                    <Button type="button" variant="outline" :disabled="!settings.telegram_token_set || telegramBusy" @click="telegramAction('admin.settings.telegram.webhook')">{{ __('Set webhook') }}</Button>
                                 </div>
                                 <p class="text-[12px] text-slate-400">
                                     {{ __('Webhook URL') }}: <span class="font-mono">{{ settings.telegram_webhook_url }}</span>.
@@ -345,9 +345,12 @@
                                     <p class="text-[13px] font-medium text-slate-700 mb-2">{{ __('Your Telegram') }}</p>
                                     <div v-if="settings.telegram_connected" class="flex items-center gap-3">
                                         <span class="text-[13px] text-emerald-700">✓ {{ __('Connected') }}</span>
-                                        <Button type="button" variant="ghost" size="sm" @click="telegramAction('settings.telegram.disconnect', 'delete')">{{ __('Disconnect') }}</Button>
+                                        <Button type="button" variant="ghost" size="sm" :disabled="telegramBusy" @click="telegramAction('admin.settings.telegram.disconnect', 'delete')">{{ __('Disconnect') }}</Button>
                                     </div>
-                                    <Button v-else-if="settings.telegram_link" as-child size="sm"><a :href="settings.telegram_link" target="_blank" rel="noopener">{{ __('Connect Telegram') }}</a></Button>
+                                    <div v-else-if="settings.telegram_link" class="flex flex-wrap items-center gap-2">
+                                        <Button as-child size="sm"><a :href="settings.telegram_link" target="_blank" rel="noopener">{{ __('Connect Telegram') }}</a></Button>
+                                        <Button type="button" variant="outline" size="sm" :disabled="telegramBusy" @click="telegramAction('admin.settings.telegram.check')">{{ __('Check') }}</Button>
+                                    </div>
                                     <p v-else class="text-[12px] text-slate-400">{{ __('Save the bot token and username, and enable Telegram, to connect.') }}</p>
                                 </div>
                             </CardContent>
@@ -425,7 +428,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useForm, usePage, router } from '@inertiajs/vue3'
 import { toast } from 'vue-sonner'
 import { Building2, GraduationCap, Globe, Palette, ImagePlus, Loader2, Check, UserRound, Send } from 'lucide-vue-next'
@@ -473,8 +476,15 @@ const setSection = (key) => {
     }
 }
 
+const telegramBusy = ref(false)
 const telegramAction = (name, method = 'post') => {
-    router[method](route(name), {}, { preserveScroll: true, preserveState: true })
+    telegramBusy.value = true
+    const options = { preserveScroll: true, preserveState: true, onFinish: () => { telegramBusy.value = false } }
+    if (method === 'delete') {
+        router.delete(route(name), options)
+        return
+    }
+    router[method](route(name), {}, options)
 }
 
 const emptyTranslations = () => ({ en: '', km: '', zh: '' })
@@ -510,6 +520,10 @@ const form = useForm({
     date_format:            props.settings.date_format || 'Y-m-d',
     theme_primary_color:    props.settings.theme_primary_color || '#D4A017',
     dark_mode_default:      !!props.settings.dark_mode_default,
+})
+
+watch(() => props.settings.telegram_bot_username, (username) => {
+    form.telegram_bot_username = username || ''
 })
 
 const logoPreview = ref(props.settings.university_logo ? `/storage/${props.settings.university_logo}` : null)
@@ -581,6 +595,7 @@ const submit = () => {
     form.post('/admin/settings', {
         forceFormData: true,
         preserveScroll: true,
+        onSuccess: () => { form.telegram_bot_token = '' },
         onError: () => { toast.error(__('Failed to save settings')) },
     })
 }

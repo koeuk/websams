@@ -23,12 +23,23 @@ class TelegramController extends Controller
     public function status(Request $request)
     {
         $user = $request->user();
+        $pollError = null;
+
+        if (! $user->telegram_chat_id && Telegram::enabled() && $request->boolean('check')) {
+            $poll = Telegram::pollResult();
+            $user->refresh();
+            // Ignore 409 webhook conflicts here: when a webhook is active, updates arrive via webhook instead.
+            if (! $user->telegram_chat_id && ! $poll['ok'] && ($poll['error_code'] ?? null) !== 409) {
+                $pollError = $poll['error'];
+            }
+        }
 
         return response()->json([
-            'enabled'   => Telegram::enabled(),
-            'connected' => (bool) $user->telegram_chat_id,
-            'bot'       => Telegram::botUsername(),
-            'link_url'  => $user->telegram_chat_id ? null : Telegram::linkUrl($user),
+            'enabled'    => Telegram::enabled(),
+            'connected'  => (bool) $user->telegram_chat_id,
+            'bot'        => Telegram::botUsername(),
+            'link_url'   => $user->telegram_chat_id ? null : Telegram::linkUrl($user),
+            'poll_error' => $pollError,
         ]);
     }
 

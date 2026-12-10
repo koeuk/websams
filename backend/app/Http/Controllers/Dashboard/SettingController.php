@@ -212,7 +212,7 @@ class SettingController extends Controller
         if (! $bot) {
             return back()->with('error', 'Telegram rejected the bot token. Check it in BotFather.');
         }
-        if (! \App\Models\Setting::get('telegram_bot_username')) {
+        if (! empty($bot['username']) && $bot['username'] !== \App\Models\Setting::get('telegram_bot_username')) {
             \App\Models\Setting::set('telegram_bot_username', $bot['username']);
         }
 
@@ -224,6 +224,22 @@ class SettingController extends Controller
         return \App\Support\Telegram::send($chatId, '✅ WebSAMS test message. Telegram notifications are working.')
             ? back()->with('success', 'Test message sent to your Telegram.')
             : back()->with('error', 'Could not send the test message.');
+    }
+
+    /** Poll Telegram on demand (useful locally) and report whether the admin's chat is linked. */
+    public function telegramCheck(Request $request)
+    {
+        if (! $request->user()->telegram_chat_id && \App\Support\Telegram::enabled()) {
+            $poll = \App\Support\Telegram::pollResult();
+            $request->user()->refresh();
+            if (! $request->user()->telegram_chat_id && ! $poll['ok'] && ($poll['error'] ?? null)) {
+                return back()->with('error', 'Telegram: ' . $poll['error']);
+            }
+        }
+
+        return $request->user()->telegram_chat_id
+            ? back()->with('success', 'Telegram connected.')
+            : back()->with('error', 'Not connected yet. Open the link, press Start in Telegram, then try Check again.');
     }
 
     /** Point Telegram at this server's webhook URL (needs a public HTTPS address). */

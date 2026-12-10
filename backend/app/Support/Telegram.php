@@ -30,7 +30,11 @@ class Telegram
 
     public static function botUsername(): ?string
     {
-        return ltrim((string) Setting::get('telegram_bot_username', ''), '@') ?: null;
+        $raw = trim((string) Setting::get('telegram_bot_username', ''));
+        $raw = preg_replace('#^https?://(?:t\.me|telegram\.me)/#i', '', $raw);
+        $raw = explode('?', trim($raw, "@/ \t\n\r\0\x0B"))[0];
+
+        return $raw !== '' ? $raw : null;
     }
 
     private static function api(string $method, array $payload = []): ?array
@@ -123,19 +127,61 @@ class Telegram
         }
     }
 
+    /**
+     * Fetch and handle pending updates (for development without a public URL).
+     * Returns ['ok' => bool, 'handled' => int, 'error' => ?string, 'error_code' => ?int].
+     */
+    public static function pollResult(): array
+    {
+        if (! static::token()) {
+            return ['ok' => false, 'handled' => 0, 'error' => 'Bot token is not configured.', 'error_code' => null];
+        }
+
+        $lock = Cache::lock('telegram_poll', 10);
+        if (! $lock->get()) {
+            return ['ok' => true, 'handled' => 0, 'error' => null, 'error_code' => null];
+        }
+
+        try {
+            $offset = (int) Cache::get('telegram_update_offset', 0);
+            $result = static::api('getUpdates', ['offset' => $offset, 'timeout' => 0]);
+
+            if (! ($result['ok'] ?? false)) {
+                $description = $result['description'] ?? 'Could not reach Telegram.';
+                $errorCode = $result['error_code'] ?? null;
+                Log::warning("Telegram getUpdates failed: {$description}");
+
+                return ['ok' => false, 'handled' => 0, 'error' => $description, 'error_code' => $errorCode];
+            }
+
+            $updates = $result['result'] ?? [];
+            foreach ($updates as $update) {
+                static::handleUpdate($update);
+                Cache::forever('telegram_update_offset', $update['update_id'] + 1);
+            }
+
+            return ['ok' => true, 'handled' => count($updates), 'error' => null, 'error_code' => null];
+        } finally {
+            $lock->release();
+        }
+    }
+
     /** Fetch and handle pending updates (for development without a public URL). Returns how many were handled. */
     public static function poll(): int
     {
-        $offset = (int) Cache::get('telegram_update_offset', 0);
-        $result = static::api('getUpdates', ['offset' => $offset, 'timeout' => 0]);
-        $updates = $result['result'] ?? [];
+        return static::pollResult()['handled'];
+    }
 
-        foreach ($updates as $update) {
-            static::handleUpdate($update);
-            Cache::forever('telegram_update_offset', $update['update_id'] + 1);
+    public static function deleteWebhook(bool $dropPendingUpdates = false): array
+    {
+        $result = static::api('deleteWebhook', ['drop_pending_updates' => $dropPendingUpdates])
+            ?? ['ok' => false, 'description' => 'Could not reach Telegram.'];
+
+        if ($result['ok'] ?? false) {
+            Setting::set('telegram_webhook_secret', null);
         }
 
-        return count($updates);
+        return $result;
     }
 
     public static function setWebhook(string $url): array

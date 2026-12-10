@@ -22,7 +22,13 @@ class TelegramTest extends TestCase
         Setting::set('telegram_enabled', '1');
         Setting::set('telegram_bot_token', '123:ABC');
         Setting::set('telegram_bot_username', 'websams_bot');
-        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => []])]);
+        $this->fakeTelegram();
+    }
+
+    private function fakeTelegram(array $stubs = []): void
+    {
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::fake($stubs + ['api.telegram.org/*' => Http::response(['ok' => true, 'result' => []])]);
     }
 
     public function test_connect_link_and_start_command_link_the_chat(): void
@@ -88,14 +94,13 @@ class TelegramTest extends TestCase
         $link = $this->getJson('/api/telegram')->assertOk()->json('link_url');
         $code = substr($link, strpos($link, 'start=') + 6);
 
-        Http::fake([
+        $this->fakeTelegram([
             'api.telegram.org/*/getUpdates*' => Http::response([
                 'ok'     => true,
                 'result' => [
                     ['update_id' => 10, 'message' => ['chat' => ['id' => 888], 'text' => "/start {$code}"]],
                 ],
             ]),
-            'api.telegram.org/*' => Http::response(['ok' => true, 'result' => []]),
         ]);
 
         $this->getJson('/api/telegram?check=1')
@@ -112,12 +117,11 @@ class TelegramTest extends TestCase
         $admin = $this->makeUser('admin');
         $this->actingAs($admin);
 
-        Http::fake([
+        $this->fakeTelegram([
             'api.telegram.org/*/getMe*' => Http::response([
                 'ok'     => true,
                 'result' => ['id' => 1, 'is_bot' => true, 'username' => 'fresh_websams_bot'],
             ]),
-            'api.telegram.org/*' => Http::response(['ok' => true, 'result' => []]),
         ]);
 
         $this->post(route('admin.settings.telegram.test'))->assertRedirect()->assertSessionHas('success');
@@ -126,14 +130,13 @@ class TelegramTest extends TestCase
         $link = Telegram::linkUrl($admin);
         $code = substr($link, strpos($link, 'start=') + 6);
 
-        Http::fake([
+        $this->fakeTelegram([
             'api.telegram.org/*/getUpdates*' => Http::response([
                 'ok'     => true,
                 'result' => [
                     ['update_id' => 11, 'message' => ['chat' => ['id' => 999], 'text' => "/start {$code}"]],
                 ],
             ]),
-            'api.telegram.org/*' => Http::response(['ok' => true, 'result' => []]),
         ]);
 
         $this->post(route('admin.settings.telegram.check'))->assertRedirect()->assertSessionHas('success');

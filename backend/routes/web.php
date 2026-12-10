@@ -38,9 +38,9 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->grou
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('users', UserController::class);
     Route::get('/users/{user}/delete', [UserController::class, 'delete'])->name('users.delete');
-    Route::resource('courses', CourseController::class);
+    Route::resource('courses', CourseController::class)->except('show');
     Route::get('/courses/{course}/delete', [CourseController::class, 'delete'])->name('courses.delete');
-    Route::resource('subjects', SubjectController::class);
+    Route::resource('subjects', SubjectController::class)->except('show');
     Route::get('/subjects/{subject}/delete', [SubjectController::class, 'delete'])->name('subjects.delete');
     Route::resource('classes', SchoolClassController::class)->parameters(['classes' => 'class']);
     Route::get('/classes/{class}/delete', [SchoolClassController::class, 'delete'])->name('classes.delete');

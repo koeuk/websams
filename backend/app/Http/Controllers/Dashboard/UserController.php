@@ -6,6 +6,7 @@ use App\Models\Gender;
 use App\Enums\UserStatus;
 use App\Models\YearLevel;
 use App\Http\Controllers\Controller;
+use App\Models\Course;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,9 +40,7 @@ class UserController extends Controller
             'users'       => $users,
             'filters'     => $request->input('filter', []),
             'roles'       => ['admin', 'teacher', 'student'],
-            'genders'     => Gender::options(),
-            'statuses'    => UserStatus::cases(),
-            'yearLevels'  => YearLevel::options(),
+            ...$this->formOptions(),
         ]);
     }
 
@@ -49,34 +48,13 @@ class UserController extends Controller
     {
         return Inertia::render('Users/Create', [
             'roles'      => ['admin', 'teacher', 'student'],
-            'genders'    => Gender::options(),
-            'statuses'   => UserStatus::cases(),
-            'yearLevels' => YearLevel::options(),
+            ...$this->formOptions(),
         ]);
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name'            => 'required|string|max:255',
-            'email'           => 'required|email|unique:users,email',
-            'password'        => 'required|string|min:6',
-            'role'            => 'required|in:admin,teacher,student',
-            'phone'           => 'nullable|string|max:20',
-            'year_level'      => ['nullable', 'integer', Rule::in(YearLevel::activeLevels())],
-            'id_number'       => 'nullable|string|max:50|unique:users,id_number',
-            'gender'          => ['nullable', Rule::in(Gender::activeCodes())],
-            'date_of_birth'   => 'nullable|date',
-            'address'         => 'nullable|string',
-            'status'          => ['nullable', Rule::enum(UserStatus::class)],
-            'guardian_name'   => 'nullable|string|max:255',
-            'guardian_phone'  => 'nullable|string|max:20',
-            'enrollment_date' => 'nullable|date',
-            'department'      => 'nullable|string|max:255',
-            'qualification'   => 'nullable|string|max:255',
-            'hire_date'       => 'nullable|date',
-            'profile_photo'   => 'nullable|image|max:2048',
-        ]);
+        $validated = $request->validate($this->rules());
 
         $validated['password'] = Hash::make($validated['password']);
 
@@ -98,7 +76,7 @@ class UserController extends Controller
 
     public function show(User $user)
     {
-        return Inertia::render('Users/Show', ['user' => $user]);
+        return Inertia::render('Users/Show', ['user' => $user->load('course:id,name,code'), 'roles' => ['admin', 'teacher', 'student'], ...$this->formOptions()]);
     }
 
     public function edit(User $user)
@@ -106,34 +84,13 @@ class UserController extends Controller
         return Inertia::render('Users/Edit', [
             'user'       => $user,
             'roles'      => ['admin', 'teacher', 'student'],
-            'genders'    => Gender::options(),
-            'statuses'   => UserStatus::cases(),
-            'yearLevels' => YearLevel::options(),
+            ...$this->formOptions(),
         ]);
     }
 
     public function update(Request $request, User $user)
     {
-        $validated = $request->validate([
-            'name'            => 'required|string|max:255',
-            'email'           => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
-            'password'        => 'nullable|string|min:6',
-            'role'            => 'required|in:admin,teacher,student',
-            'phone'           => 'nullable|string|max:20',
-            'year_level'      => ['nullable', 'integer', Rule::in(YearLevel::activeLevels())],
-            'id_number'       => ['nullable', 'string', 'max:50', Rule::unique('users', 'id_number')->ignore($user->id)],
-            'gender'          => ['nullable', Rule::in(Gender::activeCodes())],
-            'date_of_birth'   => 'nullable|date',
-            'address'         => 'nullable|string',
-            'status'          => ['nullable', Rule::enum(UserStatus::class)],
-            'guardian_name'   => 'nullable|string|max:255',
-            'guardian_phone'  => 'nullable|string|max:20',
-            'enrollment_date' => 'nullable|date',
-            'department'      => 'nullable|string|max:255',
-            'qualification'   => 'nullable|string|max:255',
-            'hire_date'       => 'nullable|date',
-            'profile_photo'   => 'nullable|image|max:2048',
-        ]);
+        $validated = $request->validate($this->rules($user));
 
         if ($request->hasFile('profile_photo')) {
             if ($user->profile_photo) {
@@ -184,5 +141,56 @@ class UserController extends Controller
         }
 
         return redirect()->route('admin.users.index')->with('success', 'User deleted successfully.');
+    }
+
+    /** Choices the user form needs. */
+    private function formOptions(): array
+    {
+        return [
+            'genders'         => Gender::options(),
+            'statuses'        => UserStatus::cases(),
+            'yearLevels'      => YearLevel::options(),
+            'courses'         => Course::orderBy('code')->get(['id', 'name', 'code']),
+            'employmentTypes' => User::EMPLOYMENT_TYPES,
+            'titles'          => User::TITLES,
+            'relationships'   => User::GUARDIAN_RELATIONSHIPS,
+            'locales'         => User::LOCALES,
+        ];
+    }
+
+    private function rules(?User $user = null): array
+    {
+        return [
+            'name'                    => 'required|string|max:255',
+            'name_km'                 => 'nullable|string|max:255',
+            'title'                   => ['nullable', Rule::in(User::TITLES)],
+            'email'                   => ['required', 'email', Rule::unique('users', 'email')->ignore($user?->id)],
+            'password'                => [$user ? 'nullable' : 'required', 'string', 'min:6'],
+            'role'                    => 'required|in:admin,teacher,student',
+            'phone'                   => 'nullable|string|max:20',
+            'year_level'              => ['nullable', 'integer', Rule::in(YearLevel::activeLevels())],
+            'id_number'               => ['nullable', 'string', 'max:50', Rule::unique('users', 'id_number')->ignore($user?->id)],
+            'national_id'             => ['nullable', 'string', 'max:30', Rule::unique('users', 'national_id')->ignore($user?->id)],
+            'gender'                  => ['nullable', Rule::in(Gender::activeCodes())],
+            'date_of_birth'           => 'nullable|date|before:today',
+            'address'                 => 'nullable|string',
+            'status'                  => ['nullable', Rule::enum(UserStatus::class)],
+            'locale'                  => ['nullable', Rule::in(User::LOCALES)],
+            'telegram_chat_id'        => 'nullable|string|max:50',
+            'course_id'               => 'nullable|exists:courses,id',
+            'batch'                   => 'nullable|string|max:20',
+            'guardian_name'           => 'nullable|string|max:255',
+            'guardian_relationship'   => ['nullable', Rule::in(User::GUARDIAN_RELATIONSHIPS)],
+            'guardian_phone'          => 'nullable|string|max:20',
+            'guardian_email'          => 'nullable|email|max:255',
+            'emergency_contact_name'  => 'nullable|string|max:255',
+            'emergency_contact_phone' => 'nullable|string|max:20',
+            'enrollment_date'         => 'nullable|date',
+            'department'              => 'nullable|string|max:255',
+            'qualification'           => 'nullable|string|max:255',
+            'employment_type'         => ['nullable', Rule::in(User::EMPLOYMENT_TYPES)],
+            'hire_date'               => 'nullable|date',
+            'profile_photo'           => 'nullable|image|max:2048',
+        ];
     }
 }

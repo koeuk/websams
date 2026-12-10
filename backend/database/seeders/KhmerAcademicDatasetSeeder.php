@@ -20,7 +20,7 @@ class KhmerAcademicDatasetSeeder extends Seeder
         $teachers = $this->seedTeachers($password);
         $courses = $this->seedCourses();
         $subjects = $this->seedSubjects($courses);
-        $classes = $this->seedClasses();
+        $classes = $this->seedClasses(array_values($courses));
         $students = $this->seedStudents($password);
 
         $this->assignSubjectsToClasses($classes, $subjects, $teachers);
@@ -46,6 +46,10 @@ class KhmerAcademicDatasetSeeder extends Seeder
                     'role' => 'teacher',
                     'status' => 'active',
                     'department' => 'BELTEI International University',
+                    'name_km' => $name,
+                    'title' => str_starts_with($name, 'លោក ') ? 'Mr.' : 'Ms.',
+                    'employment_type' => $index < 3 ? 'full_time' : 'part_time',
+                    'hire_date' => (2018 + $index) . '-08-01',
                 ],
             ),
             $names,
@@ -130,7 +134,7 @@ class KhmerAcademicDatasetSeeder extends Seeder
         return $created;
     }
 
-    private function seedClasses(): array
+    private function seedClasses(array $courses): array
     {
         $academicYears = ['2023-2024', '2024-2025', '2025-2026', '2026-2027'];
         $sections = ['A', 'B', 'C', 'D', 'E'];
@@ -147,6 +151,8 @@ class KhmerAcademicDatasetSeeder extends Seeder
                     ],
                     [
                         'year_level' => $yearLevel,
+                        'course_id' => $courses[$sectionIndex % count($courses)]->id,
+                        'capacity' => 40,
                         'name' => $this->translations(
                             'Year ' . $yearLevel . ' - Group ' . $section . ' (' . $academicYear . ')',
                             'ឆ្នាំទី ' . $yearLevel . ' ក្រុម ' . $section . ' (' . $academicYear . ')',
@@ -184,8 +190,13 @@ class KhmerAcademicDatasetSeeder extends Seeder
                         'id_number' => 'STU' . $academicStartYear . str_pad((string) $index, 4, '0', STR_PAD_LEFT),
                         'gender' => $index % 2 === 0 ? 'female' : 'male',
                         'status' => 'active',
+                        'name_km' => $familyName . ' ' . $givenName,
+                        'batch' => (string) $academicStartYear,
                         'guardian_name' => 'អាណាព្យាបាល ' . $familyName,
+                        'guardian_relationship' => ['father', 'mother', 'guardian'][$index % 3],
                         'guardian_phone' => '011' . str_pad((string) $index, 6, '0', STR_PAD_LEFT),
+                        'emergency_contact_name' => 'អាណាព្យាបាល ' . $familyName,
+                        'emergency_contact_phone' => '011' . str_pad((string) $index, 6, '0', STR_PAD_LEFT),
                         'enrollment_date' => $academicStartYear . '-09-01',
                     ],
                 );
@@ -248,6 +259,11 @@ class KhmerAcademicDatasetSeeder extends Seeder
                     ],
                     [],
                 );
+
+                // The student's programme follows the class they are in
+                if ($class->course_id && ! $student->course_id) {
+                    $student->update(['course_id' => $class->course_id]);
+                }
             }
         }
     }

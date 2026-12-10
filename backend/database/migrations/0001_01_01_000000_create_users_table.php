@@ -11,6 +11,8 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('name_km')->nullable();             // name in Khmer script
+            $table->string('title', 20)->nullable();           // Mr., Ms., Dr., Prof.
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
@@ -23,12 +25,29 @@ return new class extends Migration
             $table->text('address')->nullable();
             $table->string('profile_photo')->nullable();
             $table->enum('status', ['active', 'inactive', 'graduated', 'suspended'])->default('active');
+            $table->string('national_id', 30)->nullable()->unique();
+            $table->string('locale', 5)->nullable();            // preferred language: en, km, zh
+            $table->string('telegram_chat_id', 50)->nullable()->index();
+
+            // Students
+            $table->unsignedBigInteger('course_id')->nullable()->index(); // courses is created later, so no FK here
+            $table->string('batch', 20)->nullable();            // intake, e.g. "2025"
             $table->string('guardian_name')->nullable();
+            $table->string('guardian_relationship', 30)->nullable();
             $table->string('guardian_phone')->nullable();
+            $table->string('guardian_email')->nullable();
+            $table->string('emergency_contact_name')->nullable();
+            $table->string('emergency_contact_phone')->nullable();
             $table->date('enrollment_date')->nullable();
+
+            // Teachers
             $table->string('department')->nullable();
             $table->string('qualification')->nullable();
+            $table->string('employment_type', 20)->nullable();  // full_time, part_time, contract, visiting
             $table->date('hire_date')->nullable();
+
+            $table->timestamp('last_login_at')->nullable();
+            $table->string('last_login_ip', 45)->nullable();
             $table->rememberToken();
             $table->timestamps();
             $table->softDeletes();

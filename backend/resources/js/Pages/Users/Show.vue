@@ -45,7 +45,15 @@
                             </div>
                             <div class="flex items-center justify-between py-2 border-b border-slate-50">
                                 <p class="text-[13px] text-slate-500">{{ __('Name') }}</p>
-                                <p class="text-[13px] font-semibold text-slate-900">{{ user.name }}</p>
+                                <p class="text-[13px] font-semibold text-slate-900">{{ [user.title, user.name].filter(Boolean).join(' ') }}</p>
+                            </div>
+                            <div v-if="user.name_km" class="flex items-center justify-between py-2 border-b border-slate-50">
+                                <p class="text-[13px] text-slate-500">{{ __('Name (Khmer)') }}</p>
+                                <p class="text-[13px] font-semibold text-slate-900">{{ user.name_km }}</p>
+                            </div>
+                            <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                                <p class="text-[13px] text-slate-500">{{ __('National ID') }}</p>
+                                <p class="text-[13px] font-semibold text-slate-900 font-mono">{{ user.national_id || '-' }}</p>
                             </div>
                             <div class="flex items-center justify-between py-2 border-b border-slate-50">
                                 <p class="text-[13px] text-slate-500">{{ __('Email') }}</p>
@@ -67,6 +75,14 @@
                                 <p class="text-[13px] text-slate-500">{{ __('Address') }}</p>
                                 <p class="text-[13px] font-semibold text-slate-900 text-right max-w-[200px]">{{ stripHtml(user.address) || '-' }}</p>
                             </div>
+                            <div class="flex items-center justify-between py-2 border-t border-slate-50">
+                                <p class="text-[13px] text-slate-500">{{ __('Preferred Language') }}</p>
+                                <p class="text-[13px] font-semibold text-slate-900">{{ ({ en: 'English', km: 'ខ្មែរ', zh: '中文' })[user.locale] || __('System default') }}</p>
+                            </div>
+                            <div class="flex items-center justify-between py-2 border-t border-slate-50">
+                                <p class="text-[13px] text-slate-500">{{ __('Last Login') }}</p>
+                                <p class="text-[13px] font-semibold text-slate-900 text-right">{{ user.last_login_at ? formatDateTime(user.last_login_at) : __('Never') }}<span v-if="user.last_login_ip" class="block text-[11px] font-normal text-slate-400 font-mono">{{ user.last_login_ip }}</span></p>
+                            </div>
                         </div>
                     </CardContent>
                 </Card>
@@ -81,6 +97,14 @@
                             </h3>
                             <div class="space-y-4">
                                 <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                                    <p class="text-[13px] text-slate-500">{{ __('Course') }}</p>
+                                    <p class="text-[13px] font-semibold text-slate-900 text-right">{{ user.course ? [user.course.code, user.course.name].filter(Boolean).join(' — ') : '-' }}</p>
+                                </div>
+                                <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                                    <p class="text-[13px] text-slate-500">{{ __('Batch') }}</p>
+                                    <p class="text-[13px] font-semibold text-slate-900 text-right">{{ user.batch || '-' }}</p>
+                                </div>
+                                <div class="flex items-center justify-between py-2 border-b border-slate-50">
                                     <p class="text-[13px] text-slate-500">{{ __('Year Level') }}</p>
                                     <p class="text-[13px] font-semibold text-slate-900">{{ user.year_level_label || '-' }}</p>
                                 </div>
@@ -92,9 +116,21 @@
                                     <p class="text-[13px] text-slate-500">{{ __('Guardian Name') }}</p>
                                     <p class="text-[13px] font-semibold text-slate-900">{{ user.guardian_name || '-' }}</p>
                                 </div>
-                                <div class="flex items-center justify-between py-2">
+                                <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                                    <p class="text-[13px] text-slate-500">{{ __('Relationship') }}</p>
+                                    <p class="text-[13px] font-semibold text-slate-900 text-right">{{ user.guardian_relationship ? __(user.guardian_relationship) : '-' }}</p>
+                                </div>
+                                <div class="flex items-center justify-between py-2 border-b border-slate-50">
                                     <p class="text-[13px] text-slate-500">{{ __('Guardian Phone') }}</p>
-                                    <p class="text-[13px] font-semibold text-slate-900">{{ user.guardian_phone || '-' }}</p>
+                                    <p class="text-[13px] font-semibold text-slate-900 text-right">{{ user.guardian_phone || '-' }}</p>
+                                </div>
+                                <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                                    <p class="text-[13px] text-slate-500">{{ __('Guardian Email') }}</p>
+                                    <p class="text-[13px] font-semibold text-slate-900 text-right">{{ user.guardian_email || '-' }}</p>
+                                </div>
+                                <div class="flex items-center justify-between py-2">
+                                    <p class="text-[13px] text-slate-500">{{ __('Emergency Contact') }}</p>
+                                    <p class="text-[13px] font-semibold text-slate-900 text-right">{{ [user.emergency_contact_name, user.emergency_contact_phone].filter(Boolean).join(' · ') || '-' }}</p>
                                 </div>
                             </div>
                         </template>
@@ -112,6 +148,10 @@
                                 <div class="flex items-center justify-between py-2 border-b border-slate-50">
                                     <p class="text-[13px] text-slate-500">{{ __('Qualification') }}</p>
                                     <p class="text-[13px] font-semibold text-slate-900">{{ user.qualification || '-' }}</p>
+                                </div>
+                                <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                                    <p class="text-[13px] text-slate-500">{{ __('Employment Type') }}</p>
+                                    <p class="text-[13px] font-semibold text-slate-900 text-right">{{ user.employment_type ? __(user.employment_type.replace('_', ' ')) : '-' }}</p>
                                 </div>
                                 <div class="flex items-center justify-between py-2">
                                     <p class="text-[13px] text-slate-500">{{ __('Hire Date') }}</p>
@@ -152,6 +192,7 @@ const props = defineProps({ user: Object });
 const showEdit = ref(false);
 
 const formatDate = (date) => date ? new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '-';
+const formatDateTime = (date) => date ? new Date(date).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
 
 const statusBadgeVariant = (status) => {
     if (status === 'active') return 'default';

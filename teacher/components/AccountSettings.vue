@@ -42,6 +42,25 @@
           <Label for="address">{{ __('Address') }}</Label>
           <Input id="address" v-model="form.address" maxlength="255" />
         </div>
+        <div class="space-y-1.5">
+          <Label for="locale">{{ __('Preferred Language') }}</Label>
+          <select id="locale" v-model="form.locale" class="w-full h-9 rounded-md border border-input bg-transparent px-3 text-sm">
+            <option value="">{{ __('System default') }}</option>
+            <option value="en">English</option>
+            <option value="km">ខ្មែរ</option>
+            <option value="zh">中文</option>
+          </select>
+        </div>
+        <div v-if="role === 'student'" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <Label for="ec-name">{{ __('Emergency Contact Name') }}</Label>
+            <Input id="ec-name" v-model="form.emergency_contact_name" maxlength="255" />
+          </div>
+          <div class="space-y-1.5">
+            <Label for="ec-phone">{{ __('Emergency Contact Phone') }}</Label>
+            <Input id="ec-phone" v-model="form.emergency_contact_phone" maxlength="20" />
+          </div>
+        </div>
         <p v-if="profileMsg" class="text-sm" :class="profileOk ? 'text-emerald-600' : 'text-rose-600'">{{ profileMsg }}</p>
         <Button type="submit" :disabled="savingProfile">{{ savingProfile ? __('Saving...') : __('Save Changes') }}</Button>
       </div>
@@ -88,7 +107,13 @@ const errorText = (error: any) => {
   return (errors && (Object.values(errors)[0] as string[])[0]) || error?.data?.message || __('Something went wrong.')
 }
 
-const form = reactive({ phone: props.profile?.phone ?? '', address: props.profile?.address ?? '' })
+const form = reactive({
+  phone: props.profile?.phone ?? '',
+  address: props.profile?.address ?? '',
+  locale: props.profile?.locale ?? '',
+  emergency_contact_name: props.profile?.emergency_contact_name ?? '',
+  emergency_contact_phone: props.profile?.emergency_contact_phone ?? '',
+})
 const photo = ref<File | null>(null)
 const savingProfile = ref(false)
 const profileMsg = ref('')
@@ -109,6 +134,11 @@ const saveProfile = async () => {
   const body = new FormData()
   body.append('phone', form.phone ?? '')
   body.append('address', form.address ?? '')
+  body.append('locale', form.locale ?? '')
+  if (props.role === 'student') {
+    body.append('emergency_contact_name', form.emergency_contact_name ?? '')
+    body.append('emergency_contact_phone', form.emergency_contact_phone ?? '')
+  }
   if (photo.value) body.append('profile_photo', photo.value)
   try {
     const res: any = await apiFetch(`/${props.role}/profile`, { method: 'POST', body, headers: { Accept: 'application/json' } })

@@ -15,7 +15,13 @@ use Illuminate\Notifications\Notifiable;
 use App\Enums\UserStatus;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'role', 'phone', 'year_level', 'id_number', 'gender', 'date_of_birth', 'address', 'profile_photo', 'status', 'guardian_name', 'guardian_phone', 'enrollment_date', 'department', 'qualification', 'hire_date'])]
+#[Fillable([
+    'name', 'name_km', 'title', 'email', 'password', 'role', 'phone', 'year_level', 'id_number', 'national_id',
+    'gender', 'date_of_birth', 'address', 'profile_photo', 'status', 'locale', 'telegram_chat_id',
+    'course_id', 'batch', 'guardian_name', 'guardian_relationship', 'guardian_phone', 'guardian_email',
+    'emergency_contact_name', 'emergency_contact_phone', 'enrollment_date',
+    'department', 'qualification', 'employment_type', 'hire_date', 'last_login_at', 'last_login_ip',
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -32,8 +38,28 @@ class User extends Authenticatable
             'date_of_birth'     => 'date',
             'enrollment_date'   => 'date',
             'hire_date'         => 'date',
+            'last_login_at'     => 'datetime',
             'status'            => UserStatus::class,
         ];
+    }
+
+    public const EMPLOYMENT_TYPES = ['full_time', 'part_time', 'contract', 'visiting'];
+    public const TITLES = ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.'];
+    public const GUARDIAN_RELATIONSHIPS = ['father', 'mother', 'guardian', 'sibling', 'spouse', 'other'];
+    public const LOCALES = ['en', 'km', 'zh'];
+
+    public function course(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Course::class)->withTrashed();
+    }
+
+    /** Record a successful sign-in without touching updated_at or the audit log. */
+    public function recordLogin(?string $ip): void
+    {
+        $this->forceFill(['last_login_at' => now(), 'last_login_ip' => $ip]);
+        $this->timestamps = false;
+        $this->saveQuietly();
+        $this->timestamps = true;
     }
 
     public function isAdmin(): bool

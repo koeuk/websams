@@ -85,24 +85,35 @@
         </h3>
         <span class="badge bg-slate-100 text-slate-600 ring-1 ring-slate-200">{{ __(dayName(selectedDay)) }}</span>
         <svg v-if="scheduleLoading" class="w-4 h-4 animate-spin text-slate-300" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+        <Button size="sm" variant="outline" class="ml-auto" @click="openMakeup">+ {{ __('Make-up class') }}</Button>
       </div>
 
       <div v-if="dashboard?.schedule?.length" class="grid gap-4 stagger-children">
-        <div v-for="scheduleItem in dashboard.schedule" :key="scheduleItem.id" class="card card-interactive p-5 animate-fade-in-up cursor-default">
+        <div v-for="scheduleItem in dashboard.schedule" :key="scheduleItem.id" class="card card-interactive p-5 animate-fade-in-up cursor-default" :class="scheduleItem.cancellation ? 'opacity-70' : ''">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-4">
               <div class="w-12 h-12 rounded-2xl bg-beltei/5 flex items-center justify-center">
                 <svg class="w-6 h-6 text-beltei" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
               </div>
               <div>
-                <p class="font-semibold text-slate-900">{{ scheduleItem.class_subject?.subject?.name }}</p>
+                <p class="font-semibold text-slate-900" :class="scheduleItem.cancellation ? 'line-through' : ''">
+                  {{ scheduleItem.class_subject?.subject?.name }}
+                  <span v-if="scheduleItem.cancellation" class="badge bg-rose-50 text-rose-700 ring-1 ring-rose-200 ml-1 no-underline">{{ __('Cancelled') }}</span>
+                  <span v-if="scheduleItem.is_makeup" class="badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 ml-1">{{ __('Make-up') }}</span>
+                </p>
                 <p class="text-[13px] text-slate-500 mt-0.5">{{ scheduleItem.class_subject?.school_class?.name }}</p>
+                <p v-if="scheduleItem.cancellation?.reason || scheduleItem.reason" class="text-[12px] text-slate-400 mt-0.5">{{ scheduleItem.cancellation?.reason || scheduleItem.reason }}</p>
               </div>
             </div>
             <div class="text-right">
               <p class="text-sm font-semibold text-slate-900">{{ scheduleItem.time_slot?.name }}</p>
               <p class="text-[12px] text-slate-400 mt-0.5">{{ scheduleItem.time_slot?.start_time?.slice(0,5) }} - {{ scheduleItem.time_slot?.end_time?.slice(0,5) }}</p>
               <p v-if="scheduleItem.room" class="text-[12px] text-slate-400">{{ scheduleItem.room }}</p>
+              <template v-if="canChange">
+                <button v-if="scheduleItem.is_makeup" class="mt-1.5 text-[12px] font-semibold text-rose-600 hover:underline cursor-pointer" @click="removeChange(scheduleItem.makeup_id)">{{ __('Remove') }}</button>
+                <button v-else-if="scheduleItem.cancellation" class="mt-1.5 text-[12px] font-semibold text-blue-600 hover:underline cursor-pointer" @click="removeChange(scheduleItem.cancellation.id)">{{ __('Restore class') }}</button>
+                <button v-else class="mt-1.5 text-[12px] font-semibold text-rose-600 hover:underline cursor-pointer" @click="openCancel(scheduleItem)">{{ __('Cancel class') }}</button>
+              </template>
             </div>
           </div>
         </div>
@@ -111,6 +122,56 @@
       <div v-else class="card p-12 text-center text-slate-400">
         {{ selectedDay === today ? __('No classes scheduled for today.') : __('No classes scheduled on {day}.', { day: __(dayName(selectedDay)) }) }}
       </div>
+
+      <!-- Cancel a session / add a make-up class -->
+      <Dialog :open="!!changeForm" @update:open="(isOpen) => !isOpen && (changeForm = null)">
+        <DialogContent class="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{{ changeForm?.type === 'cancelled' ? __('Cancel class') : __('Make-up class') }}</DialogTitle>
+            <DialogDescription>{{ __('Enrolled students are notified right away.') }}</DialogDescription>
+          </DialogHeader>
+          <div v-if="changeForm" class="space-y-3">
+            <template v-if="changeForm.type === 'makeup'">
+              <div class="space-y-1.5">
+                <Label>{{ __('Class') }}</Label>
+                <select v-model="changeForm.class_subject_id" class="w-full h-9 rounded-md border border-input bg-transparent px-3 text-sm">
+                  <option value="">{{ __('Select class') }}</option>
+                  <option v-for="cls in classes" :key="cls.id" :value="cls.id">{{ cls.school_class?.name }} — {{ cls.subject?.name }}</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="space-y-1.5">
+                  <Label>{{ __('Date') }}</Label>
+                  <Input v-model="changeForm.date" type="date" :min="todayIso" />
+                </div>
+                <div class="space-y-1.5">
+                  <Label>{{ __('Time Slot') }}</Label>
+                  <select v-model="changeForm.time_slot_id" class="w-full h-9 rounded-md border border-input bg-transparent px-3 text-sm">
+                    <option value="">{{ __('Select') }}</option>
+                    <option v-for="slot in timeSlots" :key="slot.id" :value="slot.id">{{ slot.name }} ({{ slot.start_time?.slice(0, 5) }})</option>
+                  </select>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <Label>{{ __('Room') }}</Label>
+                <Input v-model="changeForm.room" maxlength="50" />
+              </div>
+            </template>
+            <p v-else class="text-[13px] text-slate-600">{{ changeForm.label }}</p>
+            <div class="space-y-1.5">
+              <Label>{{ __('Reason') }}</Label>
+              <Textarea v-model="changeForm.reason" rows="3" maxlength="500" />
+            </div>
+            <p v-if="changeError" class="text-[13px] text-rose-600">{{ changeError }}</p>
+          </div>
+          <DialogFooter class="gap-2">
+            <Button variant="outline" @click="changeForm = null">{{ __('Close') }}</Button>
+            <Button :variant="changeForm?.type === 'cancelled' ? 'destructive' : 'default'" :disabled="savingChange" @click="saveChange">
+              {{ changeForm?.type === 'cancelled' ? __('Cancel class') : __('Add') }}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   </div>
 </template>
@@ -158,4 +219,57 @@ onMounted(async () => {
   await loadDashboard()
   loading.value = false
 })
+
+// ── Schedule changes ──
+const todayIso = new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local time
+const canChange = computed(() => !!dashboard.value?.selectedDate && dashboard.value.selectedDate >= todayIso)
+const classes = ref<any[]>([])
+const timeSlots = ref<any[]>([])
+const changeForm = ref<any>(null)
+const changeError = ref('')
+const savingChange = ref(false)
+
+const openCancel = (item: any) => {
+  changeError.value = ''
+  changeForm.value = {
+    type: 'cancelled',
+    class_subject_id: item.class_subject_id,
+    time_slot_id: item.time_slot_id,
+    date: dashboard.value.selectedDate,
+    reason: '',
+    label: `${item.class_subject?.subject?.name} · ${item.class_subject?.school_class?.name} · ${dashboard.value.selectedDate} · ${item.time_slot?.name ?? ''}`,
+  }
+}
+
+const openMakeup = async () => {
+  changeError.value = ''
+  if (!classes.value.length) {
+    try {
+      ;[classes.value, timeSlots.value] = await Promise.all([apiFetch('/teacher/classes'), apiFetch('/teacher/time-slots')])
+    } catch {}
+  }
+  changeForm.value = { type: 'makeup', class_subject_id: '', date: canChange.value ? dashboard.value.selectedDate : todayIso, time_slot_id: '', room: '', reason: '' }
+}
+
+const saveChange = async () => {
+  savingChange.value = true
+  changeError.value = ''
+  try {
+    const { label, ...body } = changeForm.value
+    await apiFetch('/teacher/schedule-changes', { method: 'POST', body })
+    changeForm.value = null
+    await loadDashboard()
+  } catch (error: any) {
+    const errors = error?.data?.errors
+    changeError.value = (errors && (Object.values(errors)[0] as string[])[0]) || error?.data?.message || __('Something went wrong.')
+  }
+  savingChange.value = false
+}
+
+const removeChange = async (id: number) => {
+  try {
+    await apiFetch(`/teacher/schedule-changes/${id}`, { method: 'DELETE' })
+    await loadDashboard()
+  } catch {}
+}
 </script>

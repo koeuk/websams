@@ -51,6 +51,22 @@
                             <p v-if="error('email') || form.errors.email" class="text-[12px] text-rose-500 mt-1">{{ error('email') || form.errors.email }}</p>
                         </div>
                     </div>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Title') }}</Label>
+                            <Select v-model="form.title">
+                                    <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select')" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem v-for="o in opt.titles" :key="o" :value="o">{{ o }}</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                        </div>
+                        <div class="col-span-2">
+                            <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Name (Khmer)') }}</Label>
+                            <Input v-model="form.name_km" type="text" :placeholder="__('e.g. សុខ ដារ៉ា')" />
+                            <p v-if="form.errors.name_km" class="text-[12px] text-rose-500 mt-1">{{ form.errors.name_km }}</p>
+                        </div>
+                    </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">
@@ -84,7 +100,7 @@
                             <Select v-model="form.gender">
                                 <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select')" /></SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem v-for="gender in genders" :key="gender.value" :value="gender.value">
+                                    <SelectItem v-for="gender in pick('genders')" :key="gender.value" :value="gender.value">
                                         {{ gender.label }}
                                     </SelectItem>
                                 </SelectContent>
@@ -95,7 +111,7 @@
                             <Select v-model="form.status">
                                 <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select status')" /></SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem v-for="status in statuses" :key="status" :value="status">
+                                    <SelectItem v-for="status in pick('statuses')" :key="status" :value="status">
                                         {{ status.charAt(0).toUpperCase() + status.slice(1).toLowerCase() }}
                                     </SelectItem>
                                 </SelectContent>
@@ -119,6 +135,34 @@
                 </div>
             </div>
 
+            <!-- Account & contact -->
+            <div>
+                <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                    <div class="w-1.5 h-1.5 rounded-full bg-slate-400"></div>
+                    {{ __('Identity & Contact') }}
+                </h3>
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('National ID') }}</Label>
+                        <Input v-model="form.national_id" type="text" />
+                        <p v-if="form.errors.national_id" class="text-[12px] text-rose-500 mt-1">{{ form.errors.national_id }}</p>
+                    </div>
+                    <div>
+                        <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Preferred Language') }}</Label>
+                        <Select v-model="form.locale">
+                                    <SelectTrigger class="w-full"><SelectValue :placeholder="__('System default')" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem v-for="o in opt.locales" :key="o" :value="o">{{ ({ en: 'English', km: 'ខ្មែរ', zh: '中文' })[o] || o }}</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                    </div>
+                    <div>
+                        <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Telegram Chat ID') }}</Label>
+                        <Input v-model="form.telegram_chat_id" type="text" :placeholder="__('Optional')" />
+                    </div>
+                </div>
+            </div>
+
             <!-- Student Info -->
             <template v-if="form.role === 'student'">
                 <div>
@@ -127,30 +171,73 @@
                         {{ __('Student Info') }}
                     </h3>
                     <div class="space-y-4">
-                        <div class="grid grid-cols-3 gap-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Course') }}</Label>
+                                <Select v-model="form.course_id">
+                                    <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select')" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem v-for="o in opt.courses" :key="o.id" :value="o.id">{{ o.code ? `${o.code} — ${o.name}` : o.name }}</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
                             <div>
                                 <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Year Level') }}</Label>
                                 <Select v-model="form.year_level">
                                     <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select')" /></SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem v-for="yl in yearLevels" :key="yl.value" :value="yl.value">
-                                            {{ yl.label }}
-                                        </SelectItem>
+                                        <SelectItem v-for="o in opt.yearLevels" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
                                     </SelectContent>
                                 </Select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Batch') }}</Label>
+                                <Input v-model="form.batch" type="text" :placeholder="__('e.g. 2025')" />
                             </div>
                             <div>
                                 <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Enrollment Date') }}</Label>
                                 <DatePicker v-model="form.enrollment_date" :placeholder="__('Pick enrollment date')" />
                             </div>
+                        </div>
+                        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider pt-1">{{ __('Guardian') }}</p>
+                        <div class="grid grid-cols-2 gap-4">
                             <div>
                                 <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Guardian Name') }}</Label>
                                 <Input v-model="form.guardian_name" type="text" />
                             </div>
+                            <div>
+                                <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Relationship') }}</Label>
+                                <Select v-model="form.guardian_relationship">
+                                    <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select')" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem v-for="o in opt.relationships" :key="o" :value="o">{{ __(o) }}</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
                         </div>
-                        <div>
-                            <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Guardian Phone') }}</Label>
-                            <Input v-model="form.guardian_phone" type="text" />
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Guardian Phone') }}</Label>
+                                <Input v-model="form.guardian_phone" type="text" />
+                            </div>
+                            <div>
+                                <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Guardian Email') }}</Label>
+                                <Input v-model="form.guardian_email" type="email" />
+                                <p v-if="form.errors.guardian_email" class="text-[12px] text-rose-500 mt-1">{{ form.errors.guardian_email }}</p>
+                            </div>
+                        </div>
+                        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider pt-1">{{ __('Emergency Contact') }}</p>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Contact Name') }}</Label>
+                                <Input v-model="form.emergency_contact_name" type="text" />
+                            </div>
+                            <div>
+                                <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Contact Phone') }}</Label>
+                                <Input v-model="form.emergency_contact_phone" type="text" />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -174,9 +261,20 @@
                                 <Input v-model="form.qualification" type="text" :placeholder="__('e.g. M.Sc.')" />
                             </div>
                         </div>
-                        <div>
-                            <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Hire Date') }}</Label>
-                            <DatePicker v-model="form.hire_date" :placeholder="__('Pick hire date')" />
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Employment Type') }}</Label>
+                                <Select v-model="form.employment_type">
+                                    <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select')" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem v-for="o in opt.employmentTypes" :key="o" :value="o">{{ __(o.replace('_', ' ')) }}</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div>
+                                <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Hire Date') }}</Label>
+                                <DatePicker v-model="form.hire_date" :placeholder="__('Pick hire date')" />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -195,7 +293,7 @@
 
 <script setup>
 import { computed, watch, ref } from 'vue'
-import { useForm } from '@inertiajs/vue3'
+import { useForm, usePage } from '@inertiajs/vue3'
 import { UserRound, Loader2, Upload } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import ModalForm from '@/Components/ModalForm.vue'
@@ -216,14 +314,24 @@ const props = defineProps({
     statuses:    { type: Array,   default: () => [] },
     yearLevels:  { type: Array,   default: () => [] },
 })
+
+// Choices: the props when given, else what the page itself received
+const page = usePage()
+const pick = (key) => (props[key]?.length ? props[key] : page.props[key]) || []
+const opt = computed(() => ({
+    yearLevels: pick('yearLevels'), courses: pick('courses'), titles: pick('titles'),
+    relationships: pick('relationships'), employmentTypes: pick('employmentTypes'), locales: pick('locales'),
+}))
 const emit = defineEmits(['update:open'])
 const isEdit = computed(() => !!props.user)
 
 const form = useForm({
     name: '', email: '', password: '', role: 'student',
     phone: '', id_number: '', gender: '', date_of_birth: '', address: '', status: 'active',
-    guardian_name: '', guardian_phone: '', enrollment_date: '',
-    department: '', qualification: '', hire_date: '',
+    name_km: '', title: '', national_id: '', locale: '', telegram_chat_id: '', year_level: '',
+    course_id: '', batch: '', guardian_name: '', guardian_relationship: '', guardian_phone: '', guardian_email: '',
+    emergency_contact_name: '', emergency_contact_phone: '', enrollment_date: '',
+    department: '', qualification: '', employment_type: '', hire_date: '',
     profile_photo: null,
 })
 
@@ -268,6 +376,12 @@ watch(() => props.user, (user) => {
         form.enrollment_date = user.enrollment_date?.split('T')[0] || ''
         form.department = user.department || ''; form.qualification = user.qualification || ''
         form.hire_date = user.hire_date?.split('T')[0] || ''
+        for (const key of ['name_km', 'title', 'national_id', 'locale', 'telegram_chat_id', 'batch', 'guardian_relationship',
+            'guardian_email', 'emergency_contact_name', 'emergency_contact_phone', 'employment_type']) {
+            form[key] = user[key] || ''
+        }
+        form.year_level = user.year_level ?? ''
+        form.course_id = user.course_id ?? ''
     } else {
         form.reset(); form.role = 'student'; form.status = 'active'
     }

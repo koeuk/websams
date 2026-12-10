@@ -11,6 +11,31 @@ class Attendance extends Model
 {
     use Auditable;
 
+    /** Student/class-subject pairs waiting for an alert check after the current transaction. */
+    private static array $pendingAlertChecks = [];
+
+    protected static function booted(): void
+    {
+        $queue = function (self $attendance) {
+            if (app()->runningInConsole() && ! app()->runningUnitTests()) {
+                return; // seeders/imports: run `attendance:check-alerts` afterwards
+            }
+            $key = $attendance->student_id . ':' . $attendance->class_subject_id;
+            if (isset(self::$pendingAlertChecks[$key])) {
+                return; // already queued (bulk marking saves many rows)
+            }
+            self::$pendingAlertChecks[$key] = true;
+
+            \Illuminate\Support\Facades\DB::afterCommit(function () use ($key, $attendance) {
+                unset(self::$pendingAlertChecks[$key]);
+                \App\Support\AttendanceAlerts::check($attendance->student_id, $attendance->class_subject_id);
+            });
+        };
+
+        static::saved($queue);
+        static::deleted($queue);
+    }
+
     protected $fillable = [
         'class_subject_id',
         'student_id',

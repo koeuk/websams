@@ -30,10 +30,14 @@
           <span class="w-2 h-2 rounded-full mt-1.5 block" :class="notification.is_read ? 'bg-slate-200' : 'bg-blue-500'"></span>
         </div>
         <div class="flex-1 min-w-0">
+          <p v-if="notification.title" class="text-[13px] text-slate-900 font-semibold leading-snug">{{ notification.title }}</p>
           <p class="text-[13px] text-slate-800 font-medium leading-snug">{{ notification.message }}</p>
-          <p class="text-[11px] text-slate-400 mt-1">{{ formatDate(notification.created_at) }}</p>
+          <p class="text-[11px] text-slate-400 mt-1">
+            {{ formatDate(notification.created_at) }}
+            <NuxtLink v-if="notification.link_url" :to="notification.link_url" class="ml-2 font-semibold text-blue-600 hover:underline" @click.stop="markRead(notification)">{{ __('Open') }} →</NuxtLink>
+          </p>
         </div>
-        <span v-if="notification.type" class="badge shrink-0" :class="typeConfig[notification.type] ?? typeConfig.info">{{ notification.type }}</span>
+        <span v-if="notification.type" class="badge shrink-0" :class="typeConfig[notification.type] ?? typeConfig.info">{{ __(typeLabels[notification.type] ?? notification.type) }}</span>
       </div>
     </div>
   </div>
@@ -77,6 +81,14 @@ const typeConfig: Record<string, string> = {
   late:    'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
   excused: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200',
   info:    'bg-slate-100 text-slate-600 ring-1 ring-slate-200',
+  attendance_warning: 'bg-amber-50 text-amber-800 ring-1 ring-amber-300',
+  attendance_at_risk: 'bg-rose-100 text-rose-800 ring-1 ring-rose-300',
+}
+
+const typeLabels: Record<string, string> = {
+  absence: 'Absence', absent: 'Absence', late: 'Late', excused: 'Excused', general: 'General', info: 'Info',
+  attendance_warning: 'Attendance warning', attendance_at_risk: 'Below minimum',
+  schedule_cancelled: 'Class cancelled', schedule_makeup: 'Make-up class',
 }
 
 const { locale } = useI18n()

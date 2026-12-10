@@ -26,6 +26,8 @@ class SettingController extends Controller
                 'min_attendance_percent' => (int) Setting::get('min_attendance_percent', 80),
                 'warning_percent'        => (int) Setting::get('warning_percent', 85),
                 'lates_per_absence'      => (int) Setting::get('lates_per_absence', 0),
+                'attendance_alerts_enabled' => (bool) (int) Setting::get('attendance_alerts_enabled', 1),
+                'alert_min_sessions'     => (int) Setting::get('alert_min_sessions', 3),
                 'default_language'           => Setting::get('default_language', 'en'),
                 'enabled_languages'          => $this->readEnabledLanguages(),
                 'teacher_default_language'   => Setting::get('teacher_default_language', Setting::get('default_language', 'en')),
@@ -63,6 +65,8 @@ class SettingController extends Controller
             'min_attendance_percent' => 'nullable|integer|min:0|max:100',
             'warning_percent'        => 'nullable|integer|min:0|max:100',
             'lates_per_absence'      => 'nullable|integer|min:0|max:20',
+            'attendance_alerts_enabled' => 'nullable|boolean',
+            'alert_min_sessions'     => 'nullable|integer|min:1|max:50',
             'default_language'             => 'nullable|in:en,km,zh',
             'enabled_languages'            => 'nullable|array',
             'enabled_languages.*'          => 'in:en,km,zh',
@@ -87,13 +91,17 @@ class SettingController extends Controller
         foreach ([
             'university_phone', 'university_email', 'university_website',
             'late_threshold_minutes', 'token_expiry_minutes', 'attendance_lock_days',
-            'min_attendance_percent', 'warning_percent', 'lates_per_absence',
+            'min_attendance_percent', 'warning_percent', 'lates_per_absence', 'alert_min_sessions',
             'default_language', 'teacher_default_language', 'student_default_language',
             'timezone', 'date_format', 'theme_primary_color',
         ] as $key) {
             if ($request->has($key)) {
                 Setting::set($key, (string) $request->input($key));
             }
+        }
+
+        if ($request->has('attendance_alerts_enabled')) {
+            Setting::set('attendance_alerts_enabled', $request->boolean('attendance_alerts_enabled') ? '1' : '0');
         }
 
         if ($request->has('dark_mode_default')) {

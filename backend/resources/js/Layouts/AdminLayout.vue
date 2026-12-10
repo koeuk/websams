@@ -300,6 +300,8 @@ const icons = {
     tracking: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
     reports: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
     auditlog: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+    schedulechanges: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M10 14l4 4M14 14l-4 4"/>',
+    import: '<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>',
     holidays: '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/><circle cx="12" cy="12" r="4"/>',
     notifications: '<path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>',
 };
@@ -330,6 +332,7 @@ const navigation = computed(() => [
         items: [
             { name: __('Time Slots'), href: '/admin/time-slots', icon: 'timeslots' },
             { name: __('Schedules'),  href: '/admin/schedules',  icon: 'schedules' },
+            { name: __('Schedule Changes'), href: '/admin/schedule-changes', icon: 'schedulechanges' },
         ],
     },
     {
@@ -347,6 +350,7 @@ const navigation = computed(() => [
         label: __('System'),
         items: [
             { name: __('Users'),         href: '/admin/users',         icon: 'users' },
+            { name: __('Import'),        href: '/admin/import',        icon: 'import' },
             { name: __('Genders'),       href: '/admin/genders',       icon: 'genders' },
             { name: __('Year Levels'),   href: '/admin/year-levels',   icon: 'yearlevels' },
             { name: __('Notifications'), href: '/admin/notifications', icon: 'notifications' },

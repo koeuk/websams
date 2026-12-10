@@ -39,7 +39,7 @@
                             <TableCell class="whitespace-nowrap font-medium text-slate-900">{{ formatDate(notification.created_at) }}</TableCell>
                             <TableCell class="font-semibold text-slate-900">{{ notification.user?.name }}</TableCell>
                             <TableCell>
-                                <Badge variant="outline" :class="typeBadgeClass(notification.type)">{{ notification.type }}</Badge>
+                                <Badge variant="outline" :class="typeBadgeClass(notification.type)">{{ __(typeLabels[notification.type] ?? notification.type) }}</Badge>
                             </TableCell>
                             <TableCell class="font-medium text-slate-900">{{ notification.title }}</TableCell>
                             <TableCell class="max-w-[250px] truncate">{{ notification.message }}</TableCell>
@@ -77,7 +77,15 @@ const typeOptions = [
     { value: 'absence', label: __('Absence') },
     { value: 'late', label: __('Late') },
     { value: 'general', label: __('General') },
+    { value: 'attendance_warning', label: __('Attendance warning') },
+    { value: 'attendance_at_risk', label: __('Below minimum') },
 ];
+
+const typeLabels = {
+    absence: 'Absence', absent: 'Absence', late: 'Late', excused: 'Excused', general: 'General', info: 'Info',
+    attendance_warning: 'Attendance warning', attendance_at_risk: 'Below minimum',
+  schedule_cancelled: 'Class cancelled', schedule_makeup: 'Make-up class',
+};
 
 const props = defineProps({ notifications: Object, filters: Object });
 
@@ -100,5 +108,7 @@ const typeBadgeClass = (type) => ({
     'bg-rose-50 text-rose-700 ring-1 ring-rose-200': type === 'absence',
     'bg-amber-50 text-amber-700 ring-1 ring-amber-200': type === 'late',
     'bg-slate-100 text-slate-600 ring-1 ring-slate-200': type === 'general',
+    'bg-amber-50 text-amber-800 ring-1 ring-amber-300': type === 'attendance_warning',
+    'bg-rose-100 text-rose-800 ring-1 ring-rose-300': type === 'attendance_at_risk',
 });
 </script>

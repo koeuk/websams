@@ -33,6 +33,10 @@ class QrSessionController extends Controller
             abort(422, 'No classes on ' . $holiday->name . '.');
         }
 
+        if (\App\Models\ScheduleChange::isCancelled($cs->id, $data['date'], $data['time_slot_id'] ?? null)) {
+            abort(422, 'This class is cancelled on that date.');
+        }
+
         QrSession::where('class_subject_id', $cs->id)
             ->where('date', $data['date'])
             ->where('is_active', true)

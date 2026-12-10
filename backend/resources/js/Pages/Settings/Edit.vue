@@ -118,6 +118,15 @@
                                     <Input v-model.number="form.lates_per_absence" type="number" min="0" max="50" />
                                     <p class="text-[12px] text-slate-400 mt-1">{{ __('Every N lates count as one absence in the rate. 0 = off.') }}</p>
                                 </div>
+                                <div>
+                                    <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Alert After (sessions)') }}</Label>
+                                    <Input v-model.number="form.alert_min_sessions" type="number" min="1" max="50" />
+                                    <p class="text-[12px] text-slate-400 mt-1">{{ __('Low-attendance alerts start once a student has this many sessions in a subject.') }}</p>
+                                </div>
+                                <label class="flex items-start gap-2.5 text-[13px] text-slate-700 cursor-pointer select-none md:col-span-2">
+                                    <input v-model="form.attendance_alerts_enabled" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 accent-slate-900" />
+                                    <span>{{ __('Send low-attendance alerts') }}<span class="block text-[12px] text-slate-400">{{ __('Notify the student and teacher at the warning level, and also the homeroom teacher and admins below the minimum.') }}</span></span>
+                                </label>
                             </CardContent>
                         </Card>
 
@@ -436,6 +445,8 @@ const form = useForm({
     min_attendance_percent: props.settings.min_attendance_percent ?? 80,
     warning_percent:        props.settings.warning_percent ?? 85,
     lates_per_absence:      props.settings.lates_per_absence ?? 0,
+    attendance_alerts_enabled: props.settings.attendance_alerts_enabled ?? true,
+    alert_min_sessions:     props.settings.alert_min_sessions ?? 3,
     default_language:       props.settings.default_language || 'en',
     enabled_languages:      Array.isArray(props.settings.enabled_languages) && props.settings.enabled_languages.length ? [...props.settings.enabled_languages] : ['en', 'km', 'zh'],
     teacher_default_language: props.settings.teacher_default_language || props.settings.default_language || 'en',

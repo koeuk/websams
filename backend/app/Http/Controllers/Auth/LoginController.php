@@ -34,6 +34,7 @@ class LoginController extends Controller
                 ]);
             }
 
+            $user->recordLogin($request->ip());
             AuditLog::record('login', $user, actor: $user);
 
             return redirect()->intended('/admin/dashboard');

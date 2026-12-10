@@ -90,6 +90,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/notifications/read-all', [TeacherNotificationController::class, 'markAllRead']);
         Route::get('/excuse-requests', [TeacherExcuseController::class, 'index']);
         Route::put('/excuse-requests/{excuseRequest}/review', [TeacherExcuseController::class, 'review']);
+        Route::get('/schedule-changes', [\App\Http\Controllers\Api\Teacher\ScheduleChangeController::class, 'index']);
+        Route::post('/schedule-changes', [\App\Http\Controllers\Api\Teacher\ScheduleChangeController::class, 'store']);
+        Route::delete('/schedule-changes/{scheduleChange}', [\App\Http\Controllers\Api\Teacher\ScheduleChangeController::class, 'destroy']);
         Route::post('/qr-sessions', [TeacherQrController::class, 'store']);
         Route::delete('/qr-sessions/{qrSession}', [TeacherQrController::class, 'deactivate']);
         Route::get('/qr-sessions/{qrSession}/code', [TeacherQrController::class, 'code']);

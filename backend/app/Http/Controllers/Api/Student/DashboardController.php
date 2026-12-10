@@ -48,10 +48,18 @@ class DashboardController extends Controller
         // Enrolled classes
         $enrolledClasses = $request->user()->enrolledClasses()->with('academicYear')->get(['school_classes.id', 'name', 'section', 'school_classes.academic_year_id']);
 
+        // Cancelled sessions and make-up classes in the next two weeks
+        $scheduleChanges = \App\Models\ScheduleChange::with(['classSubject.subject', 'classSubject.schoolClass', 'timeSlot'])
+            ->whereHas('classSubject', fn ($q) => $q->whereIn('school_class_id', $enrolledClasses->pluck('id')))
+            ->upcoming()
+            ->orderBy('date')
+            ->get();
+
         return response()->json([
             'summary' => $summary,
             'bySubject' => $bySubject,
             'enrolledClasses' => $enrolledClasses,
+            'scheduleChanges' => $scheduleChanges,
         ]);
     }
 }

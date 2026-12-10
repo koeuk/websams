@@ -19,6 +19,9 @@ class AccountController extends Controller
         $data = $request->validate([
             'phone'         => 'nullable|string|max:20',
             'address'       => 'nullable|string|max:255',
+            'locale'        => ['nullable', \Illuminate\Validation\Rule::in(\App\Models\User::LOCALES)],
+            'emergency_contact_name'  => 'nullable|string|max:255',
+            'emergency_contact_phone' => 'nullable|string|max:20',
             'profile_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 

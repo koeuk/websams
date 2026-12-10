@@ -31,6 +31,9 @@ export const useAuth = () => {
     if (import.meta.client) {
       localStorage.setItem('token', data.token)
     }
+    // Switch to the user's preferred language, if they set one
+    const preferred = (data.user as any)?.locale
+    if (preferred) useI18n().setLocale(preferred)
   }
 
   const fetchUser = async () => {

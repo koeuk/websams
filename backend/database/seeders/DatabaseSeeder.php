@@ -65,6 +65,9 @@ class DatabaseSeeder extends Seeder
         $today = now()->toDateString();
         \App\Models\AcademicYear::whereDate('start_date', '<=', $today)->whereDate('end_date', '>=', $today)->update(['is_current' => true]);
         Semester::whereDate('start_date', '<=', $today)->whereDate('end_date', '>=', $today)->update(['is_current' => true]);
+
+        // Low-attendance alerts for the sample data
+        \App\Support\AttendanceAlerts::sweep();
     }
 }
 

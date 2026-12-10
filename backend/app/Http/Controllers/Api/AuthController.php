@@ -35,6 +35,7 @@ class AuthController extends Controller
         }
 
         $token = $user->createToken($user->email)->plainTextToken;
+        $user->recordLogin($request->ip());
         AuditLog::record('login', $user, actor: $user);
 
         return response()->json([

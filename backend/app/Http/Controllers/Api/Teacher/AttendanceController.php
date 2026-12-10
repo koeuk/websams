@@ -39,6 +39,10 @@ class AttendanceController extends Controller
             abort(422, 'No classes on ' . $holiday->name . '.');
         }
 
+        if (\App\Models\ScheduleChange::isCancelled($classSubject->id, $validated['date'], $validated['time_slot_id'] ?? null)) {
+            abort(422, 'This class is cancelled on that date.');
+        }
+
         DB::beginTransaction();
         try {
             $written = [];

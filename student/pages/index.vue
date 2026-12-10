@@ -127,6 +127,28 @@
         </div>
       </div>
 
+      <!-- Upcoming schedule changes -->
+      <div v-if="dashboard.scheduleChanges?.length" class="card overflow-hidden mb-5 animate-fade-in-up">
+        <div class="px-6 py-4 border-b border-slate-100">
+          <h3 class="text-base font-semibold text-slate-900">{{ __('Schedule Changes') }}</h3>
+          <p class="text-[12px] text-slate-400 mt-0.5">{{ __('Next two weeks') }}</p>
+        </div>
+        <ul class="divide-y divide-slate-100">
+          <li v-for="change in dashboard.scheduleChanges" :key="change.id" class="px-6 py-3.5 flex items-start gap-4">
+            <span class="badge shrink-0 mt-0.5" :class="change.type === 'cancelled' ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200' : 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'">
+              {{ change.type === 'cancelled' ? __('Cancelled') : __('Make-up') }}
+            </span>
+            <div class="min-w-0">
+              <p class="text-[13px] font-semibold text-slate-900">{{ change.class_subject?.subject?.name }}</p>
+              <p class="text-[12px] text-slate-500">
+                {{ formatChangeDate(change.date) }}<template v-if="change.time_slot"> · {{ change.time_slot.name }} ({{ change.time_slot.start_time?.slice(0, 5) }})</template><template v-if="change.room"> · {{ change.room }}</template>
+              </p>
+              <p v-if="change.reason" class="text-[12px] text-slate-400 mt-0.5">{{ change.reason }}</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
       <!-- By Subject -->
       <div class="card overflow-hidden mb-5 animate-fade-in-up">
         <div class="section-head">
@@ -223,6 +245,7 @@ onMounted(async () => {
 const { locale } = useI18n()
 const dateLocale = computed(() => ({ en: 'en-US', km: 'km-KH', zh: 'zh-CN' } as Record<string, string>)[locale.value] ?? 'en-US')
 
+const formatChangeDate = (date: string) => date ? new Date(date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : ''
 const rate = computed(() => dashboard.value?.summary?.rate ?? 0)
 const firstName = computed(() => user.value?.name?.split(' ')[0] ?? 'Student')
 

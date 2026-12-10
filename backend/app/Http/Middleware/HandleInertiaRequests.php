@@ -27,6 +27,7 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
+                'importResult' => fn () => $request->session()->get('importResult'),
             ],
             'ziggy' => fn () => [
                 ...(new Ziggy)->toArray(),

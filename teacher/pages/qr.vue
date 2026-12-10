@@ -239,7 +239,7 @@ const expiresIn = computed(() => {
 const classOptions = computed(() =>
   classes.value.map((schoolClass: any) => ({
     value: String(schoolClass.id),
-    label: `${schoolClass.class_name} — ${schoolClass.subject_name}`,
+    label: `${schoolClass.school_class?.name ?? schoolClass.class_name} — ${schoolClass.subject?.name ?? schoolClass.subject_name}`,
   }))
 )
 const timeSlotOptions = computed(() => [

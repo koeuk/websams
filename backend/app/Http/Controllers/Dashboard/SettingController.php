@@ -10,7 +10,7 @@ use Inertia\Inertia;
 
 class SettingController extends Controller
 {
-    public function edit()
+    public function edit(Request $request)
     {
         return Inertia::render('Settings/Edit', [
             'settings' => [
@@ -28,6 +28,12 @@ class SettingController extends Controller
                 'lates_per_absence'      => (int) Setting::get('lates_per_absence', 0),
                 'attendance_alerts_enabled' => (bool) (int) Setting::get('attendance_alerts_enabled', 1),
                 'alert_min_sessions'     => (int) Setting::get('alert_min_sessions', 3),
+                'telegram_enabled'       => (bool) (int) Setting::get('telegram_enabled', 0),
+                'telegram_bot_username'  => Setting::get('telegram_bot_username', ''),
+                'telegram_token_set'     => (bool) Setting::get('telegram_bot_token'),
+                'telegram_connected'     => (bool) $request->user()->telegram_chat_id,
+                'telegram_link'          => $request->user()->telegram_chat_id ? null : \App\Support\Telegram::linkUrl($request->user()),
+                'telegram_webhook_url'   => url('/api/telegram/webhook'),
                 'default_language'           => Setting::get('default_language', 'en'),
                 'enabled_languages'          => $this->readEnabledLanguages(),
                 'teacher_default_language'   => Setting::get('teacher_default_language', Setting::get('default_language', 'en')),
@@ -67,6 +73,9 @@ class SettingController extends Controller
             'lates_per_absence'      => 'nullable|integer|min:0|max:20',
             'attendance_alerts_enabled' => 'nullable|boolean',
             'alert_min_sessions'     => 'nullable|integer|min:1|max:50',
+            'telegram_enabled'       => 'nullable|boolean',
+            'telegram_bot_username'  => 'nullable|string|max:64',
+            'telegram_bot_token'     => ['nullable', 'string', 'max:100', 'regex:/^\d+:[\w-]+$/'],
             'default_language'             => 'nullable|in:en,km,zh',
             'enabled_languages'            => 'nullable|array',
             'enabled_languages.*'          => 'in:en,km,zh',
@@ -91,13 +100,21 @@ class SettingController extends Controller
         foreach ([
             'university_phone', 'university_email', 'university_website',
             'late_threshold_minutes', 'token_expiry_minutes', 'attendance_lock_days',
-            'min_attendance_percent', 'warning_percent', 'lates_per_absence', 'alert_min_sessions',
+            'min_attendance_percent', 'warning_percent', 'lates_per_absence', 'alert_min_sessions', 'telegram_bot_username',
             'default_language', 'teacher_default_language', 'student_default_language',
             'timezone', 'date_format', 'theme_primary_color',
         ] as $key) {
             if ($request->has($key)) {
                 Setting::set($key, (string) $request->input($key));
             }
+        }
+
+        if ($request->has('telegram_enabled')) {
+            Setting::set('telegram_enabled', $request->boolean('telegram_enabled') ? '1' : '0');
+        }
+        // Blank keeps the saved token (it is never sent back to the page)
+        if ($request->filled('telegram_bot_token')) {
+            Setting::set('telegram_bot_token', $request->input('telegram_bot_token'));
         }
 
         if ($request->has('attendance_alerts_enabled')) {
@@ -186,5 +203,43 @@ class SettingController extends Controller
         if ($old) Storage::disk('public')->delete($old);
         $path = $request->file($key)->store($dir, 'public');
         Setting::set($key, $path);
+    }
+
+    /** Check the token and, if the admin connected Telegram, send them a test message. */
+    public function telegramTest(Request $request)
+    {
+        $bot = \App\Support\Telegram::botInfo();
+        if (! $bot) {
+            return back()->with('error', 'Telegram rejected the bot token. Check it in BotFather.');
+        }
+        if (! \App\Models\Setting::get('telegram_bot_username')) {
+            \App\Models\Setting::set('telegram_bot_username', $bot['username']);
+        }
+
+        $chatId = $request->user()->telegram_chat_id;
+        if (! $chatId) {
+            return back()->with('success', "Token works (bot @{$bot['username']}). Connect your own Telegram to receive a test message.");
+        }
+
+        return \App\Support\Telegram::send($chatId, '✅ WebSAMS test message. Telegram notifications are working.')
+            ? back()->with('success', 'Test message sent to your Telegram.')
+            : back()->with('error', 'Could not send the test message.');
+    }
+
+    /** Point Telegram at this server's webhook URL (needs a public HTTPS address). */
+    public function telegramWebhook()
+    {
+        $result = \App\Support\Telegram::setWebhook(url('/api/telegram/webhook'));
+
+        return ($result['ok'] ?? false)
+            ? back()->with('success', 'Webhook set. Telegram will now deliver messages to this server.')
+            : back()->with('error', 'Telegram: ' . ($result['description'] ?? 'unknown error') . ' (on a local machine, run `php artisan telegram:poll --loop` instead).');
+    }
+
+    public function telegramDisconnect(Request $request)
+    {
+        $request->user()->forceFill(['telegram_chat_id' => null])->save();
+
+        return back()->with('success', 'Telegram disconnected.');
     }
 }

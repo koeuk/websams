@@ -110,8 +110,12 @@
                     <span v-for="scopeChip in scopeChips" :key="scopeChip" class="inline-flex items-center rounded-full bg-white ring-1 ring-slate-200 px-3 py-1 text-[12px] font-medium text-slate-600">{{ scopeChip }}</span>
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-white ring-1 ring-slate-200 px-3 py-1 text-[12px] font-medium text-slate-600">
                         <svg class="w-3.5 h-3.5 text-beltei-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                        {{ formatDate(filters?.date_from) }} → {{ formatDate(filters?.date_to) }}
+                        {{ formatDate(period?.from ?? filters?.date_from) }} → {{ formatDate(period?.to ?? filters?.date_to) }}
                     </span>
+                    <div class="ml-auto flex gap-2">
+                        <Button variant="outline" size="sm" as-child><a :href="exportUrl('csv')">{{ __('Export CSV') }}</a></Button>
+                        <Button size="sm" as-child><a :href="exportUrl('pdf')">{{ __('Export PDF') }}</a></Button>
+                    </div>
                 </div>
 
                 <!-- Summary cards -->
@@ -237,6 +241,55 @@
                         </TableBody>
                     </Table>
                 </Card>
+
+                <!-- Exam eligibility -->
+                <Card v-if="eligibility?.length" class="overflow-hidden mt-6">
+                    <CardContent class="p-5 pb-3 flex flex-wrap items-center gap-3">
+                        <h3 class="text-base font-semibold text-slate-900">{{ __('Exam Eligibility') }}</h3>
+                        <Badge class="border-0 bg-rose-50 text-rose-700">{{ __('{n} not eligible', { n: notEligibleCount }) }}</Badge>
+                        <label class="ml-auto flex items-center gap-2 text-[13px] text-slate-600 cursor-pointer select-none">
+                            <input v-model="onlyNotEligible" type="checkbox" class="h-4 w-4 rounded border-slate-300 accent-slate-900" />
+                            {{ __('Only not eligible') }}
+                        </label>
+                    </CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>{{ __('Student') }}</TableHead>
+                                <TableHead>{{ __('Class') }}</TableHead>
+                                <TableHead>{{ __('Subject') }}</TableHead>
+                                <TableHead class="text-right">{{ __('Sessions') }}</TableHead>
+                                <TableHead class="text-right">{{ __('Rate') }}</TableHead>
+                                <TableHead class="text-right">{{ __('Minimum') }}</TableHead>
+                                <TableHead>{{ __('Status') }}</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            <TableRow v-for="row in eligibilityRows" :key="row.student_id + row.class + row.subject">
+                                <TableCell class="text-[13px]"><span class="font-medium text-slate-900">{{ row.student }}</span> <span class="text-slate-400 font-mono text-[12px]">{{ row.id_number }}</span></TableCell>
+                                <TableCell class="text-[13px]">{{ row.class }}</TableCell>
+                                <TableCell class="text-[13px]">{{ row.subject }}</TableCell>
+                                <TableCell class="text-right font-mono text-[13px]">{{ row.total }}</TableCell>
+                                <TableCell class="text-right font-mono text-[13px] font-semibold" :class="standingText[row.standing]">{{ row.rate }}%</TableCell>
+                                <TableCell class="text-right font-mono text-[13px] text-slate-500">{{ row.minimum }}%</TableCell>
+                                <TableCell>
+                                    <Badge class="border-0" :class="standingBadge[row.standing]">{{ row.eligible ? (row.standing === 'warning' ? __('Warning') : __('Eligible')) : __('Not eligible') }}</Badge>
+                                </TableCell>
+                            </TableRow>
+                        </TableBody>
+                    </Table>
+                </Card>
+
+                <!-- Patterns -->
+                <div v-if="hasData" class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+                    <Card v-for="chart in patternCharts" :key="chart.title">
+                        <CardContent class="p-5">
+                            <h3 class="text-sm font-semibold text-slate-900">{{ chart.title }}</h3>
+                            <p class="text-[12px] text-slate-400 mb-3">{{ chart.hint }}</p>
+                            <div class="h-[220px]"><Bar :data="chart.data" :options="patternOptions" /></div>
+                        </CardContent>
+                    </Card>
+                </div>
             </div>
 
             <!-- Info strip (only before a report is generated) -->
@@ -287,6 +340,7 @@ import FilterCombobox from '@/Components/FilterCombobox.vue';
 import DatePicker from '@/Components/DatePicker.vue';
 import { Button } from '@/Components/ui/button';
 import { Label } from '@/Components/ui/label';
+import { Badge } from '@/Components/ui/badge';
 import { Card, CardContent } from '@/Components/ui/card';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/Components/ui/table';
 import { Doughnut, Bar } from 'vue-chartjs';
@@ -298,7 +352,36 @@ ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Le
 const props = defineProps({
     semesters: Array, courses: Array, classes: Array, subjects: Array,
     studentSummary: Array, overall: Object, semester: Object, filters: Object,
+    eligibility: Array, patterns: Object, period: Object,
 });
+
+// ── Exports, eligibility and patterns ──
+const exportUrl = (format) => {
+    const params = new URLSearchParams({ format });
+    Object.entries(props.filters || {}).forEach(([key, value]) => { if (value) params.append(`filter[${key}]`, value); });
+    return `/admin/reports/export?${params}`;
+};
+const onlyNotEligible = ref(false);
+const notEligibleCount = computed(() => (props.eligibility || []).filter((row) => !row.eligible).length);
+const eligibilityRows = computed(() => (props.eligibility || []).filter((row) => !onlyNotEligible.value || !row.eligible));
+const standingText = { good: 'text-emerald-600', warning: 'text-amber-600', at_risk: 'text-rose-600' };
+const standingBadge = { good: 'bg-emerald-50 text-emerald-700', warning: 'bg-amber-50 text-amber-700', at_risk: 'bg-rose-50 text-rose-700' };
+
+const patternDataset = (rows, color) => ({
+    labels: (rows || []).map((row) => __(row.label)),
+    datasets: [{ label: __('Attendance rate'), data: (rows || []).map((row) => row.rate), backgroundColor: color, borderRadius: 6, maxBarThickness: 28 }],
+});
+const patternCharts = computed(() => [
+    { title: __('By Weekday'), hint: __('Attendance rate per day of the week'), data: patternDataset(props.patterns?.weekday, '#1e3a8a') },
+    { title: __('By Time Slot'), hint: __('Attendance rate per session time'), data: patternDataset(props.patterns?.timeSlot, '#b8962e') },
+    { title: __('By Month'), hint: __('Attendance rate month by month'), data: patternDataset(props.patterns?.monthly, '#047857') },
+]);
+const patternOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: (item) => ` ${item.raw}%` } } },
+    scales: { y: { min: 0, max: 100, ticks: { callback: (value) => `${value}%` } }, x: { grid: { display: false } } },
+};
 
 const form = useForm({
     semester_id: '', course_id: '', class_id: '', subject_id: '', status: '', date_from: '', date_to: '',

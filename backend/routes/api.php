@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Route;
 
 // Public
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+Route::post('/telegram/webhook', [\App\Http\Controllers\TelegramController::class, 'webhook'])->middleware('throttle:120,1');
 
 // Branding (logo + favicon) for teacher/student portals — paths relative to the API host
 Route::get('/branding', function () {
@@ -70,6 +71,8 @@ Route::get('/student/locales', function () use ($buildLocaleResponse) {
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
+    Route::get('/telegram', [\App\Http\Controllers\TelegramController::class, 'status']);
+    Route::delete('/telegram', [\App\Http\Controllers\TelegramController::class, 'disconnect']);
     Route::get('/attendance-statuses', fn () => response()->json(\App\Models\AttendanceStatus::options()));
     Route::get('/genders', fn () => response()->json(\App\Models\Gender::options()));
     Route::get('/year-levels', fn () => response()->json(\App\Models\YearLevel::options()));
@@ -90,6 +93,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/notifications/read-all', [TeacherNotificationController::class, 'markAllRead']);
         Route::get('/excuse-requests', [TeacherExcuseController::class, 'index']);
         Route::put('/excuse-requests/{excuseRequest}/review', [TeacherExcuseController::class, 'review']);
+        Route::get('/analytics', [\App\Http\Controllers\Api\Teacher\AnalyticsController::class, 'index']);
         Route::get('/schedule-changes', [\App\Http\Controllers\Api\Teacher\ScheduleChangeController::class, 'index']);
         Route::post('/schedule-changes', [\App\Http\Controllers\Api\Teacher\ScheduleChangeController::class, 'store']);
         Route::delete('/schedule-changes/{scheduleChange}', [\App\Http\Controllers\Api\Teacher\ScheduleChangeController::class, 'destroy']);

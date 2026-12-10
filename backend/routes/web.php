@@ -66,6 +66,7 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->grou
     Route::get('/student-tracking/{student}', [StudentTrackingController::class, 'show'])->name('student-tracking.show');
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/generate', [ReportController::class, 'generate'])->name('reports.generate');
+    Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::resource('academic-years', AcademicYearController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('holidays', HolidayController::class)->only(['index', 'store', 'update', 'destroy']);
@@ -80,4 +81,7 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->grou
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/settings', [SettingController::class, 'edit'])->name('settings.edit');
     Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
+    Route::post('/settings/telegram/test', [SettingController::class, 'telegramTest'])->name('settings.telegram.test');
+    Route::post('/settings/telegram/webhook', [SettingController::class, 'telegramWebhook'])->name('settings.telegram.webhook');
+    Route::delete('/settings/telegram', [SettingController::class, 'telegramDisconnect'])->name('settings.telegram.disconnect');
 });

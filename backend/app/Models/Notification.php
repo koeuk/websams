@@ -12,6 +12,17 @@ class Notification extends Model
     /** Keep read_at in step with is_read. */
     protected static function booted(): void
     {
+        // Also deliver to Telegram when the user has connected it (after the response is sent)
+        static::created(function (self $n) {
+            if (! \App\Support\Telegram::enabled()) {
+                return;
+            }
+            $user = $n->user;
+            if ($user?->telegram_chat_id) {
+                \Illuminate\Support\Facades\DB::afterCommit(fn () => dispatch(fn () => \App\Support\Telegram::sendNotification($user, $n->title, $n->message))->afterResponse());
+            }
+        });
+
         static::saving(function (self $n) {
             if ($n->isDirty('is_read')) {
                 $n->read_at = $n->is_read ? ($n->read_at ?? now()) : null;

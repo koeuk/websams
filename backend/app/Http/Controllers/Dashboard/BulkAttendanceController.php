@@ -80,7 +80,10 @@ class BulkAttendanceController extends Controller
             }
 
             if ($notifications) {
-                AppNotification::insert($notifications);
+                // one by one so each can also go out on Telegram
+                foreach ($notifications as $notification) {
+                    AppNotification::create(\Illuminate\Support\Arr::except($notification, ['created_at', 'updated_at']));
+                }
             }
 
             DB::commit();

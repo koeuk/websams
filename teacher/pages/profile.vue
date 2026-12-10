@@ -110,6 +110,7 @@
 
       <AccountSettings v-if="active === 'profile'" role="teacher" section="profile" :profile="profile" @updated="(updatedUser) => Object.assign(profile, updatedUser)" />
       <AccountSettings v-if="active === 'password'" role="teacher" section="password" :profile="profile" />
+      <TelegramConnect v-if="active === 'telegram'" />
       </div>
     </div>
   </div>
@@ -117,7 +118,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { IdCard, KeyRound, UserPen } from 'lucide-vue-next'
+import { IdCard, KeyRound, Send, UserPen } from 'lucide-vue-next'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -128,10 +129,11 @@ const sections = computed(() => [
   { key: 'overview', label: __('Overview'),        icon: IdCard },
   { key: 'profile',  label: __('Edit Profile'),    icon: UserPen },
   { key: 'password', label: __('Change Password'), icon: KeyRound },
+  { key: 'telegram', label: __('Telegram'),        icon: Send },
 ])
 const active = computed(() => {
   const s = route.query.section as string
-  return ['overview', 'profile', 'password'].includes(s) ? s : 'overview'
+  return ['overview', 'profile', 'password', 'telegram'].includes(s) ? s : 'overview'
 })
 const setSection = (key: string) => router.replace({ query: { ...route.query, section: key } })
 

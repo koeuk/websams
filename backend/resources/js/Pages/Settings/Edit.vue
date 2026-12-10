@@ -311,6 +311,48 @@
                             </CardContent>
                         </Card>
 
+                        <!-- Telegram -->
+                        <Card v-show="active === 'telegram'">
+                            <CardContent class="p-8 space-y-5">
+                                <div class="rounded-lg bg-slate-50 px-4 py-3 text-[13px] text-slate-600 leading-relaxed">
+                                    {{ __('Send every notification (absences, alerts, excuse decisions, schedule changes) to Telegram too. Create a bot with @BotFather, paste its token here, then each user presses "Connect Telegram" on their profile.') }}
+                                </div>
+                                <label class="flex items-center gap-2.5 text-[13px] text-slate-700 cursor-pointer select-none">
+                                    <input v-model="form.telegram_enabled" type="checkbox" class="h-4 w-4 rounded border-slate-300 accent-slate-900" />
+                                    {{ __('Enable Telegram notifications') }}
+                                </label>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div>
+                                        <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Bot Token') }}</Label>
+                                        <Input v-model="form.telegram_bot_token" type="password" autocomplete="off" :placeholder="settings.telegram_token_set ? __('Saved — leave blank to keep') : '123456:ABC-DEF...'" />
+                                        <p v-if="form.errors.telegram_bot_token" class="text-[12px] text-rose-500 mt-1">{{ form.errors.telegram_bot_token }}</p>
+                                    </div>
+                                    <div>
+                                        <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Bot Username') }}</Label>
+                                        <Input v-model="form.telegram_bot_username" :placeholder="__('e.g. websams_bot')" />
+                                        <p class="text-[12px] text-slate-400 mt-1">{{ __('Filled in automatically by "Test connection".') }}</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <Button type="button" variant="outline" :disabled="!settings.telegram_token_set" @click="telegramAction('settings.telegram.test')">{{ __('Test connection') }}</Button>
+                                    <Button type="button" variant="outline" :disabled="!settings.telegram_token_set" @click="telegramAction('settings.telegram.webhook')">{{ __('Set webhook') }}</Button>
+                                </div>
+                                <p class="text-[12px] text-slate-400">
+                                    {{ __('Webhook URL') }}: <span class="font-mono">{{ settings.telegram_webhook_url }}</span>.
+                                    {{ __('On a local machine Telegram cannot reach, run') }} <span class="font-mono">php artisan telegram:poll --loop</span>.
+                                </p>
+                                <div class="border-t border-slate-100 pt-4">
+                                    <p class="text-[13px] font-medium text-slate-700 mb-2">{{ __('Your Telegram') }}</p>
+                                    <div v-if="settings.telegram_connected" class="flex items-center gap-3">
+                                        <span class="text-[13px] text-emerald-700">✓ {{ __('Connected') }}</span>
+                                        <Button type="button" variant="ghost" size="sm" @click="telegramAction('settings.telegram.disconnect', 'delete')">{{ __('Disconnect') }}</Button>
+                                    </div>
+                                    <Button v-else-if="settings.telegram_link" as-child size="sm"><a :href="settings.telegram_link" target="_blank" rel="noopener">{{ __('Connect Telegram') }}</a></Button>
+                                    <p v-else class="text-[12px] text-slate-400">{{ __('Save the bot token and username, and enable Telegram, to connect.') }}</p>
+                                </div>
+                            </CardContent>
+                        </Card>
+
                         <!-- Appearance -->
                         <Card v-show="active === 'appearance'">
                             <CardContent class="p-8 space-y-5">
@@ -384,9 +426,9 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import { useForm, usePage } from '@inertiajs/vue3'
+import { useForm, usePage, router } from '@inertiajs/vue3'
 import { toast } from 'vue-sonner'
-import { Building2, GraduationCap, Globe, Palette, ImagePlus, Loader2, Check, UserRound } from 'lucide-vue-next'
+import { Building2, GraduationCap, Globe, Palette, ImagePlus, Loader2, Check, UserRound, Send } from 'lucide-vue-next'
 import ProfileForm from '@/Components/Forms/ProfileForm.vue'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { Input } from '@/Components/ui/input'
@@ -405,6 +447,7 @@ const sections = [
     { key: 'general',      label: 'General',      icon: Building2 },
     { key: 'academic',     label: 'Academic',     icon: GraduationCap },
     { key: 'localization', label: 'Localization', icon: Globe },
+    { key: 'telegram',     label: 'Telegram',     icon: Send },
     { key: 'appearance',   label: 'Appearance',   icon: Palette },
     { key: 'profile',      label: 'Profile',      icon: UserRound },
 ]
@@ -427,6 +470,10 @@ const setSection = (key) => {
     }
 }
 
+const telegramAction = (name, method = 'post') => {
+    router[method](route(name), {}, { preserveScroll: true, preserveState: true })
+}
+
 const emptyTranslations = () => ({ en: '', km: '', zh: '' })
 const readTranslations = (value) => value && typeof value === 'object' ? { ...emptyTranslations(), ...value } : emptyTranslations()
 
@@ -447,6 +494,9 @@ const form = useForm({
     lates_per_absence:      props.settings.lates_per_absence ?? 0,
     attendance_alerts_enabled: props.settings.attendance_alerts_enabled ?? true,
     alert_min_sessions:     props.settings.alert_min_sessions ?? 3,
+    telegram_enabled:       props.settings.telegram_enabled ?? false,
+    telegram_bot_username:  props.settings.telegram_bot_username || '',
+    telegram_bot_token:     '',
     default_language:       props.settings.default_language || 'en',
     enabled_languages:      Array.isArray(props.settings.enabled_languages) && props.settings.enabled_languages.length ? [...props.settings.enabled_languages] : ['en', 'km', 'zh'],
     teacher_default_language: props.settings.teacher_default_language || props.settings.default_language || 'en',

@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  *   protected array $auditExclude = [...];      extra fields to skip
  *   public function auditAction(string $event, array $old, array $new): string   rename an event (e.g. "locked")
  *   public function auditLabel(): ?string        human label kept with the entry
+ *   protected function auditRedact(array $values): array   hide secrets before saving
  */
 trait Auditable
 {
@@ -78,6 +79,6 @@ trait Auditable
             }
         }
 
-        return $values;
+        return method_exists($this, 'auditRedact') ? $this->auditRedact($values) : $values;
     }
 }

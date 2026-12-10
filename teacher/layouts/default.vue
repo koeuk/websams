@@ -187,7 +187,7 @@
 
 <script setup lang="ts">
 import { computed, ref, onMounted, watch } from 'vue'
-import { Bell, ChevronDown, ClipboardCheck, ClipboardList, GraduationCap, History, LayoutDashboard, LogOut, Megaphone, Moon, QrCode, Sun, UserRound, X } from 'lucide-vue-next'
+import { Bell, ChevronDown, ClipboardCheck, ClipboardList, GraduationCap, History, LayoutDashboard, LogOut, Megaphone, Moon, QrCode, Sun, UserRound, X, ChartColumn } from 'lucide-vue-next'
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
 
 const { user, logout } = useAuth()
@@ -235,6 +235,7 @@ const navigation = computed<NavGroup[]>(() => [
       { key: 'markAttendance', name: __('Mark Attendance'), href: '/attendance/mark', icon: ClipboardCheck },
       { key: 'qrSession',      name: __('QR Attendance'),   href: '/qr',              icon: QrCode },
       { key: 'history',        name: __('History'),         href: '/attendance',      icon: History, exact: true },
+      { key: 'analytics',      name: __('Analytics'),       href: '/analytics',       icon: ChartColumn },
     ],
   },
   {

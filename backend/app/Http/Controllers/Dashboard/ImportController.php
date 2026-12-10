@@ -15,6 +15,7 @@ class ImportController extends Controller
         return Inertia::render('Import/Index', [
             'columns'         => CsvImporter::COLUMNS,
             'defaultPassword' => CsvImporter::DEFAULT_PASSWORD,
+            'canImportEnrollments' => request()->user()->hasPermission('academic.manage'),
         ]);
     }
 
@@ -41,6 +42,12 @@ class ImportController extends Controller
             'file'    => 'required|file|mimes:csv,txt|max:5120',
             'dry_run' => 'boolean',
         ]);
+
+        abort_if(
+            $data['type'] === 'enrollments' && ! $request->user()->hasPermission('academic.manage'),
+            403,
+            'Your role does not allow managing enrollments.',
+        );
 
         $result = $importer->import($data['type'], $request->file('file')->getRealPath(), $request->boolean('dry_run'));
         $result['type'] = $data['type'];

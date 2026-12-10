@@ -81,6 +81,7 @@ cd backend && php artisan migrate:fresh --seed
 - CRUD: Users, Courses, Subjects, Classes, Schedules, Semesters, Time Slots, Settings
 - View/filter/export all attendance records
 - Generate reports
+- Staff roles limit admin access by section. Admins without a staff role have full access; only they can manage roles and admin accounts. Assign a staff role through the user form. Attendance management includes attendance viewing. Enrollment CSV imports require both user and academic management permissions.
 
 ### Teacher — `http://localhost:3001` (Sanctum token)
 - Dashboard (today's schedule)
@@ -240,6 +241,7 @@ Auth header: `Authorization: Bearer <token>`
 | `/login` | Admin login |
 | `/admin/dashboard` | Live stats dashboard |
 | `/admin/users` | Users CRUD |
+| `/admin/staff-roles` | Staff role CRUD and permission selection (full-access admins only) |
 | `/admin/courses` | Courses CRUD |
 | `/admin/subjects` | Subjects CRUD |
 | `/admin/classes` | Classes CRUD |

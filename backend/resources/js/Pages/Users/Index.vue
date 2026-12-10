@@ -86,7 +86,7 @@
                                 <Badge :variant="statusBadgeVariant(user.status)" class="capitalize">{{ user.status || 'active' }}</Badge>
                             </TableCell>
                             <TableCell class="text-right">
-                                <RowActions :view-href="`/admin/users/${user.id}`" @edit="openEdit(user)" @delete="router.visit(`/admin/users/${user.id}/delete`, { preserveState: true, preserveScroll: true })" />
+                                <RowActions :view-href="`/admin/users/${user.id}`" :edit="user.role !== 'admin' || canAssignRoles" :remove="user.role !== 'admin' || canAssignRoles" @edit="openEdit(user)" @delete="router.visit(`/admin/users/${user.id}/delete`, { preserveState: true, preserveScroll: true })" />
                             </TableCell>
                         </TableRow>
                         <TableRow v-if="!users.data?.length">
@@ -135,6 +135,7 @@ const props = defineProps({
     genders:    Array,
     statuses:   Array,
     yearLevels: Array,
+    canAssignRoles: Boolean,
 });
 
 const roleOptions   = computed(() => (props.roles   || []).map(role => ({ value: role, label: role.charAt(0).toUpperCase() + role.slice(1) })));

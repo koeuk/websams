@@ -96,7 +96,7 @@ import { Badge } from '@/Components/ui/badge';
 import { Card, CardContent } from '@/Components/ui/card';
 import { __ } from '@/Composables/useTranslate';
 
-const props = defineProps({ columns: Object, defaultPassword: String });
+const props = defineProps({ columns: Object, defaultPassword: String, canImportEnrollments: Boolean });
 
 const kinds = computed(() => [
     {
@@ -119,7 +119,7 @@ const kinds = computed(() => [
             __('Class capacity is respected.'),
         ],
     },
-]);
+].filter((kind) => kind.type !== 'enrollments' || props.canImportEnrollments));
 
 const files = reactive({ users: null, enrollments: null });
 const pick = (type, event) => { files[type] = event.target.files?.[0] || null; };

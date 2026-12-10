@@ -104,6 +104,10 @@ class CsvImporter
         $row = array_map(fn ($v) => $v === '' ? null : $v, $row);
         $existing = isset($row['email']) ? User::withTrashed()->where('email', $row['email'])->first() : null;
 
+        if (auth()->user()?->staff_role_id && ($existing?->role === 'admin' || ($row['role'] ?? null) === 'admin')) {
+            return ['Only a full-access admin can manage admin accounts and roles.'];
+        }
+
         $validator = Validator::make($row, [
             'role'                  => 'required|in:admin,teacher,student',
             'name'                  => 'required|string|max:255',
@@ -129,6 +133,9 @@ class CsvImporter
 
         $data = array_intersect_key($row, array_flip(array_diff(self::COLUMNS['users'], ['course_code', 'password'])));
         $data = array_filter($data, fn ($v) => $v !== null); // blanks never wipe existing values
+        if ($data['role'] !== 'admin') {
+            $data['staff_role_id'] = null;
+        }
         if (! empty($row['course_code'])) {
             $data['course_id'] = Course::where('code', $row['course_code'])->value('id');
         }

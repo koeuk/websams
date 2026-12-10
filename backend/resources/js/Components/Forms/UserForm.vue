@@ -82,7 +82,7 @@
                             <Select v-model="form.role">
                                 <SelectTrigger class="w-full"><SelectValue :placeholder="__('Select role')" /></SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem v-for="role in roles" :key="role" :value="role">
+                                    <SelectItem v-for="role in roles.filter(role => role !== 'admin' || page.props.canAssignRoles)" :key="role" :value="role">
                                         {{ role.charAt(0).toUpperCase() + role.slice(1) }}
                                     </SelectItem>
                                 </SelectContent>
@@ -142,10 +142,14 @@
                     {{ __('Admin Access') }}
                 </h3>
                 <Label class="block text-[13px] font-medium text-slate-600 mb-1.5">{{ __('Staff Role') }}</Label>
-                <select v-model="form.staff_role_id" class="w-full h-9 rounded-md border border-slate-200 bg-white px-3 text-sm">
-                    <option value="">{{ __('Full access') }}</option>
-                    <option v-for="r in pick('staffRoles')" :key="r.id" :value="r.id">{{ r.name }}</option>
-                </select>
+                <Select :model-value="form.staff_role_id ? String(form.staff_role_id) : 'full'" @update:model-value="form.staff_role_id = $event === 'full' ? '' : $event">
+                    <SelectTrigger class="w-full"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="full">{{ __('Full access') }}</SelectItem>
+                        <SelectItem v-for="r in pick('staffRoles')" :key="r.id" :value="String(r.id)">{{ r.name }}</SelectItem>
+                    </SelectContent>
+                </Select>
+                <p v-if="form.errors.staff_role_id" class="text-xs text-rose-500 mt-1">{{ form.errors.staff_role_id }}</p>
                 <p class="text-[12px] text-slate-400 mt-1">{{ __('A staff role limits which sections this admin can open. Manage roles under System → Roles.') }}</p>
             </div>
 

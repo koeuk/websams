@@ -77,7 +77,7 @@ class UserController extends Controller
 
     public function show(User $user)
     {
-        return Inertia::render('Users/Show', ['user' => $user->load('course:id,name,code'), 'roles' => ['admin', 'teacher', 'student'], ...$this->formOptions()]);
+        return Inertia::render('Users/Show', ['user' => $user->load('course:id,name,code', 'staffRole:id,name'), 'roles' => ['admin', 'teacher', 'student'], ...$this->formOptions()]);
     }
 
     public function edit(User $user)

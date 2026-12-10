@@ -24,7 +24,7 @@
                         </div>
                     </div>
                 </div>
-                <Button @click="showEdit = true" class="flex items-center gap-2">
+                <Button v-if="user.role !== 'admin' || canAssignRoles" @click="showEdit = true" class="flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                     {{ __('Edit') }}
                 </Button>
@@ -166,6 +166,10 @@
                                 {{ __('Account') }}
                             </h3>
                             <p class="text-[13px] text-slate-500">{{ __('Administrator account') }}</p>
+                            <div class="flex items-center justify-between py-3 mt-3 border-t border-slate-100">
+                                <p class="text-[13px] text-slate-500">{{ __('Staff Role') }}</p>
+                                <p class="text-[13px] font-semibold text-slate-900">{{ user.staff_role?.name || __('Full access') }}</p>
+                            </div>
                         </template>
                     </CardContent>
                 </Card>
@@ -187,7 +191,7 @@ import { Card, CardContent } from '@/Components/ui/card';
 import { __ } from '@/Composables/useTranslate';
 import { stripHtml } from '@/lib/utils';
 
-const props = defineProps({ user: Object });
+const props = defineProps({ user: Object, canAssignRoles: Boolean });
 
 const showEdit = ref(false);
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Concerns\BelongsToAcademicYear;
 use App\Models\Concerns\SerializesCurrentLocale;
@@ -13,7 +14,7 @@ use Spatie\Translatable\HasTranslations;
 
 class SchoolClass extends Model
 {
-    use BelongsToAcademicYear, HasTranslations, SerializesCurrentLocale, SoftDeletes;
+    use Auditable, BelongsToAcademicYear, HasTranslations, SerializesCurrentLocale, SoftDeletes;
 
     protected $fillable = ['name', 'section', 'academic_year', 'academic_year_id', 'course_id', 'year_level', 'capacity', 'homeroom_teacher_id'];
 

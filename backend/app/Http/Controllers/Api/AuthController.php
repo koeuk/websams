@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -20,6 +21,8 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
 
         if (! $user || ! Hash::check($request->password, $user->password)) {
+            AuditLog::record('login_failed', label: $request->email);
+
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);
@@ -32,6 +35,7 @@ class AuthController extends Controller
         }
 
         $token = $user->createToken($user->email)->plainTextToken;
+        AuditLog::record('login', $user, actor: $user);
 
         return response()->json([
             'token' => $token,
@@ -41,6 +45,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        AuditLog::record('logout', $request->user(), actor: $request->user());
         $request->user()->currentAccessToken()->delete();
 
         return response()->json(['message' => 'Logged out successfully.']);

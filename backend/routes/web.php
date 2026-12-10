@@ -19,6 +19,7 @@ use App\Http\Controllers\Dashboard\StudentTrackingController;
 use App\Http\Controllers\Dashboard\TimeSlotController;
 use App\Http\Controllers\Dashboard\AcademicYearController;
 use App\Http\Controllers\Dashboard\HolidayController;
+use App\Http\Controllers\Dashboard\AuditLogController;
 use App\Http\Controllers\Dashboard\AttendanceStatusController;
 use App\Http\Controllers\Dashboard\GenderController;
 use App\Http\Controllers\Dashboard\YearLevelController;
@@ -68,6 +69,7 @@ Route::prefix('admin')->middleware(['auth', 'role:admin'])->name('admin.')->grou
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::resource('academic-years', AcademicYearController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('holidays', HolidayController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     Route::resource('time-slots', TimeSlotController::class)->except(['show']);
     Route::get('/time-slots/{timeSlot}/delete', [TimeSlotController::class, 'delete'])->name('time-slots.delete');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

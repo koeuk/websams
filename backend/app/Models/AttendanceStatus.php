@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\SerializesCurrentLocale;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Spatie\Translatable\HasTranslations;
 
 class AttendanceStatus extends Model
 {
-    use HasTranslations, SerializesCurrentLocale;
+    use Auditable, HasTranslations, SerializesCurrentLocale;
 
     public const PRESENT = 'present';
     public const LATE    = 'late';

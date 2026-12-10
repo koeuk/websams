@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Schedule extends Model
 {
+    use Auditable;
+
     protected $fillable = ['class_subject_id', 'time_slot_id', 'day_of_week', 'room', 'effective_from', 'effective_to', 'is_active'];
 
     protected function casts(): array
@@ -37,5 +40,12 @@ class Schedule extends Model
     public function timeSlot(): BelongsTo
     {
         return $this->belongsTo(TimeSlot::class);
+    }
+
+    public function auditLabel(): ?string
+    {
+        $cs = $this->classSubject;
+
+        return trim(($cs?->schoolClass?->name ?? '') . ' · ' . ($cs?->subject?->name ?? ''), ' ·') ?: null;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\SerializesCurrentLocale;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -9,7 +10,7 @@ use Spatie\Translatable\HasTranslations;
 
 class Holiday extends Model
 {
-    use HasTranslations, SerializesCurrentLocale;
+    use Auditable, HasTranslations, SerializesCurrentLocale;
 
     public const TYPES = ['public', 'school', 'exam', 'other'];
 

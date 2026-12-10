@@ -299,6 +299,7 @@ const icons = {
     statuses: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
     tracking: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
     reports: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    auditlog: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
     holidays: '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/><circle cx="12" cy="12" r="4"/>',
     notifications: '<path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>',
 };
@@ -349,6 +350,7 @@ const navigation = computed(() => [
             { name: __('Genders'),       href: '/admin/genders',       icon: 'genders' },
             { name: __('Year Levels'),   href: '/admin/year-levels',   icon: 'yearlevels' },
             { name: __('Notifications'), href: '/admin/notifications', icon: 'notifications' },
+            { name: __('Audit Log'),     href: '/admin/audit-logs',    icon: 'auditlog' },
         ],
     },
 ]);

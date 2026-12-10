@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 class QrSession extends Model
 {
+    use Auditable;
+
     protected $fillable = [
         'class_subject_id', 'teacher_id', 'time_slot_id',
         'token', 'date', 'expires_at', 'is_active', 'closed_at',
@@ -129,5 +132,12 @@ class QrSession extends Model
         }
 
         return Carbon::parse($this->date->toDateString().' '.$this->timeSlot->start_time);
+    }
+
+    public function auditLabel(): ?string
+    {
+        $cs = $this->classSubject;
+
+        return trim(($cs?->schoolClass?->name ?? '') . ' · ' . ($cs?->subject?->name ?? ''), ' ·') ?: null;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\SerializesCurrentLocale;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Spatie\Translatable\HasTranslations;
 
 class YearLevel extends Model
 {
-    use HasTranslations, SerializesCurrentLocale;
+    use Auditable, HasTranslations, SerializesCurrentLocale;
 
     protected $fillable = ['level', 'name', 'is_active', 'sort_order'];
 

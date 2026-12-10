@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Models\AuditLog;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,8 +34,12 @@ class LoginController extends Controller
                 ]);
             }
 
+            AuditLog::record('login', $user, actor: $user);
+
             return redirect()->intended('/admin/dashboard');
         }
+
+        AuditLog::record('login_failed', label: $credentials['email']);
 
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',
@@ -43,6 +48,9 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
+        if ($user = Auth::user()) {
+            AuditLog::record('logout', $user, actor: $user);
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

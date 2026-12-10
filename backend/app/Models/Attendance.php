@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Attendance extends Model
 {
+    use Auditable;
+
     protected $fillable = [
         'class_subject_id',
         'student_id',
@@ -90,5 +93,20 @@ class Attendance extends Model
     public function excuseRequest(): HasOne
     {
         return $this->hasOne(ExcuseRequest::class);
+    }
+
+    public function auditLabel(): ?string
+    {
+        return trim(($this->student?->name ?? '#' . $this->student_id) . ' · ' . $this->date?->format('Y-m-d'));
+    }
+
+    public function auditAction(string $event, array $old, array $new): string
+    {
+        // Only the lock changed → record it as locked / unlocked
+        if ($event === 'updated' && array_key_exists('locked_at', $new) && ! array_diff(array_keys($new), ['locked_at', 'updated_by'])) {
+            return $this->locked_at ? 'locked' : 'unlocked';
+        }
+
+        return $event;
     }
 }

@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ClassStudent extends Model
 {
+    use Auditable;
+
     protected $table = 'class_student';
 
     protected $fillable = ['school_class_id', 'student_id', 'enrolled_at', 'left_at', 'status'];
@@ -31,5 +34,10 @@ class ClassStudent extends Model
     public function student(): BelongsTo
     {
         return $this->belongsTo(User::class, 'student_id');
+    }
+
+    public function auditLabel(): ?string
+    {
+        return trim(($this->student?->name ?? '') . ' → ' . ($this->schoolClass?->name ?? ''), ' →') ?: null;
     }
 }

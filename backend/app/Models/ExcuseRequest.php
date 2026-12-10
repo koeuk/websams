@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 
 class ExcuseRequest extends Model
 {
+    use Auditable;
+
     protected $fillable = [
         'student_id', 'attendance_id', 'reason',
         'class_subject_id', 'type', 'date_from', 'date_to', 'attachment_path',
@@ -51,4 +54,14 @@ class ExcuseRequest extends Model
     public function attendance() { return $this->belongsTo(Attendance::class); }
     public function classSubject() { return $this->belongsTo(ClassSubject::class)->withTrashed(); }
     public function reviewer()   { return $this->belongsTo(User::class, 'reviewed_by')->withTrashed(); }
+
+    public function auditLabel(): ?string
+    {
+        return trim(($this->student?->name ?? '#' . $this->student_id) . ' · ' . $this->date_from?->format('Y-m-d'));
+    }
+
+    public function auditAction(string $event, array $old, array $new): string
+    {
+        return $event === 'updated' && in_array($new['status'] ?? null, ['approved', 'rejected'], true) ? $new['status'] : $event;
+    }
 }

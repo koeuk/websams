@@ -65,7 +65,9 @@ class ExcuseRequestController extends Controller
                         ? $q->whereKey($excuseRequest->attendance_id)
                         : $q->whereBetween('date', [$excuseRequest->date_from->toDateString(), $excuseRequest->date_to->toDateString()]))
                     ->whereIn('status', ['absent', 'late'])
-                    ->update(['status' => 'excused', 'updated_by' => $teacherId]);
+                    ->get()
+                    // one by one so each change lands in the audit log
+                    ->each(fn ($attendance) => $attendance->update(['status' => 'excused', 'updated_by' => $teacherId]));
             }
 
             DB::commit();

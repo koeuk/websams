@@ -18,6 +18,9 @@ trait BelongsToAcademicYear
     {
         $this->append('academic_year');
         $this->with[] = 'academicYear'; // always needed for the appended name
+        // The relation would serialize under the same "academic_year" key and
+        // overwrite the string, so keep it out of arrays/JSON.
+        $this->makeHidden('academicYear');
     }
 
     public function academicYear(): BelongsTo
